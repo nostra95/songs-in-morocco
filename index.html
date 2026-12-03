@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Songbook – Songs in Morocco By Anas</title>
+<meta name="description" content="Setlist guitare acoustique d'Anas : grilles d'accords, diagrammes et gammes pour improviser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="ring ring-1" aria-hidden="true"></div>
+  <div class="ring ring-2" aria-hidden="true"></div>
+  <p class="kicker">Icavalieri 5F</p>
+  <p class="eyebrow">Chaque jeudi</p>
+  <h1>Songbook</h1>
+  <p class="sub">Songs in Morocco · By Anas</p>
+  <div class="pills">
+    <span class="pill pill-solid" id="count">114 chansons</span>
+    <span class="pill pill-line">Guitare acoustique</span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <input id="search" type="search" placeholder="Chercher une chanson ou un artiste…" autocomplete="off">
+    <div class="chips" id="chips"></div>
+    <div class="toggles">
+      <label class="switch"><input type="checkbox" id="notation"> Do Ré Mi</label>
+    </div>
+  </div>
+</div>
+
+<main id="list" class="list"></main>
+
+<footer class="foot">
+  <p><strong>À savoir :</strong> les grilles sont des grilles de base, reconstituées de mémoire à partir des progressions typiques de chaque style. Vérifie chaque chanson à l'oreille sur l'original, puis cale la tonalité avec le capo (réglable dans « Gamme / Solo »).</p>
+  <p class="legend">
+    <span><i class="dot dot-root"></i> Tonique</span>
+    <span><i class="dot dot-orient"></i> Note orientale (sensible)</span>
+    <span><i class="dot dot-note"></i> Note de la gamme</span>
+  </p>
+</footer>
+
+<script src="songs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
