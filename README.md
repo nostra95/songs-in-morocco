@@ -3,7 +3,7 @@
 Setlist guitare acoustique pour les soirées Live & Karaoké à l'Icavalieri 5F (Toulouse).
 
 - 114 chansons : pop marocaine, rai, cherqi, classiques
-- Pour chaque chanson : grille de base, rythme, diagrammes d'accords
+- Liste numérotée : un clic sur une chanson ouvre sa fiche (grille, rythme, diagrammes d'accords)
 - Bouton **Gamme / Solo** : la gamme à jouer sur le manche (15 cases), avec capo réglable
   - **Facile** : pentatonique mineure, aucune fausse note sur la grille
   - **Complète** : mineure naturelle ou harmonique (note orientale en doré)

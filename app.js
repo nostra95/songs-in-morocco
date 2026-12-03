@@ -199,30 +199,30 @@
     </div>`;
   }
 
-  function symbol(t) {
-    const l = t.normalize("NFD").replace(/[^A-Za-z]/g, "");
-    return esc(l.charAt(0).toUpperCase() + l.charAt(1).toLowerCase());
-  }
-  function card(song) {
-    const [n, title, artist, , grid, rhythm] = song;
+  function detail(song) {
+    const [n, title, artist, section, grid, rhythm] = song;
     const capo = state.capo[n] || 0;
     const open = state.open.has(n);
     const chords = chordsOf(grid);
-    const gridTxt = chords.length ? grid.replace(/[A-G][b#]?m?(?![a-z])/g, (c) => chordLabel(c, 0)) : grid;
-    return `<article class="card" id="s${n}">
-      <div class="card-head">
-        <div class="el" aria-hidden="true"><span class="el-n">${n}</span><span class="el-s">${symbol(title)}</span><span class="el-r">${esc(rhythm.split(" ")[0])}</span></div>
+    const gridTxt = grid.replace(/[A-G][b#]?m?(?![a-z])/g, (c) => chordLabel(c, 0));
+    const idx = VISIBLE.findIndex((s) => s[0] === n);
+    const prev = VISIBLE[idx - 1], next = VISIBLE[idx + 1];
+    return `<div class="sheet-head">
+        <span class="big-num">${n}</span>
         <div class="title-wrap">
-          <h3 class="song-title">${esc(title)}</h3>
-          ${artist ? `<p class="artist">${esc(artist)}</p>` : ""}
+          <h2 id="sheet-title">${esc(title)}</h2>
+          <p class="artist">${artist ? esc(artist) + " · " : ""}${SECTIONS[section]} · ${esc(rhythm)}</p>
         </div>
-        <span class="tag">${esc(rhythm)}</span>
+        <button type="button" class="icon-btn" data-close aria-label="Fermer">✕</button>
       </div>
-      <p class="grid-line">Grille : <b>${esc(gridTxt)}</b>${capo ? ` <span style="color:#E8E3D3">· capo ${capo}</span>` : ""}</p>
+      <p class="grid-line">Grille de base <b>${esc(gridTxt)}</b>${capo ? ` <span class="capo-tag">capo ${capo}</span>` : ""}</p>
       <div class="chords">${chords.map((c) => `<div class="chord">${chordSVG(c, capo)}</div>`).join("")}</div>
-      <button type="button" class="btn" data-toggle="${n}" aria-expanded="${open}">${open ? "Masquer la gamme" : "Gamme / Solo"}</button>
+      <button type="button" class="btn" data-toggle="${n}" aria-expanded="${open}">${open ? "Masquer la gamme" : "Afficher la gamme / solo"}</button>
       ${open ? scalePanel(song) : ""}
-    </article>`;
+      <div class="sheet-nav">
+        ${prev ? `<button type="button" class="ghost" data-go="${prev[0]}">← ${prev[0]}. ${esc(prev[1])}</button>` : "<span></span>"}
+        ${next ? `<button type="button" class="ghost" data-go="${next[0]}">${next[0]}. ${esc(next[1])} →</button>` : "<span></span>"}
+      </div>`;
   }
 
   function matches(song) {
@@ -233,27 +233,55 @@
     return title.toLowerCase().includes(q) || artist.toLowerCase().includes(q) || String(song[0]) === q;
   }
 
+  let VISIBLE = SONGS;
+  let current = null;
   const list = document.getElementById("list");
+  const sheet = document.getElementById("sheet");
+  const sheetBody = document.getElementById("sheet-body");
+
   function render() {
-    const songs = SONGS.filter(matches);
-    document.getElementById("count").textContent = `${songs.length} chanson${songs.length > 1 ? "s" : ""}`;
-    if (!songs.length) { list.innerHTML = `<p class="empty">Aucune chanson trouvée.</p>`; return; }
+    VISIBLE = SONGS.filter(matches);
+    document.getElementById("count").textContent = `${VISIBLE.length} chanson${VISIBLE.length > 1 ? "s" : ""}`;
+    if (!VISIBLE.length) { list.innerHTML = `<p class="empty">Aucune chanson trouvée.</p>`; return; }
     let html = "", last = null;
-    songs.forEach((s) => {
+    VISIBLE.forEach((s) => {
       if (s[3] !== last) {
-        const total = SONGS.filter((x) => x[3] === s[3]).length;
-        html += `<h2 class="section-title">${SECTIONS[s[3]]} <small>${total} chansons</small></h2>`;
+        if (last !== null) html += `</ol>`;
+        html += `<h2 class="section-title">${SECTIONS[s[3]]}</h2><ol class="rows">`;
         last = s[3];
       }
-      html += card(s);
+      html += `<li><button type="button" class="row" data-open="${s[0]}">
+        <span class="row-n">${s[0]}</span>
+        <span class="row-t">${esc(s[1])}${s[2] ? `<small>${esc(s[2])}</small>` : ""}</span>
+        <span class="row-k">${esc(s[5])}</span>
+      </button></li>`;
     });
-    list.innerHTML = html;
+    list.innerHTML = html + `</ol>`;
   }
-  function rerenderCard(n) {
-    const el = document.getElementById("s" + n);
+
+  function openSong(n, push) {
     const song = SONGS.find((s) => s[0] === n);
-    if (el && song) el.outerHTML = card(song);
+    if (!song) return;
+    current = n;
+    sheetBody.innerHTML = detail(song);
+    if (!sheet.classList.contains("on")) {
+      sheet.classList.add("on");
+      document.body.classList.add("locked");
+    }
+    sheetBody.scrollTop = 0;
+    if (push !== false && location.hash !== "#chanson-" + n) history.replaceState(null, "", "#chanson-" + n);
+    sheetBody.querySelector("[data-close]").focus({ preventScroll: true });
   }
+  function closeSong() {
+    if (!sheet.classList.contains("on")) return;
+    sheet.classList.remove("on");
+    document.body.classList.remove("locked");
+    const back = list.querySelector(`[data-open="${current}"]`);
+    current = null;
+    history.replaceState(null, "", location.pathname + location.search);
+    if (back) back.focus({ preventScroll: true });
+  }
+  function refresh() { if (current) { const top = sheetBody.scrollTop; sheetBody.innerHTML = detail(SONGS.find((s) => s[0] === current)); sheetBody.scrollTop = top; } }
 
   // ---------- Interactions ----------
   const chips = document.getElementById("chips");
@@ -267,23 +295,80 @@
     render();
   });
   document.getElementById("search").addEventListener("input", (e) => { state.query = e.target.value.trim(); render(); });
-  document.getElementById("notation").addEventListener("change", (e) => { state.fr = e.target.checked; render(); });
+  document.getElementById("notation").addEventListener("change", (e) => { state.fr = e.target.checked; refresh(); });
 
   list.addEventListener("click", (e) => {
+    const r = e.target.closest("[data-open]");
+    if (r) openSong(+r.dataset.open);
+  });
+  sheet.addEventListener("click", (e) => {
+    if (e.target === sheet || e.target.closest("[data-close]")) return closeSong();
     const t = e.target.closest("[data-toggle]");
-    if (t) {
-      const n = +t.dataset.toggle;
-      state.open.has(n) ? state.open.delete(n) : state.open.add(n);
-      rerenderCard(n);
-      return;
-    }
+    if (t) { const n = +t.dataset.toggle; state.open.has(n) ? state.open.delete(n) : state.open.add(n); refresh(); return; }
     const m = e.target.closest("[data-mode]");
-    if (m) { state.mode[+m.dataset.mode] = m.dataset.val; rerenderCard(+m.dataset.mode); }
+    if (m) { state.mode[+m.dataset.mode] = m.dataset.val; refresh(); return; }
+    const g = e.target.closest("[data-go]");
+    if (g) openSong(+g.dataset.go);
   });
-  list.addEventListener("change", (e) => {
+  sheet.addEventListener("change", (e) => {
     const c = e.target.closest("[data-capo]");
-    if (c) { state.capo[+c.dataset.capo] = +c.value; rerenderCard(+c.dataset.capo); }
+    if (c) { state.capo[+c.dataset.capo] = +c.value; refresh(); }
   });
+  document.addEventListener("keydown", (e) => {
+    if (!current) return;
+    if (e.key === "Escape") closeSong();
+    const idx = VISIBLE.findIndex((s) => s[0] === current);
+    if (e.key === "ArrowRight" && VISIBLE[idx + 1] && !e.target.closest("select")) openSong(VISIBLE[idx + 1][0]);
+    if (e.key === "ArrowLeft" && VISIBLE[idx - 1] && !e.target.closest("select")) openSong(VISIBLE[idx - 1][0]);
+  });
+  function fromHash() {
+    const m = /^#chanson-(\d+)$/.exec(location.hash);
+    if (m) openSong(+m[1], false); else closeSong();
+  }
+  window.addEventListener("hashchange", fromHash);
 
   render();
+  fromHash();
+
+  // ---------- Fumée (canvas) ----------
+  const cv = document.getElementById("smoke");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (cv && cv.getContext) {
+    const ctx = cv.getContext("2d");
+    let W = 0, H = 0;
+    const puff = document.createElement("canvas");
+    puff.width = puff.height = 256;
+    const pc = puff.getContext("2d");
+    const g = pc.createRadialGradient(128, 128, 0, 128, 128, 128);
+    g.addColorStop(0, "rgba(210,235,215,0.55)");
+    g.addColorStop(0.4, "rgba(150,200,160,0.22)");
+    g.addColorStop(1, "rgba(120,180,130,0)");
+    pc.fillStyle = g; pc.fillRect(0, 0, 256, 256);
+    const parts = [];
+    function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+    function spawn(initial) {
+      return {
+        x: Math.random() * W, y: initial ? Math.random() * H : H + 150,
+        r: 160 + Math.random() * 260, vx: (Math.random() - 0.5) * 0.25, vy: -(0.15 + Math.random() * 0.35),
+        a: 0.04 + Math.random() * 0.07, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.002,
+        tint: Math.random() < 0.18,
+      };
+    }
+    size(); addEventListener("resize", size);
+    const N = innerWidth < 600 ? 14 : 26;
+    for (let k = 0; k < N; k++) parts.push(spawn(true));
+    function frame() {
+      ctx.clearRect(0, 0, W, H);
+      for (const p of parts) {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        if (p.y < -p.r) Object.assign(p, spawn(false));
+        ctx.save(); ctx.globalAlpha = p.a; ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        if (p.tint) ctx.filter = "sepia(1) saturate(3) hue-rotate(5deg)";
+        ctx.drawImage(puff, -p.r, -p.r, p.r * 2, p.r * 2);
+        ctx.restore();
+      }
+      if (!reduce) requestAnimationFrame(frame);
+    }
+    frame();
+  }
 })();
