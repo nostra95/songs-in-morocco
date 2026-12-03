@@ -78,22 +78,22 @@
     const shape = SHAPES[shapeName];
     const W = 84, H = 104, x0 = 14, sx = 11.2, y0 = 26, fy = 15;
     let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Accord ${shapeName}">`;
-    s += `<text x="${W / 2}" y="13" text-anchor="middle" font-size="13" font-weight="700" fill="#F7F3FF">${chordLabel(shapeName, 0)}</text>`;
-    if (!shape) return s + `<text x="${W / 2}" y="60" text-anchor="middle" font-size="11" fill="#C9BEE8">?</text></svg>`;
+    s += `<text x="${W / 2}" y="13" text-anchor="middle" font-size="13" font-weight="700" fill="#EDEFE6">${chordLabel(shapeName, 0)}</text>`;
+    if (!shape) return s + `<text x="${W / 2}" y="60" text-anchor="middle" font-size="11" fill="#9FB8A6">?</text></svg>`;
     // cordes et frettes
-    for (let i = 0; i < 6; i++) s += `<line x1="${x0 + i * sx}" y1="${y0}" x2="${x0 + i * sx}" y2="${y0 + 4 * fy}" stroke="#C9BEE8" stroke-width="1"/>`;
-    for (let j = 0; j <= 4; j++) s += `<line x1="${x0}" y1="${y0 + j * fy}" x2="${x0 + 5 * sx}" y2="${y0 + j * fy}" stroke="#C9BEE8" stroke-width="${j === 0 ? 3 : 1}"/>`;
+    for (let i = 0; i < 6; i++) s += `<line x1="${x0 + i * sx}" y1="${y0}" x2="${x0 + i * sx}" y2="${y0 + 4 * fy}" stroke="#9FB8A6" stroke-width="1"/>`;
+    for (let j = 0; j <= 4; j++) s += `<line x1="${x0}" y1="${y0 + j * fy}" x2="${x0 + 5 * sx}" y2="${y0 + j * fy}" stroke="#9FB8A6" stroke-width="${j === 0 ? 3 : 1}"/>`;
     if (shape.barre) {
       const b = shape.barre, y = y0 + (b.fret - 0.5) * fy;
-      s += `<rect x="${x0 + b.from * sx - 5}" y="${y - 5}" width="${(b.to - b.from) * sx + 10}" height="10" rx="5" fill="#FF5FA8"/>`;
+      s += `<rect x="${x0 + b.from * sx - 5}" y="${y - 5}" width="${(b.to - b.from) * sx + 10}" height="10" rx="5" fill="#3BB143"/>`;
     }
     shape.frets.forEach((f, i) => {
       const x = x0 + i * sx;
-      if (f === -1) s += `<text x="${x}" y="${y0 - 5}" text-anchor="middle" font-size="9" fill="#C9BEE8">×</text>`;
-      else if (f === 0) s += `<circle cx="${x}" cy="${y0 - 8}" r="3" fill="none" stroke="#C9BEE8" stroke-width="1.2"/>`;
-      else if (!(shape.barre && f === shape.barre.fret)) s += `<circle cx="${x}" cy="${y0 + (f - 0.5) * fy}" r="4.6" fill="#FF5FA8"/>`;
+      if (f === -1) s += `<text x="${x}" y="${y0 - 5}" text-anchor="middle" font-size="9" fill="#9FB8A6">×</text>`;
+      else if (f === 0) s += `<circle cx="${x}" cy="${y0 - 8}" r="3" fill="none" stroke="#9FB8A6" stroke-width="1.2"/>`;
+      else if (!(shape.barre && f === shape.barre.fret)) s += `<circle cx="${x}" cy="${y0 + (f - 0.5) * fy}" r="4.6" fill="#3BB143"/>`;
     });
-    if (shift) s += `<text x="${W / 2}" y="${H - 2}" text-anchor="middle" font-size="10" fill="#FFC83D">son : ${chordLabel(shapeName, shift)}</text>`;
+    if (shift) s += `<text x="${W / 2}" y="${H - 2}" text-anchor="middle" font-size="10" fill="#F2C230">son : ${chordLabel(shapeName, shift)}</text>`;
     return s + `</svg>`;
   }
 
@@ -104,28 +104,28 @@
     const W = left + FRETS * fw + 16, H = top + 5 * gap + 44;
     const pcs = steps.map((st) => (rootPc + st) % 12);
     let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gamme sur le manche">`;
-    s += `<rect x="${left}" y="${top - 8}" width="${FRETS * fw}" height="${5 * gap + 16}" rx="6" fill="#231A42"/>`;
+    s += `<rect x="${left}" y="${top - 8}" width="${FRETS * fw}" height="${5 * gap + 16}" rx="6" fill="#10251A"/>`;
     // repères
-    [3, 5, 7, 9, 15].forEach((f) => s += `<circle cx="${left + (f - 0.5) * fw}" cy="${top + 2.5 * gap}" r="5" fill="#3A2E63"/>`);
-    s += `<circle cx="${left + 11.5 * fw}" cy="${top + 1.5 * gap}" r="5" fill="#3A2E63"/><circle cx="${left + 11.5 * fw}" cy="${top + 3.5 * gap}" r="5" fill="#3A2E63"/>`;
+    [3, 5, 7, 9, 15].forEach((f) => s += `<circle cx="${left + (f - 0.5) * fw}" cy="${top + 2.5 * gap}" r="5" fill="#23442F"/>`);
+    s += `<circle cx="${left + 11.5 * fw}" cy="${top + 1.5 * gap}" r="5" fill="#23442F"/><circle cx="${left + 11.5 * fw}" cy="${top + 3.5 * gap}" r="5" fill="#23442F"/>`;
     // frettes
     for (let f = 0; f <= FRETS; f++) {
       const x = left + f * fw;
-      s += `<line x1="${x}" y1="${top - 8}" x2="${x}" y2="${top + 5 * gap + 8}" stroke="${f === 0 ? "#F7F3FF" : "#6B5C9A"}" stroke-width="${f === 0 ? 4 : 1.5}"/>`;
-      if (f > 0) s += `<text x="${left + (f - 0.5) * fw}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#C9BEE8">${f}</text>`;
+      s += `<line x1="${x}" y1="${top - 8}" x2="${x}" y2="${top + 5 * gap + 8}" stroke="${f === 0 ? "#EDEFE6" : "#4E7A5D"}" stroke-width="${f === 0 ? 4 : 1.5}"/>`;
+      if (f > 0) s += `<text x="${left + (f - 0.5) * fw}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#9FB8A6">${f}</text>`;
     }
     // cordes
     const sName = ["e", "B", "G", "D", "A", "E"];
     TUNING.forEach((_, i) => {
       const y = top + i * gap;
-      s += `<line x1="${left}" y1="${y}" x2="${left + FRETS * fw}" y2="${y}" stroke="#C9BEE8" stroke-width="${0.8 + i * 0.3}"/>`;
-      s += `<text x="1" y="${y + 4}" font-size="10" fill="#6B5C9A">${sName[i]}</text>`;
+      s += `<line x1="${left}" y1="${y}" x2="${left + FRETS * fw}" y2="${y}" stroke="#9FB8A6" stroke-width="${0.8 + i * 0.3}"/>`;
+      s += `<text x="1" y="${y + 4}" font-size="10" fill="#4E7A5D">${sName[i]}</text>`;
     });
     // capo
     if (capo > 0) {
       const x = left + (capo - 0.5) * fw;
-      s += `<rect x="${x - 7}" y="${top - 14}" width="14" height="${5 * gap + 28}" rx="7" fill="#3FD3FF" opacity=".35"/>`;
-      s += `<text x="${x}" y="${top - 16}" text-anchor="middle" font-size="10" font-weight="700" fill="#3FD3FF">CAPO</text>`;
+      s += `<rect x="${x - 7}" y="${top - 14}" width="14" height="${5 * gap + 28}" rx="7" fill="#E8E3D3" opacity=".35"/>`;
+      s += `<text x="${x}" y="${top - 16}" text-anchor="middle" font-size="10" font-weight="700" fill="#E8E3D3">CAPO</text>`;
     }
     // notes
     const r = state.fr ? 12 : 10.5, fs = state.fr ? 8.5 : 10;
@@ -137,9 +137,9 @@
         if (idx === -1) continue;
         const step = steps[idx];
         const x = f === 0 ? left - 20 : left + (f - 0.5) * fw;
-        const fill = step === 0 ? "#FF5FA8" : step === 11 ? "#FFC83D" : "#F7F3FF";
+        const fill = step === 0 ? "#3BB143" : step === 11 ? "#F2C230" : "#EDEFE6";
         s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
-        s += `<text x="${x}" y="${y + fs / 2.8}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#120D24">${keyNote(pc, rootPc, step)}</text>`;
+        s += `<text x="${x}" y="${y + fs / 2.8}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#08130D">${keyNote(pc, rootPc, step)}</text>`;
       }
     });
     return s + `</svg>`;
@@ -169,7 +169,7 @@
     for (let c = 0; c <= 7; c++) opts += `<option value="${c}"${c === capo ? " selected" : ""}>${c === 0 ? "Sans capo" : "Capo " + c}</option>`;
 
     const tips = [];
-    tips.push(`Tonalité jouée : <b>${tonicName} mineur</b>. Termine tes phrases sur la tonique (rose).`);
+    tips.push(`Tonalité jouée : <b>${tonicName} mineur</b>. Termine tes phrases sur la tonique (en vert).`);
     if (mode === "penta") {
       tips.push(`Position conseillée : cases ${box.f} à ${box.f + 3} (tonique sur la corde de ${box.str}, case ${box.f}).`);
       if (a.full === "harmonic") {
@@ -178,7 +178,7 @@
         tips.push(`Sur cette grille, toutes ces notes passent : idéal pour improviser en sécurité.`);
       }
     } else if (a.full === "harmonic") {
-      tips.push(`Sur l'accord <b>${vName}</b>, joue le <b>${sens}</b> (doré) : c'est la note qui donne la couleur orientale / rai.`);
+      tips.push(`Sur l'accord <b>${vName}</b>, joue le <b>${sens}</b> (en jaune) : c'est la note qui donne la couleur orientale / rai.`);
       tips.push(`Sur les autres accords, évite le ${sens} et préfère la pentatonique.`);
     } else {
       tips.push(`Toutes les notes affichées passent sur toute la grille. Appuie-toi sur les notes des accords pour des phrases plus chantantes.`);
@@ -199,6 +199,10 @@
     </div>`;
   }
 
+  function symbol(t) {
+    const l = t.normalize("NFD").replace(/[^A-Za-z]/g, "");
+    return esc(l.charAt(0).toUpperCase() + l.charAt(1).toLowerCase());
+  }
   function card(song) {
     const [n, title, artist, , grid, rhythm] = song;
     const capo = state.capo[n] || 0;
@@ -207,14 +211,14 @@
     const gridTxt = chords.length ? grid.replace(/[A-G][b#]?m?(?![a-z])/g, (c) => chordLabel(c, 0)) : grid;
     return `<article class="card" id="s${n}">
       <div class="card-head">
-        <div class="num">${n}</div>
+        <div class="el" aria-hidden="true"><span class="el-n">${n}</span><span class="el-s">${symbol(title)}</span><span class="el-r">${esc(rhythm.split(" ")[0])}</span></div>
         <div class="title-wrap">
           <h3 class="song-title">${esc(title)}</h3>
           ${artist ? `<p class="artist">${esc(artist)}</p>` : ""}
         </div>
         <span class="tag">${esc(rhythm)}</span>
       </div>
-      <p class="grid-line">Grille : <b>${esc(gridTxt)}</b>${capo ? ` <span style="color:#3FD3FF">· capo ${capo}</span>` : ""}</p>
+      <p class="grid-line">Grille : <b>${esc(gridTxt)}</b>${capo ? ` <span style="color:#E8E3D3">· capo ${capo}</span>` : ""}</p>
       <div class="chords">${chords.map((c) => `<div class="chord">${chordSVG(c, capo)}</div>`).join("")}</div>
       <button type="button" class="btn" data-toggle="${n}" aria-expanded="${open}">${open ? "Masquer la gamme" : "Gamme / Solo"}</button>
       ${open ? scalePanel(song) : ""}
