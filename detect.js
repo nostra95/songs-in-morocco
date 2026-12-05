@@ -175,7 +175,9 @@
   function onFile(f) {
     if (!f) return;
     const name = f.name.replace(/\.[^.]+$/, "");
-    analyzeBlob(f, { title: name, artist: "", source: "Fichier audio" });
+    const video = /^video\//.test(f.type) || /\.(mov|mp4)$/i.test(f.name);
+    if (f.size > 600 * 1024 * 1024) return showError("Vidéo trop lourde (plus de 600 Mo). Coupe-la à la durée de la chanson, ou baisse la qualité d'enregistrement.");
+    analyzeBlob(f, { title: video && /^(RPReplay|Screen|Screenrecord|Enregistrement|IMG_|VID_)/i.test(name) ? "Enregistrement d'écran" : name, artist: "", source: video ? "Vidéo" : "Fichier audio" });
   }
   $("file").addEventListener("change", (e) => onFile(e.target.files[0]));
   const drop = $("drop");
@@ -241,7 +243,7 @@
     if (rec && rec.state === "recording") { rec.stop(); return; }
     hideError();
     const md = navigator.mediaDevices;
-    if (!md || !md.getDisplayMedia || !window.MediaRecorder) return showError("Ton navigateur ne peut pas écouter un onglet. Sur ordinateur, utilise Chrome ou Edge ; sur téléphone, prends « Fichier audio » ou « Micro ».");
+    if (!md || !md.getDisplayMedia || !window.MediaRecorder) return showError("Ton navigateur ne peut pas écouter un onglet. Sur ordinateur, utilise Chrome ou Edge ; sur téléphone, prends « Fichier / vidéo » (avec un enregistrement d\'écran) ou « Micro ».");
     let stream;
     try {
       stream = await md.getDisplayMedia({

@@ -29,8 +29,8 @@
   <h2 id="src-title" class="visually-hidden">Choisir la chanson</h2>
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tab-search" aria-controls="pane-search" aria-selected="true">Chercher</button>
-    <button type="button" role="tab" id="tab-file" aria-controls="pane-file" aria-selected="false">Fichier audio</button>
-    <button type="button" role="tab" id="tab-tab" aria-controls="pane-tab" aria-selected="false">Chanson entière (YouTube)</button>
+    <button type="button" role="tab" id="tab-file" aria-controls="pane-file" aria-selected="false">Fichier / vidéo</button>
+    <button type="button" role="tab" id="tab-tab" aria-controls="pane-tab" aria-selected="false">Chanson entière (ordi)</button>
     <button type="button" role="tab" id="tab-mic" aria-controls="pane-mic" aria-selected="false">Micro</button>
   </div>
 
@@ -45,10 +45,18 @@
 
   <div id="pane-file" role="tabpanel" aria-labelledby="tab-file" class="pane" hidden>
     <label class="drop" id="drop">
-      <input id="file" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.flac,.ogg,.aac">
-      <b>Dépose un fichier audio ici</b>
-      <span>ou clique pour le choisir (mp3, m4a, wav…). Toute la chanson est analysée, jusqu'à 6 minutes.</span>
+      <input id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.flac,.ogg,.aac,.mov,.mp4">
+      <b>Choisis un fichier audio ou une vidéo</b>
+      <span>mp3, m4a, wav, ou une vidéo (mp4, mov). Toute la chanson est analysée, jusqu'à 6 minutes.</span>
     </label>
+    <div class="phone-tip">
+      <b>Sur téléphone, la chanson entière depuis YouTube :</b>
+      <ol class="steps">
+        <li>Lance l'<b>enregistrement de l'écran</b> (iPhone : Centre de contrôle → bouton ⏺ ; Android : panneau rapide → « Enregistrement d'écran », avec le son de l'appareil).</li>
+        <li>Ouvre YouTube et fais jouer la chanson jusqu'au bout, puis arrête l'enregistrement.</li>
+        <li>Reviens ici, touche le cadre ci-dessus et choisis la vidéo dans ta galerie / Photos.</li>
+      </ol>
+    </div>
   </div>
 
   <div id="pane-tab" role="tabpanel" aria-labelledby="tab-tab" class="pane" hidden>
@@ -65,7 +73,7 @@
       <button type="button" class="btn btn-solid" id="tab-btn">● Écouter l'onglet</button>
       <span id="tab-time" class="mic-time" aria-live="polite">0:00</span>
     </div>
-    <p class="hint">Marche sur ordinateur avec Chrome ou Edge. Sur téléphone, utilise « Fichier audio » ou « Micro ». Le son n'est enregistré que dans ton navigateur, pour l'analyse.</p>
+    <p class="hint">Marche sur ordinateur avec Chrome ou Edge. Sur téléphone, utilise « Fichier / vidéo » (avec un enregistrement d'écran) ou « Micro ». Le son n'est enregistré que dans ton navigateur, pour l'analyse.</p>
   </div>
 
   <div id="pane-mic" role="tabpanel" aria-labelledby="tab-mic" class="pane" hidden>

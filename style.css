@@ -338,3 +338,5 @@ body.locked { overflow: hidden; }
 .steps li { margin: 4px 0; }
 .steps b { color: var(--text); }
 .search-row .btn { margin-top: 0; white-space: nowrap; }
+.phone-tip { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: rgba(242,194,48,.07); border: 1px solid rgba(242,194,48,.3); font-size: 15px; }
+.phone-tip > b { color: var(--gold); }

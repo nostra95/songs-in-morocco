@@ -16,7 +16,7 @@ Les grilles sont des grilles de base à vérifier à l'oreille sur l'original.
 Trouve les vrais accords d'une chanson à partir du son, comme Chordify ou Moises :
 
 - **Chercher** : tape le titre et l'artiste ; le site prend l'extrait officiel de 30 s (iTunes) et l'analyse
-- **Fichier audio** : toute la chanson (mp3, m4a, wav…), jusqu'à 6 minutes
+- **Fichier / vidéo** : toute la chanson (mp3, m4a, wav ou vidéo mp4/mov), jusqu'à 6 minutes. Sur téléphone : enregistrement d'écran pendant que YouTube joue la chanson, puis on choisit la vidéo
 - **Chanson entière (YouTube)** : ouvre la chanson sur YouTube, Song Detect écoute le son de l'onglet du début à la fin (Chrome / Edge sur ordinateur)
 - **Micro** : enregistre la chanson jouée à côté, jusqu'à 6 minutes
 
