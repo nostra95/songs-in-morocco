@@ -11,6 +11,24 @@ Setlist guitare acoustique pour les soirées Live & Karaoké à l'Icavalieri 5F 
 
 Les grilles sont des grilles de base à vérifier à l'oreille sur l'original.
 
+## Song Detect (`detect.html`)
+
+Trouve les vrais accords d'une chanson à partir du son, comme Chordify ou Moises :
+
+- **Chercher** : tape le titre et l'artiste ; le site prend l'extrait officiel de 30 s (iTunes) et l'analyse
+- **Fichier audio** : toute la chanson (mp3, m4a, wav…), jusqu'à 6 minutes
+- **Micro** : enregistre 20 à 60 s de la chanson jouée à côté
+
+Résultat :
+
+- accords temps par temps, synchronisés pendant la lecture (accord actuel, accord suivant)
+- grille principale, diagrammes et capo conseillé
+- tempo (BPM), tonalité, note de basse et accordage (La = … Hz)
+- maqam au quart de ton (19 maqamat) : qarar, ajnas, degrés mesurés et gamme sur le manche
+
+Tout est calculé dans le navigateur (`detect-core.js`, dans un Web Worker) : aucun serveur, rien n'est envoyé.
+Depuis le Songbook, le bouton « Détecter les vrais accords » d'une chanson ouvre Song Detect avec la recherche déjà remplie.
+
 ## Modifier la liste
 
 Tout est dans `songs.js` : une ligne par chanson.

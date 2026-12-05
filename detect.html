@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Song Detect – Songs in Morocco By Anas</title>
+<meta name="description" content="Accords, tempo, tonalité, qarar et maqam d'une chanson, détectés depuis l'audio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="detect-page">
+<canvas id="smoke" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<nav class="topnav">
+  <a href="./">← Songbook</a>
+  <label class="switch"><input type="checkbox" id="notation"> Do Ré Mi</label>
+</nav>
+
+<header class="hero hero-sm">
+  <p class="kicker">Songs in Morocco · Labo</p>
+  <h1 class="glow">Song Detect</h1>
+  <p class="sub">Accords, tempo, tonalité, qarar et maqam, détectés depuis le son</p>
+</header>
+
+<section class="panel glass" aria-labelledby="src-title">
+  <h2 id="src-title" class="visually-hidden">Choisir la chanson</h2>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-search" aria-controls="pane-search" aria-selected="true">Chercher</button>
+    <button type="button" role="tab" id="tab-file" aria-controls="pane-file" aria-selected="false">Fichier audio</button>
+    <button type="button" role="tab" id="tab-mic" aria-controls="pane-mic" aria-selected="false">Micro</button>
+  </div>
+
+  <div id="pane-search" role="tabpanel" aria-labelledby="tab-search" class="pane">
+    <form id="search-form" class="search-row">
+      <input id="q" type="search" placeholder="Titre et artiste, ex. Lm3allem Saad Lamjarred" autocomplete="off" required>
+      <button class="btn btn-solid" type="submit">Chercher</button>
+    </form>
+    <p class="hint">Analyse l'extrait officiel de 30 secondes (iTunes). Pour toute la chanson, prends l'onglet « Fichier audio ».</p>
+    <ul id="results" class="results"></ul>
+  </div>
+
+  <div id="pane-file" role="tabpanel" aria-labelledby="tab-file" class="pane" hidden>
+    <label class="drop" id="drop">
+      <input id="file" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.flac,.ogg,.aac">
+      <b>Dépose un fichier audio ici</b>
+      <span>ou clique pour le choisir (mp3, m4a, wav…). Toute la chanson est analysée, jusqu'à 6 minutes.</span>
+    </label>
+  </div>
+
+  <div id="pane-mic" role="tabpanel" aria-labelledby="tab-mic" class="pane" hidden>
+    <p class="hint">Fais jouer la chanson près du téléphone ou de l'ordi, ou joue-la toi-même. Entre 20 et 60 secondes, c'est l'idéal.</p>
+    <div class="mic-row">
+      <button type="button" class="btn btn-solid" id="mic-btn">● Enregistrer</button>
+      <span id="mic-time" class="mic-time" aria-live="polite">0:00</span>
+    </div>
+  </div>
+
+  <div id="progress" class="progress" hidden>
+    <div class="bar"><i id="progress-bar"></i></div>
+    <p id="progress-msg" aria-live="polite">Chargement…</p>
+  </div>
+  <p id="error" class="error" role="alert" hidden></p>
+</section>
+
+<main id="out" class="out" hidden></main>
+
+<footer class="foot">
+  <p><strong>Comment ça marche :</strong> le son est analysé directement dans ton navigateur, rien n'est envoyé sur un serveur. Les accords sont reconnus temps par temps à partir des notes entendues, comme sur Chordify. Le maqam est mesuré au quart de ton sur la mélodie et l'accompagnement. C'est une estimation : vérifie toujours à l'oreille, surtout sur un extrait de 30 secondes.</p>
+</footer>
+
+<script src="detect-core.js"></script>
+<script src="detect.js"></script>
+<script src="smoke.js"></script>
+</body>
+</html>
