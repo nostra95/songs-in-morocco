@@ -115,7 +115,7 @@
   }
 
   // ---------- Onglets ----------
-  const tabs = ["search", "file", "mic"];
+  const tabs = ["search", "file", "tab", "mic"];
   function selectTab(name) {
     tabs.forEach((t) => {
       $("tab-" + t).setAttribute("aria-selected", t === name);
@@ -149,12 +149,17 @@
         }
       }
       if (!res.length) { list.innerHTML = `<li class="muted">Aucun extrait trouvé. Essaie avec moins de mots, ou l'orthographe officielle (ex. « Lamaallem »). Tu peux aussi charger le fichier audio.</li>`; return; }
-      list.innerHTML = note + res.map((r, i) => `<li><button type="button" class="result" data-i="${i}">
+      list.innerHTML = note + res.map((r, i) => `<li class="result">
           <img src="${esc(r.artworkUrl100 || "")}" alt="" width="56" height="56" loading="lazy">
           <span class="r-t">${esc(r.trackName)}<small>${esc(r.artistName)}${r.collectionName ? " · " + esc(r.collectionName) : ""}</small></span>
-          <span class="r-go">Analyser</span>
-        </button></li>`).join("");
+          <span class="r-btns">
+            <button type="button" class="r-go" data-i="${i}">Extrait 30 s</button>
+            <button type="button" class="r-go r-full" data-full="${i}">Chanson entière</button>
+          </span>
+        </li>`).join("");
       list.onclick = (e) => {
+        const f = e.target.closest("[data-full]");
+        if (f) { const r = res[+f.dataset.full]; prepareTab({ title: r.trackName, artist: r.artistName, art: (r.artworkUrl100 || "").replace("100x100", "300x300") }); return; }
         const b = e.target.closest("[data-i]"); if (!b) return;
         const r = res[+b.dataset.i];
         analyzeUrl(r.previewUrl, { title: r.trackName, artist: r.artistName, art: (r.artworkUrl100 || "").replace("100x100", "300x300"), source: "Extrait 30 s (iTunes)" });
@@ -178,37 +183,83 @@
   ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", (e) => onFile(e.dataTransfer.files[0]));
 
-  // ---------- Micro ----------
-  let rec = null, recTimer = 0, recStart = 0;
+  // ---------- Enregistrement (micro ou onglet) ----------
+  const MAX_REC = 360;
+  let rec = null;
+  function record(stream, btn, timeEl, idleLabel, meta) {
+    const chunks = [], start = Date.now();
+    const audioOnly = new MediaStream(stream.getAudioTracks());
+    const type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+    rec = new MediaRecorder(audioOnly, type ? { mimeType: type } : undefined);
+    rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    const timer = setInterval(() => {
+      const s = (Date.now() - start) / 1000;
+      timeEl.textContent = fmtTime(s);
+      if (s >= MAX_REC && rec.state === "recording") rec.stop();
+    }, 250);
+    rec.onstop = () => {
+      clearInterval(timer);
+      stream.getTracks().forEach((t) => t.stop());
+      btn.textContent = idleLabel;
+      btn.classList.remove("rec");
+      const secs = (Date.now() - start) / 1000;
+      if (secs < 6) return showError("Enregistrement trop court : il faut au moins 6 secondes de musique.");
+      analyzeBlob(new Blob(chunks, { type: rec.mimeType || "audio/webm" }), meta());
+    };
+    // si l'utilisateur arrête le partage depuis la barre du navigateur
+    stream.getTracks().forEach((t) => t.addEventListener("ended", () => rec && rec.state === "recording" && rec.stop()));
+    rec.start(1000);
+    btn.textContent = "■ Arrêter et analyser";
+    btn.classList.add("rec");
+  }
+
   $("mic-btn").addEventListener("click", async () => {
     if (rec && rec.state === "recording") { rec.stop(); return; }
     hideError();
     if (!navigator.mediaDevices || !window.MediaRecorder) return showError("Ton navigateur ne permet pas l'enregistrement. Essaie Chrome ou Safari récent.");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      const chunks = [];
-      rec = new MediaRecorder(stream);
-      rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-      rec.onstop = () => {
-        clearInterval(recTimer);
-        stream.getTracks().forEach((t) => t.stop());
-        $("mic-btn").textContent = "● Enregistrer";
-        $("mic-btn").classList.remove("rec");
-        const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
-        analyzeBlob(blob, { title: "Enregistrement micro", artist: new Date().toLocaleString("fr-FR"), source: "Micro" });
-      };
-      rec.start();
-      recStart = Date.now();
-      $("mic-btn").textContent = "■ Arrêter et analyser";
-      $("mic-btn").classList.add("rec");
-      recTimer = setInterval(() => {
-        const s = (Date.now() - recStart) / 1000;
-        $("mic-time").textContent = fmtTime(s);
-        if (s >= 60) rec.stop();
-      }, 250);
+      record(stream, $("mic-btn"), $("mic-time"), "● Enregistrer", () => ({ title: "Enregistrement micro", artist: new Date().toLocaleString("fr-FR"), source: "Micro" }));
     } catch (err) {
       showError("Accès au micro refusé. Autorise le micro pour ce site dans ton navigateur.");
     }
+  });
+
+  // Onglet YouTube : on écoute le son de l'onglet pendant que la chanson passe
+  let tabMeta = null;
+  const ytUrl = (q) => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+  function syncYt() { const q = $("tab-q").value.trim(); $("yt-open").href = q ? ytUrl(q) : "https://www.youtube.com"; }
+  $("tab-q").addEventListener("input", () => { tabMeta = null; syncYt(); });
+  function prepareTab(meta) {
+    tabMeta = meta;
+    $("tab-q").value = (meta.title + " " + (meta.artist || "")).trim();
+    syncYt();
+    selectTab("tab");
+    $("panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("tab-btn").addEventListener("click", async () => {
+    if (rec && rec.state === "recording") { rec.stop(); return; }
+    hideError();
+    const md = navigator.mediaDevices;
+    if (!md || !md.getDisplayMedia || !window.MediaRecorder) return showError("Ton navigateur ne peut pas écouter un onglet. Sur ordinateur, utilise Chrome ou Edge ; sur téléphone, prends « Fichier audio » ou « Micro ».");
+    let stream;
+    try {
+      stream = await md.getDisplayMedia({
+        video: true,
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        preferCurrentTab: false, selfBrowserSurface: "exclude", surfaceSwitching: "include", systemAudio: "include",
+      });
+    } catch (err) { return showError("Partage annulé. Clique à nouveau sur « Écouter l'onglet » et choisis l'onglet YouTube."); }
+    if (!stream.getAudioTracks().length) {
+      stream.getTracks().forEach((t) => t.stop());
+      return showError("Aucun son partagé. Choisis un onglet (pas une fenêtre) et active « Partager aussi l'audio de l'onglet ».");
+    }
+    stream.getVideoTracks().forEach((t) => { try { t.applyConstraints({ frameRate: 1, width: 320 }); } catch (e) { /* sans importance */ } });
+    record(stream, $("tab-btn"), $("tab-time"), "● Écouter l'onglet", () => {
+      const q = $("tab-q").value.trim();
+      const m = tabMeta || { title: q || "Chanson entière", artist: "" };
+      return Object.assign({}, m, { source: "Chanson entière (onglet)" });
+    });
   });
 
   // ---------- Décodage + analyse ----------
@@ -448,5 +499,5 @@
     if (state.result) { const a = $("audio"), t = a.currentTime, playing = !a.paused; renderResult(); $("audio").currentTime = t; if (playing) $("audio").play(); }
   });
   const pq = new URLSearchParams(location.search).get("q");
-  if (pq) { $("q").value = pq; search(pq); }
+  if (pq) { $("q").value = pq; $("tab-q").value = pq; syncYt(); search(pq); }
 })();

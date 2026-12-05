@@ -25,11 +25,12 @@
   <p class="sub">Accords, tempo, tonalité, qarar et maqam, détectés depuis le son</p>
 </header>
 
-<section class="panel glass" aria-labelledby="src-title">
+<section class="panel glass" id="panel" aria-labelledby="src-title">
   <h2 id="src-title" class="visually-hidden">Choisir la chanson</h2>
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tab-search" aria-controls="pane-search" aria-selected="true">Chercher</button>
     <button type="button" role="tab" id="tab-file" aria-controls="pane-file" aria-selected="false">Fichier audio</button>
+    <button type="button" role="tab" id="tab-tab" aria-controls="pane-tab" aria-selected="false">Chanson entière (YouTube)</button>
     <button type="button" role="tab" id="tab-mic" aria-controls="pane-mic" aria-selected="false">Micro</button>
   </div>
 
@@ -38,7 +39,7 @@
       <input id="q" type="search" placeholder="Titre et artiste, ex. Lm3allem Saad Lamjarred" autocomplete="off" required>
       <button class="btn btn-solid" type="submit">Chercher</button>
     </form>
-    <p class="hint">Analyse l'extrait officiel de 30 secondes (iTunes). Pour toute la chanson, prends l'onglet « Fichier audio ».</p>
+    <p class="hint">« Extrait 30 s » analyse l'extrait officiel (iTunes), en 2 secondes. « Chanson entière » écoute toute la chanson sur YouTube : plus long, mais bien plus fiable.</p>
     <ul id="results" class="results"></ul>
   </div>
 
@@ -50,8 +51,25 @@
     </label>
   </div>
 
+  <div id="pane-tab" role="tabpanel" aria-labelledby="tab-tab" class="pane" hidden>
+    <div class="search-row">
+      <input id="tab-q" type="search" placeholder="Titre et artiste de la chanson" autocomplete="off">
+      <a class="btn btn-link" id="yt-open" href="https://www.youtube.com" target="_blank" rel="noopener">1. Ouvrir sur YouTube ↗</a>
+    </div>
+    <ol class="steps">
+      <li>Ouvre la chanson sur YouTube (bouton ci-dessus), sans la lancer.</li>
+      <li>Reviens ici et clique <b>Écouter l'onglet</b>. Choisis l'onglet YouTube et laisse <b>« Partager aussi l'audio de l'onglet »</b> activé.</li>
+      <li>Lance la chanson sur YouTube. À la fin, reviens ici et clique <b>Arrêter et analyser</b> (arrêt automatique à 6 min).</li>
+    </ol>
+    <div class="mic-row">
+      <button type="button" class="btn btn-solid" id="tab-btn">● Écouter l'onglet</button>
+      <span id="tab-time" class="mic-time" aria-live="polite">0:00</span>
+    </div>
+    <p class="hint">Marche sur ordinateur avec Chrome ou Edge. Sur téléphone, utilise « Fichier audio » ou « Micro ». Le son n'est enregistré que dans ton navigateur, pour l'analyse.</p>
+  </div>
+
   <div id="pane-mic" role="tabpanel" aria-labelledby="tab-mic" class="pane" hidden>
-    <p class="hint">Fais jouer la chanson près du téléphone ou de l'ordi, ou joue-la toi-même. Entre 20 et 60 secondes, c'est l'idéal.</p>
+    <p class="hint">Fais jouer la chanson près du téléphone ou de l'ordi, ou joue-la toi-même. Tu peux enregistrer toute la chanson (jusqu'à 6 minutes) : plus c'est long, plus le résultat est fiable.</p>
     <div class="mic-row">
       <button type="button" class="btn btn-solid" id="mic-btn">● Enregistrer</button>
       <span id="mic-time" class="mic-time" aria-live="polite">0:00</span>

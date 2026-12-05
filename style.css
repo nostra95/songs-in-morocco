@@ -325,3 +325,16 @@ body.locked { overflow: hidden; }
   .card { padding: 14px; }
 }
 .tile [dir="rtl"] { text-align: left; }
+/* Song Detect : chanson entière */
+.result { cursor: default; flex-wrap: wrap; }
+.r-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.r-go {
+  min-height: 38px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.05);
+  color: var(--neon); font: 700 13px Barlow, sans-serif; cursor: pointer;
+}
+.r-go:hover, .r-go:focus-visible { border-color: var(--neon); outline: none; }
+.r-full { background: var(--accent); border-color: var(--neon); color: #fff; }
+.steps { margin: 12px 0 0; padding-left: 22px; color: var(--muted); font-size: 15px; }
+.steps li { margin: 4px 0; }
+.steps b { color: var(--text); }
+.search-row .btn { margin-top: 0; white-space: nowrap; }
