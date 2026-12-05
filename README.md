@@ -1,5 +1,7 @@
 # Songs in Morocco – Songbook d'Anas
 
+Thème : aventure en mer façon manga (ciel, vagues, cartes en parchemin), polices Bangers, Barlow et Oswald.
+
 Setlist guitare acoustique pour les soirées Live & Karaoké à l'Icavalieri 5F (Toulouse).
 
 - 114 chansons : pop marocaine, rai, cherqi, classiques
@@ -15,9 +17,8 @@ Les grilles sont des grilles de base à vérifier à l'oreille sur l'original.
 
 Trouve les vrais accords d'une chanson à partir du son, comme Chordify ou Moises :
 
-- **Chercher** : tape le titre et l'artiste ; le site prend l'extrait officiel de 30 s (iTunes) et l'analyse
+- **Chercher par nom** : tape le titre et l'artiste ; le site cherche sur iTunes et Deezer et analyse l'extrait officiel de 30 s
 - **Fichier / vidéo** : toute la chanson (mp3, m4a, wav ou vidéo mp4/mov), jusqu'à 6 minutes. Sur téléphone : enregistrement d'écran pendant que YouTube joue la chanson, puis on choisit la vidéo
-- **Chanson entière (YouTube)** : ouvre la chanson sur YouTube, Song Detect écoute le son de l'onglet du début à la fin (Chrome / Edge sur ordinateur)
 - **Micro** : enregistre la chanson jouée à côté, jusqu'à 6 minutes
 
 Résultat :

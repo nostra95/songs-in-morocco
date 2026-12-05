@@ -4,38 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Songbook – Songs in Morocco By Anas</title>
-<meta name="description" content="Setlist guitare acoustique d'Anas : grilles d'accords, diagrammes et gammes pour improviser.">
+<meta name="description" content="Setlist guitare acoustique d'Anas : grilles d'accords, diagrammes, gammes, et détection des accords d'une chanson.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;500;600;700;800&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="smoke" aria-hidden="true"></canvas>
-<div class="grain" aria-hidden="true"></div>
+<div class="sky" aria-hidden="true"><span class="sun"></span><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+<div class="sea" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="topbar">
+  <a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/><path d="M17 4 L20 17 L17 30 L14 17Z" fill="#E63946" stroke="#2B1B0E" stroke-width="1.5"/><path d="M4 17 L17 14 L30 17 L17 20Z" fill="#F7C948" stroke="#2B1B0E" stroke-width="1.5"/><circle cx="17" cy="17" r="2.5" fill="#2B1B0E"/></svg><b>Songs in Morocco</b></a>
+  <nav class="nav" aria-label="Pages"><a href="./" aria-current="page">Songbook</a><a href="detect.html">Song Detect</a></nav>
+  <label class="switch"><input type="checkbox" id="notation"> Do Ré Mi</label>
+</header>
 
-<header class="hero">
+<section class="hero">
   <p class="kicker">Icavalieri 5F · Live &amp; Karaoké</p>
   <h1 class="glow">Songbook</h1>
   <p class="sub">Songs in Morocco · cooked by Anas</p>
-  <a class="btn btn-detect" href="detect.html">Song Detect : trouver les accords d'une chanson →</a>
-  <div class="stats glass">
-    <div><b id="count">114 chansons</b><span>au menu</span></div>
-    <div><b>5</b><span>styles</span></div>
-    <div><b>1 clic</b><span>accords &amp; gamme</span></div>
-  </div>
-</header>
+</section>
 
-<div class="toolbar glass">
-  <input id="search" type="search" placeholder="Chercher une chanson, un artiste ou un numéro…" autocomplete="off">
-  <div class="chips" id="chips"></div>
-  <label class="switch"><input type="checkbox" id="notation"> Do Ré Mi</label>
+<div class="actions-hero">
+  <a class="action paper" href="#setlist">
+    <span class="ico"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M6 7h16M6 14h16M6 21h10" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></span>
+    <span><b>La setlist</b><span>114 chansons : accords, diagrammes, gamme pour le solo</span></span>
+  </a>
+  <a class="action paper alt" href="detect.html">
+    <span class="ico"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 15h3l3-8 4 16 4-12 3 7 3-3h4" fill="none" stroke="#2B1B0E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span><b>Song Detect</b><span>Les vrais accords, le tempo et le maqam d'une chanson</span></span>
+  </a>
 </div>
 
-<main id="list" class="list glass"></main>
+<span id="setlist"></span>
+<div class="toolbar glass">
+  <input id="search" type="search" placeholder="Chercher une chanson, un artiste ou un numéro…" autocomplete="off" aria-label="Chercher une chanson">
+  <div class="chips" id="chips"></div>
+  <span class="count" id="count">114 chansons</span>
+</div>
 
-<footer class="foot">
-  <p><strong>À savoir :</strong> les grilles sont des grilles de base, reconstituées à partir des progressions typiques de chaque style. Vérifie chaque chanson à l'oreille sur l'original, puis cale la tonalité avec le capo.</p>
+<main id="list" class="list glass" tabindex="-1"></main>
+
+<footer class="foot paper">
+  <p><strong>À savoir :</strong> les grilles sont des grilles de base, reconstituées à partir des progressions typiques de chaque style. Pour les vrais accords d'une chanson, ouvre-la et touche « Vrais accords ».</p>
   <p class="legend">
     <span><i class="dot dot-root"></i> Tonique</span>
     <span><i class="dot dot-orient"></i> Note orientale</span>
@@ -49,6 +60,5 @@
 
 <script src="songs.js"></script>
 <script src="app.js"></script>
-<script src="smoke.js"></script>
 </body>
 </html>

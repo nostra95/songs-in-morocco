@@ -46,21 +46,21 @@
     const base = maxF > 4 ? minF : 1;
     const W = 84, H = 108, x0 = 16, sx = 11, y0 = 28, fy = 15;
     let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Accord ${esc(chordName(root, q))}">`;
-    s += `<text x="${W / 2}" y="14" text-anchor="middle" font-size="14" font-weight="700" fill="#EDEFE6">${esc(chordName(root, q))}</text>`;
-    for (let i = 0; i < 6; i++) s += `<line x1="${x0 + i * sx}" y1="${y0}" x2="${x0 + i * sx}" y2="${y0 + 4 * fy}" stroke="#9FB8A6"/>`;
-    for (let j = 0; j <= 4; j++) s += `<line x1="${x0}" y1="${y0 + j * fy}" x2="${x0 + 5 * sx}" y2="${y0 + j * fy}" stroke="#9FB8A6" stroke-width="${j === 0 && base === 1 ? 3 : 1}"/>`;
-    if (base > 1) s += `<text x="${x0 - 4}" y="${y0 + fy * 0.5 + 4}" text-anchor="end" font-size="10" fill="#F2C230">${base}</text>`;
+    s += `<text x="${W / 2}" y="14" text-anchor="middle" font-size="14" font-weight="700" fill="#2B1B0E">${esc(chordName(root, q))}</text>`;
+    for (let i = 0; i < 6; i++) s += `<line x1="${x0 + i * sx}" y1="${y0}" x2="${x0 + i * sx}" y2="${y0 + 4 * fy}" stroke="#6B5236"/>`;
+    for (let j = 0; j <= 4; j++) s += `<line x1="${x0}" y1="${y0 + j * fy}" x2="${x0 + 5 * sx}" y2="${y0 + j * fy}" stroke="#6B5236" stroke-width="${j === 0 && base === 1 ? 3 : 1}"/>`;
+    if (base > 1) s += `<text x="${x0 - 4}" y="${y0 + fy * 0.5 + 4}" text-anchor="end" font-size="10" fill="#B5530F">${base}</text>`;
     if (sh.barre) {
       const y = y0 + (sh.barre.fret - base + 0.5) * fy;
-      s += `<rect x="${x0 + sh.barre.from * sx - 5}" y="${y - 5}" width="${(sh.barre.to - sh.barre.from) * sx + 10}" height="10" rx="5" fill="#3BB143"/>`;
+      s += `<rect x="${x0 + sh.barre.from * sx - 5}" y="${y - 5}" width="${(sh.barre.to - sh.barre.from) * sx + 10}" height="10" rx="5" fill="#E63946"/>`;
     }
     sh.frets.forEach((f, i) => {
       const x = x0 + i * sx;
-      if (f === -1) s += `<text x="${x}" y="${y0 - 6}" text-anchor="middle" font-size="9" fill="#9FB8A6">×</text>`;
-      else if (f === 0) s += `<circle cx="${x}" cy="${y0 - 9}" r="3" fill="none" stroke="#9FB8A6" stroke-width="1.2"/>`;
-      else if (!(sh.barre && f === sh.barre.fret)) s += `<circle cx="${x}" cy="${y0 + (f - base + 0.5) * fy}" r="4.6" fill="#3BB143"/>`;
+      if (f === -1) s += `<text x="${x}" y="${y0 - 6}" text-anchor="middle" font-size="9" fill="#6B5236">×</text>`;
+      else if (f === 0) s += `<circle cx="${x}" cy="${y0 - 9}" r="3" fill="none" stroke="#6B5236" stroke-width="1.2"/>`;
+      else if (!(sh.barre && f === sh.barre.fret)) s += `<circle cx="${x}" cy="${y0 + (f - base + 0.5) * fy}" r="4.6" fill="#E63946"/>`;
     });
-    if (realLabel) s += `<text x="${W / 2}" y="${H - 2}" text-anchor="middle" font-size="10" fill="#F2C230">son : ${esc(realLabel)}</text>`;
+    if (realLabel) s += `<text x="${W / 2}" y="${H - 2}" text-anchor="middle" font-size="10" fill="#B5530F">son : ${esc(realLabel)}</text>`;
     return s + "</svg>";
   }
   // Capo qui donne le plus de formes ouvertes (pondéré par la durée de chaque accord)
@@ -82,18 +82,18 @@
     const W = left + FRETS * fw + 16, H = top + 5 * gap + 44;
     const tl = degrees.map((d, i) => ({ c: mod(tonic + d.theory, 1200), note: d.note, i }));
     let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gamme du maqam sur le manche">`;
-    s += `<rect x="${left}" y="${top - 8}" width="${FRETS * fw}" height="${5 * gap + 16}" rx="6" fill="#10251A"/>`;
-    [3, 5, 7, 9, 15].forEach((f) => (s += `<circle cx="${left + (f - 0.5) * fw}" cy="${top + 2.5 * gap}" r="5" fill="#23442F"/>`));
-    s += `<circle cx="${left + 11.5 * fw}" cy="${top + 1.5 * gap}" r="5" fill="#23442F"/><circle cx="${left + 11.5 * fw}" cy="${top + 3.5 * gap}" r="5" fill="#23442F"/>`;
+    s += `<rect x="${left}" y="${top - 8}" width="${FRETS * fw}" height="${5 * gap + 16}" rx="6" fill="#6B4226"/>`;
+    [3, 5, 7, 9, 15].forEach((f) => (s += `<circle cx="${left + (f - 0.5) * fw}" cy="${top + 2.5 * gap}" r="5" fill="#8A5A35"/>`));
+    s += `<circle cx="${left + 11.5 * fw}" cy="${top + 1.5 * gap}" r="5" fill="#8A5A35"/><circle cx="${left + 11.5 * fw}" cy="${top + 3.5 * gap}" r="5" fill="#8A5A35"/>`;
     for (let f = 0; f <= FRETS; f++) {
       const x = left + f * fw;
-      s += `<line x1="${x}" y1="${top - 8}" x2="${x}" y2="${top + 5 * gap + 8}" stroke="${f === 0 ? "#EDEFE6" : "#4E7A5D"}" stroke-width="${f === 0 ? 4 : 1.5}"/>`;
-      if (f > 0) s += `<text x="${left + (f - 0.5) * fw}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#9FB8A6">${f}</text>`;
+      s += `<line x1="${x}" y1="${top - 8}" x2="${x}" y2="${top + 5 * gap + 8}" stroke="${f === 0 ? "#FFF8EC" : "#C9A27A"}" stroke-width="${f === 0 ? 4 : 1.5}"/>`;
+      if (f > 0) s += `<text x="${left + (f - 0.5) * fw}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#5C4630">${f}</text>`;
     }
     ["e", "B", "G", "D", "A", "E"].forEach((n, i) => {
       const y = top + i * gap;
-      s += `<line x1="${left}" y1="${y}" x2="${left + FRETS * fw}" y2="${y}" stroke="#9FB8A6" stroke-width="${0.8 + i * 0.3}"/>`;
-      s += `<text x="1" y="${y + 4}" font-size="10" fill="#4E7A5D">${n}</text>`;
+      s += `<line x1="${left}" y1="${y}" x2="${left + FRETS * fw}" y2="${y}" stroke="#EADBC0" stroke-width="${0.8 + i * 0.3}"/>`;
+      s += `<text x="1" y="${y + 4}" font-size="10" fill="#5C4630">${n}</text>`;
     });
     TUNING.forEach((open, i) => {
       const y = top + i * gap;
@@ -103,19 +103,19 @@
           const quarter = mod(d.c, 100) === 50;
           if ((quarter ? mod(d.c - 50, 1200) : d.c) !== c) continue;
           const x = f === 0 ? left - 20 : left + (f - 0.5) * fw;
-          const fill = d.i === 0 ? "#3BB143" : quarter ? "#F2C230" : "#EDEFE6";
+          const fill = d.i === 0 ? "#E63946" : quarter ? "#F7C948" : "#FFF8EC";
           const label = (state.fr ? d.note.fr : d.note.west).replace("½♭", "").replace("½♯", "");
           s += `<circle cx="${x}" cy="${y}" r="11" fill="${fill}"/>`;
-          s += `<text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="${label.length > 3 ? 7.5 : 9.5}" font-weight="700" fill="#08130D">${esc(label)}</text>`;
-          if (quarter) s += `<text x="${x + 13}" y="${y - 6}" font-size="11" font-weight="700" fill="#F2C230">↑</text>`;
+          s += `<text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="${label.length > 3 ? 7.5 : 9.5}" font-weight="700" fill="#2B1B0E">${esc(label)}</text>`;
+          if (quarter) s += `<text x="${x + 13}" y="${y - 6}" font-size="11" font-weight="700" fill="#F7C948">↑</text>`;
         }
       }
     });
     return s + "</svg>";
   }
 
-  // ---------- Onglets ----------
-  const tabs = ["search", "file", "tab", "mic"];
+  // ---------- Sources (onglets) ----------
+  const tabs = ["search", "file", "mic"];
   function selectTab(name) {
     tabs.forEach((t) => {
       $("tab-" + t).setAttribute("aria-selected", t === name);
@@ -124,49 +124,76 @@
   }
   tabs.forEach((t) => $("tab-" + t).addEventListener("click", () => selectTab(t)));
 
-  // ---------- Recherche iTunes ----------
+  // ---------- Recherche : iTunes + Deezer ----------
   async function itunes(q, country) {
-    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=12&country=${country}`;
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=10&country=${country}`;
     const r = await fetch(url);
     if (!r.ok) throw new Error("Recherche indisponible");
-    return (await r.json()).results.filter((x) => x.previewUrl);
+    return (await r.json()).results.filter((x) => x.previewUrl).map((x) => ({
+      title: x.trackName, artist: x.artistName, album: x.collectionName || "", art: x.artworkUrl100 || "",
+      artBig: (x.artworkUrl100 || "").replace("100x100", "300x300"), preview: x.previewUrl, src: "iTunes",
+    }));
+  }
+  // Deezer n'autorise pas les appels directs depuis une page : on passe par JSONP
+  let jsonpN = 0;
+  function deezer(q) {
+    return new Promise((resolve) => {
+      const cb = "__dz" + (++jsonpN), sc = document.createElement("script");
+      const done = (list) => { delete window[cb]; sc.remove(); clearTimeout(timer); resolve(list); };
+      const timer = setTimeout(() => done([]), 6000);
+      window[cb] = (d) => done(((d && d.data) || []).filter((x) => x.preview && x.readable !== false).map((x) => ({
+        title: x.title, artist: x.artist ? x.artist.name : "", album: x.album ? x.album.title : "", art: x.album ? x.album.cover_small || "" : "",
+        artBig: x.album ? x.album.cover_medium || "" : "", preview: x.preview, src: "Deezer",
+      })));
+      sc.onerror = () => done([]);
+      sc.src = `https://api.deezer.com/search?q=${encodeURIComponent(q)}&limit=10&output=jsonp&callback=${cb}`;
+      document.head.appendChild(sc);
+    });
+  }
+  const norm = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\(.*?\)|\[.*?\]/g, "").replace(/[^a-z0-9\u0600-\u06ff]+/g, "");
+  async function findAll(q) {
+    const [a, b] = await Promise.all([
+      itunes(q, "MA").then((r) => r.length ? r : itunes(q, "FR")).catch(() => []),
+      deezer(q),
+    ]);
+    const out = [], seen = new Set();
+    // on alterne les deux sources, sans doublons (même titre + même artiste)
+    for (let k = 0; k < Math.max(a.length, b.length); k++) for (const r of [a[k], b[k]]) {
+      if (!r) continue;
+      const key = norm(r.title) + "|" + norm(r.artist);
+      if (seen.has(key)) continue;
+      seen.add(key); out.push(r);
+    }
+    return out.slice(0, 12);
   }
   async function search(q) {
     const list = $("results");
     list.innerHTML = `<li class="muted">Recherche…</li>`;
     hideError();
     try {
-      let res = await itunes(q, "MA");
-      if (!res.length) res = await itunes(q, "FR");
-      if (!res.length) res = await itunes(q, "US");
-      let note = "";
+      let res = await findAll(q), note = "";
       if (!res.length) {   // orthographe différente : on cherche par artiste (fin de la saisie) puis par titre (début)
         const words = q.split(/\s+/);
         for (const part of [words.slice(-2).join(" "), words.slice(0, 2).join(" ")]) {
           if (words.length < 3 || res.length) break;
-          res = await itunes(part, "MA");
+          res = await findAll(part);
           if (res.length) note = `<li class="muted">Pas de résultat exact pour « ${esc(q)} ». Voici ce qui correspond à « ${esc(part)} » :</li>`;
         }
       }
-      if (!res.length) { list.innerHTML = `<li class="muted">Aucun extrait trouvé. Essaie avec moins de mots, ou l'orthographe officielle (ex. « Lamaallem »). Tu peux aussi charger le fichier audio.</li>`; return; }
-      list.innerHTML = note + res.map((r, i) => `<li class="result">
-          <img src="${esc(r.artworkUrl100 || "")}" alt="" width="56" height="56" loading="lazy">
-          <span class="r-t">${esc(r.trackName)}<small>${esc(r.artistName)}${r.collectionName ? " · " + esc(r.collectionName) : ""}</small></span>
-          <span class="r-btns">
-            <button type="button" class="r-go" data-i="${i}">Extrait 30 s</button>
-            <button type="button" class="r-go r-full" data-full="${i}">Chanson entière</button>
-          </span>
-        </li>`).join("");
+      if (!res.length) { list.innerHTML = `<li class="muted">Aucune chanson trouvée. Essaie avec moins de mots ou une autre orthographe (ex. « Lamaallem »), ou prends « Fichier ou vidéo ».</li>`; return; }
+      list.innerHTML = note + res.map((r, i) => `<li><button type="button" class="result" data-i="${i}">
+          <img src="${esc(r.art)}" alt="" width="56" height="56" loading="lazy">
+          <span class="r-t">${esc(r.title)}<small>${esc(r.artist)}${r.album ? " · " + esc(r.album) : ""}</small><span class="src-tag">${r.src}</span></span>
+          <span class="r-go">Analyser</span>
+        </button></li>`).join("");
       list.onclick = (e) => {
-        const f = e.target.closest("[data-full]");
-        if (f) { const r = res[+f.dataset.full]; prepareTab({ title: r.trackName, artist: r.artistName, art: (r.artworkUrl100 || "").replace("100x100", "300x300") }); return; }
         const b = e.target.closest("[data-i]"); if (!b) return;
         const r = res[+b.dataset.i];
-        analyzeUrl(r.previewUrl, { title: r.trackName, artist: r.artistName, art: (r.artworkUrl100 || "").replace("100x100", "300x300"), source: "Extrait 30 s (iTunes)" });
+        analyzeUrl(r.preview, { title: r.title, artist: r.artist, art: r.artBig, source: `Extrait 30 s (${r.src})` });
       };
     } catch (err) {
       list.innerHTML = "";
-      showError("La recherche n'a pas répondu. Vérifie ta connexion, ou charge un fichier audio.");
+      showError("La recherche n'a pas répondu. Vérifie ta connexion, ou prends « Fichier ou vidéo ».");
     }
   }
   $("search-form").addEventListener("submit", (e) => { e.preventDefault(); const q = $("q").value.trim(); if (q) search(q); });
@@ -185,7 +212,7 @@
   ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", (e) => onFile(e.dataTransfer.files[0]));
 
-  // ---------- Enregistrement (micro ou onglet) ----------
+  // ---------- Enregistrement (micro) ----------
   const MAX_REC = 360;
   let rec = null;
   function record(stream, btn, timeEl, idleLabel, meta) {
@@ -225,43 +252,6 @@
     } catch (err) {
       showError("Accès au micro refusé. Autorise le micro pour ce site dans ton navigateur.");
     }
-  });
-
-  // Onglet YouTube : on écoute le son de l'onglet pendant que la chanson passe
-  let tabMeta = null;
-  const ytUrl = (q) => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
-  function syncYt() { const q = $("tab-q").value.trim(); $("yt-open").href = q ? ytUrl(q) : "https://www.youtube.com"; }
-  $("tab-q").addEventListener("input", () => { tabMeta = null; syncYt(); });
-  function prepareTab(meta) {
-    tabMeta = meta;
-    $("tab-q").value = (meta.title + " " + (meta.artist || "")).trim();
-    syncYt();
-    selectTab("tab");
-    $("panel").scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-  $("tab-btn").addEventListener("click", async () => {
-    if (rec && rec.state === "recording") { rec.stop(); return; }
-    hideError();
-    const md = navigator.mediaDevices;
-    if (!md || !md.getDisplayMedia || !window.MediaRecorder) return showError("Ton navigateur ne peut pas écouter un onglet. Sur ordinateur, utilise Chrome ou Edge ; sur téléphone, prends « Fichier / vidéo » (avec un enregistrement d\'écran) ou « Micro ».");
-    let stream;
-    try {
-      stream = await md.getDisplayMedia({
-        video: true,
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-        preferCurrentTab: false, selfBrowserSurface: "exclude", surfaceSwitching: "include", systemAudio: "include",
-      });
-    } catch (err) { return showError("Partage annulé. Clique à nouveau sur « Écouter l'onglet » et choisis l'onglet YouTube."); }
-    if (!stream.getAudioTracks().length) {
-      stream.getTracks().forEach((t) => t.stop());
-      return showError("Aucun son partagé. Choisis un onglet (pas une fenêtre) et active « Partager aussi l'audio de l'onglet ».");
-    }
-    stream.getVideoTracks().forEach((t) => { try { t.applyConstraints({ frameRate: 1, width: 320 }); } catch (e) { /* sans importance */ } });
-    record(stream, $("tab-btn"), $("tab-time"), "● Écouter l'onglet", () => {
-      const q = $("tab-q").value.trim();
-      const m = tabMeta || { title: q || "Chanson entière", artist: "" };
-      return Object.assign({}, m, { source: "Chanson entière (onglet)" });
-    });
   });
 
   // ---------- Décodage + analyse ----------
@@ -379,6 +369,11 @@
     const q = encodeURIComponent(((m.title || "") + " " + (m.artist || "")).trim());
 
     out.innerHTML = `
+      <nav class="out-nav glass" aria-label="Parties du résultat">
+        <h2 class="step-title"><span>2</span>Résultat</h2>
+        <a class="chip" href="#sec-infos">Infos</a><a class="chip" href="#sec-accords">Accords</a><a class="chip" href="#sec-grille">Grille</a><a class="chip" href="#sec-maqam">Maqam</a>
+        <button type="button" class="chip play-mini" id="play2" aria-label="Lecture">▶ Écouter</button>
+      </nav>
       <section class="glass card head-card">
         ${m.art ? `<img class="art" src="${esc(m.art)}" alt="" width="120" height="120">` : `<div class="art art-empty" aria-hidden="true">♪</div>`}
         <div class="head-txt">
@@ -394,7 +389,7 @@
         </div>
       </section>
 
-      <section class="tiles">
+      <section class="tiles" id="sec-infos" aria-label="Infos">
         <div class="tile glass"><span>Tempo</span><b>${tempoTxt}<small> BPM</small></b><em>${r.tempo.steady ? "pulsation régulière" : "pulsation libre"} · ½ ${Math.round(r.tempo.half)} · ×2 ${Math.round(r.tempo.double)}</em></div>
         <div class="tile glass"><span>Tonalité</span><b>${esc(chordName(r.key.tonic, 0))}<small> ${r.key.mode === "minor" ? "mineur" : "majeur"}</small></b><em>d'après les accords</em></div>
         <div class="tile glass tile-maqam"><span>Maqam</span><b lang="ar" dir="rtl">${esc(mq.ar)}</b><em>${esc(mq.lat)} sur ${esc(nn(r.root))} · ${CONF[mq.confidence]}</em></div>
@@ -403,7 +398,7 @@
         <div class="tile glass"><span>Accordage</span><b>${r.tuning.a4}<small> Hz</small></b><em>La 440 ${r.tuning.cents >= 0 ? "+" : ""}${r.tuning.cents} cents${Math.abs(r.tuning.cents) > 15 ? " : accorde ta guitare un peu " + (r.tuning.cents > 0 ? "plus haut" : "plus bas") + " pour jouer avec le disque" : ""}</em></div>
       </section>
 
-      <section class="glass card">
+      <section class="glass card" id="sec-accords">
         <div class="now">
           <div><span class="lbl">Maintenant</span><div class="now-chord" id="now">${grid[0] ? esc(labelOf(grid[0], capo)) : "–"}</div></div>
           <div><span class="lbl">Ensuite</span><div class="next-chord" id="next">${grid[1] ? esc(labelOf(grid[1], capo)) : ""}</div></div>
@@ -420,7 +415,7 @@
         }).join("")}</div>
       </section>
 
-      <section class="glass card">
+      <section class="glass card" id="sec-grille">
         <h3>Grille principale</h3>
         <p class="grid-big">${esc(capo ? gridPlay : gridTxt)}${capo ? ` <span class="capo-tag">capo ${capo}</span>` : ""}</p>
         ${capo ? `<p class="hint">Son réel : ${esc(gridTxt)}</p>` : ""}
@@ -432,7 +427,7 @@
         </div>
       </section>
 
-      <section class="glass card">
+      <section class="glass card" id="sec-maqam">
         <h3>Maqam : <span lang="ar" dir="rtl">${esc(mq.ar)}</span> <small>${esc(mq.lat)} · qarar ${esc(nn(r.root))}</small></h3>
         <p class="hint">${mq.lowerJins ? `Jins du bas : <b lang="ar">${esc(mq.lowerJins)}</b>. ` : ""}${mq.upperJins ? `Jins du haut : <b lang="ar">${esc(mq.upperJins)}</b>. ` : ""}${cand ? `Autres possibilités : ${esc(cand)}.` : ""}${mq.fromMelody ? "" : " Peu de mélodie chantée détectée : l'estimation vient surtout de l'accompagnement."}</p>
         <div class="degrees">${mq.degrees.map((d, i) => `<div class="deg${mod(mq.tonic + d.theory, 100) === 50 ? " q" : ""}">
@@ -483,9 +478,12 @@
       updateNow(a.currentTime);
       if (!a.paused) state.raf = requestAnimationFrame(tick);
     };
-    btn.addEventListener("click", () => { if (a.paused) a.play(); else a.pause(); });
-    a.addEventListener("play", () => { btn.textContent = "❚❚"; btn.setAttribute("aria-label", "Pause"); state.raf = requestAnimationFrame(tick); });
-    a.addEventListener("pause", () => { btn.textContent = "▶"; btn.setAttribute("aria-label", "Lecture"); tick(); });
+    const b2 = $("play2");
+    const toggle = () => { if (a.paused) a.play(); else a.pause(); };
+    btn.addEventListener("click", toggle);
+    b2.addEventListener("click", toggle);
+    a.addEventListener("play", () => { btn.textContent = "❚❚"; btn.setAttribute("aria-label", "Pause"); b2.textContent = "❚❚ Pause"; state.raf = requestAnimationFrame(tick); });
+    a.addEventListener("pause", () => { btn.textContent = "▶"; btn.setAttribute("aria-label", "Lecture"); b2.textContent = "▶ Écouter"; tick(); });
     a.addEventListener("ended", () => { a.currentTime = 0; });
     track.addEventListener("click", (e) => { const rc = track.getBoundingClientRect(); a.currentTime = (e.clientX - rc.left) / rc.width * (a.duration || state.result.duration); tick(); });
     $("timeline").addEventListener("click", (e) => {
@@ -501,5 +499,5 @@
     if (state.result) { const a = $("audio"), t = a.currentTime, playing = !a.paused; renderResult(); $("audio").currentTime = t; if (playing) $("audio").play(); }
   });
   const pq = new URLSearchParams(location.search).get("q");
-  if (pq) { $("q").value = pq; $("tab-q").value = pq; syncYt(); search(pq); }
+  if (pq) { $("q").value = pq; search(pq); }
 })();
