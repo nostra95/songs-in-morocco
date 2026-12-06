@@ -31,11 +31,12 @@ Résultat :
 Tout est calculé dans le navigateur (`detect-core.js`, dans un Web Worker) : aucun serveur, rien n'est envoyé.
 Depuis le Songbook, le bouton « Détecter les vrais accords » d'une chanson ouvre Song Detect avec la recherche déjà remplie.
 
-## Voix (`voix.html`)
+## Voix (`voix.html`, en arabe)
 
-Échauffement et travail des aigus sans forcer, même principe que Nabra (notes de référence synthétisées et détection de hauteur YIN au micro) :
+Page entièrement en arabe (de droite à gauche, polices Lalezar et Cairo, noms de notes comme dans Nabra). Échauffement et travail des aigus sans forcer, même principe que Nabra (notes de référence synthétisées et détection de hauteur YIN au micro) :
 
 - **Pourquoi ça coince** : pousser, lever la tête, serrer la nuque ; les 5 règles d'or et quand consulter un ORL
+- **Ton type de voix** : 3 mesures de 6 s au micro (voix parlée, note la plus grave, aigu confortable) → basse, baryton, ténor, alto, mezzo ou soprano, avec un schéma de ton étendue comparée aux 6 types et un bouton pour régler les exercices dessus
 - **Ta voix** : type de voix, note de départ et plafond (réglables au micro), son piano ou oud, tempo, mode « écoute puis répète » ou « chante avec »
 - **Accordeur** : ta note en direct, l'écart en cents avec la note cible, et la courbe des 8 dernières secondes
 - **Routine de 12 exercices** en 4 étapes : échauffement (corps, souffle, trilles des lèvres, paille), souplesse (« mmm », sirène « ng », « nè nè »), aigus sans forcer (descente « ou », « gué » quinte-octave, hijaz, note tenue), récupération

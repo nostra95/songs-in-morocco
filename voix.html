@@ -1,165 +1,212 @@
 <!doctype html>
-<html lang="fr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Voix – Songs in Morocco By Anas</title>
-<meta name="description" content="Échauffement vocal, souplesse et aigus sans forcer : routine guidée avec notes jouées et accordeur au micro.">
+<title>الصوت – Songs in Morocco By Anas</title>
+<meta name="description" content="إحماء الصوت، المرونة، والطبقات العالية بلا ضغط: تمارين موجَّهة بنغمات مسموعة، مُدوزِن بالميكروفون، واختبار نوع الصوت.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;500;600;700;800&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;600;700;800&family=Bangers&family=Barlow:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="voice-page">
+<body class="voice-page ar">
 <div class="sky" aria-hidden="true"><span class="sun"></span><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
 <div class="sea" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="topbar">
-  <a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/><path d="M17 4 L20 17 L17 30 L14 17Z" fill="#E63946" stroke="#2B1B0E" stroke-width="1.5"/><path d="M4 17 L17 14 L30 17 L17 20Z" fill="#F7C948" stroke="#2B1B0E" stroke-width="1.5"/><circle cx="17" cy="17" r="2.5" fill="#2B1B0E"/></svg><b>Songs in Morocco</b></a>
-  <nav class="nav" aria-label="Pages"><a href="./">Songbook</a><a href="detect.html">Song Detect</a><a href="voix.html" aria-current="page">Voix</a></nav>
-  <label class="switch"><input type="checkbox" id="notation" checked> Do Ré Mi</label>
+  <a class="brand" href="./" dir="ltr"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/><path d="M17 4 L20 17 L17 30 L14 17Z" fill="#E63946" stroke="#2B1B0E" stroke-width="1.5"/><path d="M4 17 L17 14 L30 17 L17 20Z" fill="#F7C948" stroke="#2B1B0E" stroke-width="1.5"/><circle cx="17" cy="17" r="2.5" fill="#2B1B0E"/></svg><b>Songs in Morocco</b></a>
+  <nav class="nav" aria-label="الصفحات"><a href="./" dir="ltr">Songbook</a><a href="detect.html" dir="ltr">Song Detect</a><a href="voix.html" aria-current="page">الصوت</a></nav>
+  <label class="switch"><input type="checkbox" id="notation" checked> دو ري مي</label>
 </header>
 
 <section class="hero hero-sm">
-  <p class="kicker">Le vestiaire du chanteur</p>
-  <h1 class="glow">Voix</h1>
-  <p class="sub">Échauffement, souplesse et aigus sans forcer</p>
+  <p class="kicker">غرفة المغنّي</p>
+  <h1 class="glow">الصوت</h1>
+  <p class="sub">إحماء، مرونة، وطبقات عالية بلا ضغط</p>
 </section>
 
-<nav class="out-nav paper voice-nav" aria-label="Sections">
-  <a class="chip" href="#pourquoi">Pourquoi ça coince</a>
-  <a class="chip" href="#reglages">Ta voix + accordeur</a>
-  <a class="chip" href="#routine">La routine</a>
-  <a class="chip" href="#programme">Le programme</a>
+<nav class="out-nav paper voice-nav" aria-label="الأقسام">
+  <a class="chip" href="#limada">لماذا يختنق الصوت</a>
+  <a class="chip" href="#naw3">ما نوع صوتك؟</a>
+  <a class="chip" href="#i3dadat">صوتك والمُدوزِن</a>
+  <a class="chip" href="#tamarin">التمارين</a>
+  <a class="chip" href="#barnamaj">البرنامج</a>
 </nav>
 
-<!-- 1. Le problème -->
-<section class="panel paper v-block" id="pourquoi" aria-labelledby="t-pourquoi">
-  <h2 class="step-title" id="t-pourquoi"><span>1</span>Pourquoi ça coince dans les aigus</h2>
+<!-- 1. المشكلة -->
+<section class="panel paper v-block" id="limada" aria-labelledby="t1">
+  <h2 class="step-title" id="t1"><span>1</span>لماذا يختنق صوتك في الطبقات العالية</h2>
   <div class="why">
     <div class="why-text">
-      <p class="lead">Dans les aigus, on a le réflexe de pousser plus d'air, de lever la tête et de serrer la nuque. Les cordes vocales se retrouvent écrasées : la voix crie, se casse ou s'étrangle.</p>
-      <p>La solution est inverse : <b>moins de pression, pas plus</b>. En montant, la voix doit s'alléger et passer en <b>voix mixte</b>, entre voix de poitrine et voix de tête. Ça se travaille avec des exercices où la voix ne peut pas forcer : lèvres qui vibrent, paille, « mmm », « ng ».</p>
+      <p class="lead">عندما نصعد إلى النغمات العالية، نميل تلقائياً إلى دفع هواء أكثر، ورفع الرأس، وشدّ الرقبة. فتنضغط الأحبال الصوتية: يتحوّل الغناء إلى صراخ، أو ينكسر الصوت، أو يختنق.</p>
+      <p>الحلّ عكس ذلك تماماً: <b>ضغط أقلّ، لا أكثر</b>. كلما صعدت يجب أن يخفّ الصوت وينتقل إلى <b>الصوت المختلط</b>، بين صوت الصدر وصوت الرأس. وهذا يُبنى بتمارين لا يستطيع فيها الصوت أن يضغط: اهتزاز الشفاه، القشّة، «مممم»، «نغ».</p>
     </div>
-    <svg class="why-pic" viewBox="0 0 300 190" role="img" aria-label="Comparaison : en poussant, nuque et larynx montent ; en allégeant, tout reste détendu">
-      <g font-family="Barlow, sans-serif" font-weight="700" font-size="13">
-        <rect x="4" y="4" width="140" height="182" rx="14" fill="#FFD9D6" stroke="#2B1B0E" stroke-width="3"/>
-        <rect x="156" y="4" width="140" height="182" rx="14" fill="#DDF3E0" stroke="#2B1B0E" stroke-width="3"/>
-        <text x="74" y="26" text-anchor="middle" fill="#B71C2C">Je pousse</text>
-        <text x="226" y="26" text-anchor="middle" fill="#1E6B2E">J'allège</text>
-        <!-- tête qui monte -->
-        <circle cx="74" cy="70" r="24" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3" transform="rotate(-18 74 70)"/>
-        <path d="M62 112 Q74 96 86 112" fill="none" stroke="#2B1B0E" stroke-width="3"/>
-        <rect x="63" y="94" width="22" height="46" rx="8" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/>
-        <path d="M58 100 l-8 -6 M90 100 l8 -6 M56 118 l-10 0 M92 118 l10 0" stroke="#E63946" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="74" cy="104" r="5" fill="#E63946"/>
-        <text x="74" y="160" text-anchor="middle">nuque serrée</text>
-        <text x="74" y="176" text-anchor="middle">larynx qui monte</text>
-        <!-- tête droite -->
-        <circle cx="226" cy="66" r="24" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/>
-        <rect x="215" y="92" width="22" height="46" rx="8" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/>
-        <circle cx="226" cy="120" r="5" fill="#2E8B3A"/>
-        <path d="M200 56 q-14 -10 -6 -24 M252 56 q14 -10 6 -24" fill="none" stroke="#2E8B3A" stroke-width="3" stroke-linecap="round"/>
-        <text x="226" y="160" text-anchor="middle">menton droit</text>
-        <text x="226" y="176" text-anchor="middle">larynx calme</text>
+    <svg class="why-pic" viewBox="0 0 300 190" role="img" aria-label="مقارنة: عند الدفع ترتفع الرقبة والحنجرة، وعند التخفيف يبقى كل شيء مسترخياً">
+      <g font-family="Cairo, sans-serif" font-weight="700" font-size="14">
+        <rect x="156" y="4" width="140" height="182" rx="14" fill="#FFD9D6" stroke="#2B1B0E" stroke-width="3"/>
+        <rect x="4" y="4" width="140" height="182" rx="14" fill="#DDF3E0" stroke="#2B1B0E" stroke-width="3"/>
+        <text x="226" y="28" text-anchor="middle" fill="#B71C2C">أدفع</text>
+        <text x="74" y="28" text-anchor="middle" fill="#1E6B2E">أُخفِّف</text>
+        <circle cx="226" cy="70" r="24" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/>
+        <rect x="215" y="94" width="22" height="46" rx="8" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/>
+        <path d="M210 100 l-8 -6 M242 100 l8 -6 M208 118 l-10 0 M244 118 l10 0" stroke="#E63946" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="226" cy="104" r="5" fill="#E63946"/>
+        <text x="226" y="160" text-anchor="middle">رقبة مشدودة</text>
+        <text x="226" y="178" text-anchor="middle">حنجرة ترتفع</text>
+        <circle cx="74" cy="66" r="24" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/>
+        <rect x="63" y="92" width="22" height="46" rx="8" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/>
+        <circle cx="74" cy="120" r="5" fill="#2E8B3A"/>
+        <path d="M48 56 q-14 -10 -6 -24 M100 56 q14 -10 6 -24" fill="none" stroke="#2E8B3A" stroke-width="3" stroke-linecap="round"/>
+        <text x="74" y="160" text-anchor="middle">ذقن مستقيم</text>
+        <text x="74" y="178" text-anchor="middle">حنجرة هادئة</text>
       </g>
     </svg>
   </div>
-  <h3 class="sub-title">Les 5 règles d'or</h3>
+  <h3 class="sub-title">القواعد الذهبية الخمس</h3>
   <ol class="rules">
-    <li><b>Plus tu montes, moins tu pousses.</b> Baisse le volume dans les aigus : la puissance viendra plus tard, une fois la voix mixte en place.</li>
-    <li><b>Menton droit.</b> Ne lève pas la tête vers la note : imagine que la note vient se poser sur toi, tu ne vas pas la chercher.</li>
-    <li><b>Ferme un peu la voyelle.</b> Dans l'aigu, « a » glisse vers « eu » ou « o », « i » vers « u ». Ça libère la gorge.</li>
-    <li><b>Nuque, épaules et mâchoire immobiles.</b> Vérifie dans un miroir ou en filmant : si une veine ou un tendon ressort, c'est que tu pousses.</li>
-    <li><b>Ça gratte, ça brûle ou ça fait mal ? Stop.</b> Bois de l'eau, redescends dans le confortable, et reprends plus doucement.</li>
+    <li><b>كلما صعدت، قلّ الضغط.</b> اخفض الصوت في الطبقات العالية: القوة تأتي لاحقاً، بعد أن يستقرّ الصوت المختلط.</li>
+    <li><b>الذقن مستقيم.</b> لا ترفع رأسك نحو النغمة: تخيّل أنّ النغمة تنزل إليك، لا أنك تصعد لتلتقطها.</li>
+    <li><b>ضيِّق الحرف المتحرّك قليلاً.</b> في الطبقات العالية قرِّب «آ» من «أو» وافتح الفم أقلّ قليلاً: هذا يحرّر الحلق.</li>
+    <li><b>الرقبة والكتفان والفكّ ثابتة.</b> راقب نفسك في المرآة أو صوّر نفسك: إذا برز وريد أو وتر في الرقبة فأنت تضغط.</li>
+    <li><b>خدش أو حرقة أو ألم؟ توقّف.</b> اشرب الماء، وانزل إلى المنطقة المريحة، ثم عُد بهدوء أكبر.</li>
   </ol>
-  <p class="warn">Une voix enrouée plus de 2 à 3 semaines, une douleur en chantant, ou une voix qui casse même en parlant : va voir un ORL ou un phoniatre. Les exercices ne remplacent pas un examen.</p>
+  <p class="warn">إذا بقي صوتك مبحوحاً أكثر من أسبوعين أو ثلاثة، أو شعرت بألم عند الغناء، أو انكسر صوتك حتى في الكلام: راجع طبيب الأنف والأذن والحنجرة أو أخصائيّ أمراض الصوت. التمارين لا تُغني عن الفحص.</p>
 </section>
 
-<!-- 2. Réglages + accordeur -->
-<section class="panel paper v-block" id="reglages" aria-labelledby="t-reglages">
-  <h2 class="step-title" id="t-reglages"><span>2</span>Ta voix et l'accordeur</h2>
+<!-- 2. اختبار نوع الصوت -->
+<section class="panel paper v-block" id="naw3" aria-labelledby="t2">
+  <h2 class="step-title" id="t2"><span>2</span>ما نوع صوتك؟</h2>
+  <p class="lead-s">ثلاث قياسات بالميكروفون، كل واحد 6 ثوانٍ: صوت كلامك، أخفض نغمة، وأعلى نغمة مريحة. بعدها يقارن الموقع مداك بالأنواع الستة للصوت.</p>
+  <div class="field">أنت
+    <div class="seg" role="group" aria-label="الجنس">
+      <button type="button" data-sex="m" aria-pressed="true">رجل</button>
+      <button type="button" data-sex="f" aria-pressed="false">امرأة</button>
+      <button type="button" data-sex="x" aria-pressed="false">بدون تحديد</button>
+    </div>
+  </div>
+  <div class="vt-steps">
+    <div class="vt-step tuner" data-step="speak">
+      <span class="vt-n">١</span>
+      <h3>صوت الكلام</h3>
+      <p>عُدّ من واحد إلى عشرة بصوتك العادي، كما تتكلّم مع صديق.</p>
+      <b class="vt-val" id="vt-speak">–</b>
+      <button type="button" class="btn btn-solid" data-measure="speak">● سجّل 6 ثوانٍ</button>
+    </div>
+    <div class="vt-step tuner" data-step="low">
+      <span class="vt-n">٢</span>
+      <h3>أخفض نغمة</h3>
+      <p>انزلق على «آه» نحو الأسفل حتى أخفض نغمة واضحة، وثبّتها ثانيتين. لا تحتسب الخشخشة المبحوحة.</p>
+      <b class="vt-val" id="vt-low">–</b>
+      <button type="button" class="btn btn-solid" data-measure="low">● سجّل 6 ثوانٍ</button>
+    </div>
+    <div class="vt-step tuner" data-step="high">
+      <span class="vt-n">٣</span>
+      <h3>أعلى نغمة مريحة</h3>
+      <p>اصعد على «آه» حتى أعلى نغمة تقدر عليها بلا صراخ ولا ألم، بصوتك الكامل لا بالصوت الرفيع المستعار، وثبّتها ثانيتين.</p>
+      <b class="vt-val" id="vt-high">–</b>
+      <button type="button" class="btn btn-solid" data-measure="high">● سجّل 6 ثوانٍ</button>
+    </div>
+  </div>
+  <p id="vt-msg" class="tuner-msg" aria-live="polite"></p>
+  <div class="vt-result" id="vt-result" hidden>
+    <div class="vt-head">
+      <div><span class="lbl">نوع صوتك على الأرجح</span><b id="vt-type">–</b><span id="vt-second" class="vt-second"></span></div>
+      <button type="button" class="btn btn-solid" id="vt-apply">طبّق على التمارين</button>
+    </div>
+    <p id="vt-desc" class="vt-desc"></p>
+    <div class="vt-chart" dir="ltr"><svg id="vt-svg" role="img" aria-label="مدى صوتك مقارنة بأنواع الأصوات"></svg></div>
+    <p class="hint">هذا تقدير بالأرقام فقط: نوع الصوت الحقيقي يتعلّق أيضاً بلون الصوت ومنطقة الانتقال. مع التمرين يتّسع المدى، فأعد الاختبار كل شهر.</p>
+  </div>
+</section>
+
+<!-- 3. الإعدادات والمُدوزِن -->
+<section class="panel paper v-block" id="i3dadat" aria-labelledby="t3">
+  <h2 class="step-title" id="t3"><span>3</span>صوتك والمُدوزِن</h2>
   <div class="v-grid">
     <div class="settings">
-      <label class="field">Ta voix
+      <label class="field">نوع صوتك
         <select id="preset">
-          <option value="bar">Homme, voix grave (baryton)</option>
-          <option value="ten">Homme, voix plus aiguë (ténor)</option>
-          <option value="high">Femme ou voix aiguë</option>
+          <option value="bass">باص</option>
+          <option value="bari">باريتون</option>
+          <option value="ten">تينور</option>
+          <option value="alto">ألتو</option>
+          <option value="mezzo">ميتزو سوبرانو</option>
+          <option value="sop">سوبرانو</option>
         </select>
       </label>
       <div class="two">
-        <label class="field">Note de départ <select id="low"></select></label>
-        <label class="field">Plafond <select id="high"></select></label>
+        <label class="field">نغمة البداية <select id="low"></select></label>
+        <label class="field">السقف <select id="high"></select></label>
       </div>
-      <p class="hint">Le <b>plafond</b>, c'est la note la plus haute où tu restes à l'aise, pas la plus haute que tu peux crier. Les exercices ne le dépassent jamais.</p>
+      <p class="hint"><b>السقف</b> هو أعلى نغمة تبقى فيها مرتاحاً، لا أعلى نغمة تستطيع أن تصرخ بها. التمارين لا تتجاوزه أبداً.</p>
       <div class="two">
-        <label class="field">Son du modèle
-          <select id="timbre"><option value="piano">Piano</option><option value="oud">Oud</option></select>
+        <label class="field">صوت النموذج
+          <select id="timbre"><option value="oud">عود</option><option value="piano">بيانو</option></select>
         </label>
-        <label class="field">Tempo <span class="out-v" id="tempo-v">80</span>
+        <label class="field">السرعة <span class="out-v" id="tempo-v">80</span>
           <input type="range" id="tempo" min="50" max="120" value="80">
         </label>
       </div>
-      <div class="field">Mode
-        <div class="seg" role="group" aria-label="Mode">
-          <button type="button" id="mode-call" aria-pressed="true">Écoute puis répète</button>
-          <button type="button" id="mode-along" aria-pressed="false">Chante avec</button>
+      <div class="field">الطريقة
+        <div class="seg" role="group" aria-label="الطريقة">
+          <button type="button" id="mode-call" aria-pressed="true">استمع ثم كرّر</button>
+          <button type="button" id="mode-along" aria-pressed="false">غنِّ معه</button>
         </div>
       </div>
     </div>
 
     <div class="tuner">
       <div class="tuner-head">
-        <div><span class="lbl">Cible</span><b id="target" class="t-note">–</b></div>
-        <div><span class="lbl">Ta voix</span><b id="you" class="t-note you">–</b></div>
+        <div><span class="lbl">الهدف</span><b id="target" class="t-note">–</b></div>
+        <div><span class="lbl">صوتك</span><b id="you" class="t-note you">–</b></div>
       </div>
-      <div class="cents" aria-hidden="true"><i class="mid"></i><i id="needle" class="needle"></i></div>
-      <p id="tuner-msg" class="tuner-msg" aria-live="polite">Active le micro pour voir ta note en direct.</p>
-      <canvas id="trace" class="trace" aria-label="Courbe de ta voix sur les 8 dernières secondes"></canvas>
+      <div class="cents" dir="ltr" aria-hidden="true"><i class="mid"></i><i id="needle" class="needle"></i></div>
+      <p id="tuner-msg" class="tuner-msg" aria-live="polite">فعّل الميكروفون لترى نغمتك مباشرة.</p>
+      <canvas id="trace" class="trace" aria-label="منحنى صوتك خلال آخر 8 ثوانٍ"></canvas>
       <div class="actions">
-        <button type="button" class="btn btn-solid" id="mic">Activer le micro</button>
-        <button type="button" class="btn btn-link" id="take-low" disabled>Ma note la plus grave</button>
-        <button type="button" class="btn btn-link" id="take-high" disabled>Mon aigu confortable</button>
+        <button type="button" class="btn btn-solid" id="mic">تفعيل الميكروفون</button>
+        <button type="button" class="btn btn-link" id="take-low" disabled>أخفض نغمة عندي</button>
+        <button type="button" class="btn btn-link" id="take-high" disabled>أعلى نغمة مريحة</button>
       </div>
-      <p class="hint">Mets un casque ou des écouteurs : le micro n'entend alors que ta voix. Pour régler ta tessiture, tiens la note 2 secondes puis touche le bouton.</p>
+      <p class="hint">استعمل سمّاعات: هكذا لا يسمع الميكروفون إلا صوتك. لضبط مداك، ثبّت النغمة ثانيتين ثم اضغط الزر.</p>
     </div>
   </div>
 </section>
 
-<!-- 3. Routine -->
-<section class="panel paper v-block" id="routine" aria-labelledby="t-routine">
+<!-- 4. التمارين -->
+<section class="panel paper v-block" id="tamarin" aria-labelledby="t4">
   <div class="row-between">
-    <h2 class="step-title" id="t-routine"><span>3</span>La routine (≈ 20 min)</h2>
-    <div class="today"><span id="done-n">0 / 12</span> faits aujourd'hui<div class="bar"><i id="done-bar"></i></div></div>
+    <h2 class="step-title" id="t4"><span>4</span>التمارين (حوالي 20 دقيقة)</h2>
+    <div class="today"><span id="done-n">0 / 12</span> تمّت اليوم<div class="bar"><i id="done-bar"></i></div></div>
   </div>
   <div class="now-play paper" id="now-play" hidden>
-    <span class="np-lbl" id="np-lbl">Écoute</span>
+    <span class="np-lbl" id="np-lbl">استمع</span>
     <b id="np-note">–</b>
-    <span id="np-info">Répétition 1</span>
-    <button type="button" class="btn btn-solid np-stop" id="np-stop">■ Stop</button>
+    <span id="np-info">التكرار 1</span>
+    <button type="button" class="btn btn-solid np-stop" id="np-stop">■ إيقاف</button>
   </div>
   <div id="stages"></div>
 </section>
 
-<!-- 4. Programme -->
-<section class="panel paper v-block" id="programme" aria-labelledby="t-programme">
-  <h2 class="step-title" id="t-programme"><span>4</span>Le programme</h2>
+<!-- 5. البرنامج -->
+<section class="panel paper v-block" id="barnamaj" aria-labelledby="t5">
+  <h2 class="step-title" id="t5"><span>5</span>البرنامج</h2>
   <div class="plan">
-    <div class="plan-c"><span class="lbl">Semaines 1 et 2</span><b>La base</b><p>Étapes 1, 2 et l'exercice 11, 5 jours sur 7. Plafond = ta note confortable, pas plus. Objectif : zéro tension dans la nuque.</p></div>
-    <div class="plan-c"><span class="lbl">Semaines 3 et 4</span><b>Les aigus</b><p>Toute la routine. Si une semaine se passe sans aucune tension, monte le plafond d'un demi-ton.</p></div>
-    <div class="plan-c hot"><span class="lbl">Avant une soirée</span><b>10 minutes</b><p>Exercices 1, 3, 5 et 6, puis une chanson calme en ouverture. À la fin de la soirée : exercice 12.</p></div>
+    <div class="plan-c"><span class="lbl">الأسبوعان 1 و2</span><b>الأساس</b><p>المرحلتان 1 و2 والتمرين 11، خمسة أيام في الأسبوع. السقف = نغمتك المريحة لا أكثر. الهدف: صفر توتّر في الرقبة.</p></div>
+    <div class="plan-c"><span class="lbl">الأسبوعان 3 و4</span><b>الطبقات العالية</b><p>كل التمارين. إذا مرّ أسبوع كامل دون أي توتّر، ارفع السقف نصف درجة.</p></div>
+    <div class="plan-c hot"><span class="lbl">قبل السهرة</span><b>10 دقائق</b><p>التمارين 1 و3 و5 و6، ثم أغنية هادئة في البداية. في نهاية السهرة: التمرين 12.</p></div>
   </div>
-  <h3 class="sub-title">Entre deux séances</h3>
+  <h3 class="sub-title">بين الحصص</h3>
   <ul class="rules plain">
-    <li>Bois de l'eau tout au long de la journée, pas seulement en chantant.</li>
-    <li>Ne te racle pas la gorge : avale ta salive ou fais un petit « hm » à la place.</li>
-    <li>Évite de chuchoter et de crier par-dessus le bruit : ça fatigue autant que chanter fort.</li>
-    <li>En soirée, garde les chansons les plus hautes pour le milieu du set, quand la voix est chaude, et jamais deux d'affilée.</li>
+    <li>اشرب الماء طوال اليوم، لا عند الغناء فقط.</li>
+    <li>لا تتنحنح: ابلع ريقك أو قل «هم» صغيرة بدلاً من ذلك.</li>
+    <li>تجنّب الهمس والصراخ فوق الضجيج: يتعبان الصوت مثل الغناء بقوة.</li>
+    <li>في السهرة، ضع الأغاني الأعلى في وسط البرنامج حين يكون الصوت دافئاً، ولا تضع اثنتين متتاليتين.</li>
   </ul>
 </section>
 
 <footer class="foot paper">
-  <p><strong>À savoir :</strong> le micro et l'audio fonctionnent sur le site en ligne (adresse en https). Tout reste dans ton téléphone ou ton ordi : rien n'est enregistré ni envoyé.</p>
+  <p><strong>ملاحظة:</strong> يعمل الميكروفون والصوت على الموقع المنشور (عنوان https). كل شيء يبقى في هاتفك أو حاسوبك: لا شيء يُسجَّل ولا يُرسَل.</p>
 </footer>
 
 <script src="voix.js"></script>
