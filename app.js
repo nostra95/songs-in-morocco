@@ -148,6 +148,11 @@
   // ---------- Rendu ----------
   function esc(t) { return String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
+  function capoLine(capo) {
+    return capo
+      ? `<b>Capo en case ${capo}</b> · accordage standard (Mi La Ré Sol Si Mi). Les cases avant le capo ne se jouent pas ; les numéros sont ceux du manche.`
+      : `<b>Sans capo</b> · accordage standard (Mi La Ré Sol Si Mi).`;
+  }
   function scalePanel(song) {
     const [n, , , , grid] = song;
     const a = analyse(grid);
@@ -194,6 +199,7 @@
       </div>
       <p class="scale-name"><span>${tonicName}</span> – ${sc.label}</p>
       <p class="scale-notes">${notes}</p>
+      <p class="capo-line">${capoLine(capo)}</p>
       <div class="neck-wrap">${neckSVG(root, sc.steps, capo)}</div>
       <ul class="tips">${tips.map((t) => `<li>${t}</li>`).join("")}</ul>
     </div>`;

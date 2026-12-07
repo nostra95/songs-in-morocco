@@ -77,7 +77,8 @@
 
   // ---------- Manche : gamme du maqam (quarts de ton en jaune, à tirer d'un quart) ----------
   const TUNING = [64, 59, 55, 50, 45, 40];
-  function maqamNeck(tonic, degrees) {
+  function maqamNeck(tonic, degrees, capo) {
+    capo = capo || 0;
     const FRETS = 15, left = 46, fw = 54, top = 26, gap = 26;
     const W = left + FRETS * fw + 16, H = top + 5 * gap + 44;
     const tl = degrees.map((d, i) => ({ c: mod(tonic + d.theory, 1200), note: d.note, i }));
@@ -95,9 +96,14 @@
       s += `<line x1="${left}" y1="${y}" x2="${left + FRETS * fw}" y2="${y}" stroke="#EADBC0" stroke-width="${0.8 + i * 0.3}"/>`;
       s += `<text x="1" y="${y + 4}" font-size="10" fill="#5C4630">${n}</text>`;
     });
+    if (capo > 0) {
+      const cx = left + (capo - 0.5) * fw;
+      s += `<rect x="${cx - 7}" y="${top - 14}" width="14" height="${5 * gap + 28}" rx="7" fill="#2B1B0E" opacity=".55"/>`;
+      s += `<text x="${cx}" y="${top - 16}" text-anchor="middle" font-size="10" font-weight="700" fill="#2B1B0E">CAPO</text>`;
+    }
     TUNING.forEach((open, i) => {
       const y = top + i * gap;
-      for (let f = 0; f <= FRETS; f++) {
+      for (let f = capo; f <= FRETS; f++) {
         const c = mod((open + f) * 100, 1200);
         for (const d of tl) {
           const quarter = mod(d.c, 100) === 50;
@@ -434,7 +440,8 @@
             <span class="deg-n">${i + 1}</span><b>${esc(nn(d.note))}</b><span lang="ar">${esc(d.note.ar)}</span>
             <em>${d.diff === 0 ? "juste" : (d.diff > 0 ? "+" : "") + d.diff + " c"}</em></div>`).join("")}</div>
         <p class="tip">${esc(guitarScaleTip(mq))}</p>
-        <div class="neck-wrap">${maqamNeck(mq.tonic, mq.degrees)}</div>
+        <p class="capo-line">${capo ? `<b>Capo en case ${capo}</b> · accordage standard (Mi La Ré Sol Si Mi). Les notes sont les vraies notes du maqam ; les cases avant le capo ne se jouent pas.` : `<b>Sans capo</b> · accordage standard (Mi La Ré Sol Si Mi).`}</p>
+        <div class="neck-wrap">${maqamNeck(mq.tonic, mq.degrees, capo)}</div>
         <p class="legend"><span><i class="dot dot-root"></i> Qarar</span><span><i class="dot dot-orient"></i> Quart de ton (tire ↑)</span><span><i class="dot dot-note"></i> Note du maqam</span></p>
       </section>`;
 

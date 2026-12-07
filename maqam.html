@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqam – Songs in Morocco By Anas</title>
+<meta name="description" content="Entraînement des maqamat à la guitare : choisis un maqam et un qarar, les notes s'affichent sur le manche avec les quarts de ton.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;500;600;700;800&family=Oswald:wght@400;500;700&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="maqam-page">
+<div class="sky" aria-hidden="true"><span class="sun"></span><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+<div class="sea" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="topbar">
+  <a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/><path d="M17 4 L20 17 L17 30 L14 17Z" fill="#E63946" stroke="#2B1B0E" stroke-width="1.5"/><path d="M4 17 L17 14 L30 17 L17 20Z" fill="#F7C948" stroke="#2B1B0E" stroke-width="1.5"/><circle cx="17" cy="17" r="2.5" fill="#2B1B0E"/></svg><b>Songs in Morocco</b></a>
+  <nav class="nav" aria-label="Pages"><a href="./">Songbook</a><a href="detect.html">Song Detect</a><a href="maqam.html" aria-current="page">Maqam</a><a href="voix.html">Voix</a></nav>
+  <label class="switch"><input type="checkbox" id="notation"> Do Ré Mi</label>
+</header>
+
+<section class="hero hero-sm">
+  <p class="kicker">Entraînement guitare</p>
+  <h1 class="glow">Maqam</h1>
+  <p class="sub">Choisis un maqam et son qarar : les notes s'affichent sur le manche</p>
+</section>
+
+<section class="panel paper" aria-labelledby="t-reg">
+  <h2 class="step-title" id="t-reg"><span>1</span>Le maqam</h2>
+  <div class="mq-controls">
+    <label class="field">Maqam <select id="mq"></select></label>
+    <label class="field">Qarar (note de base) <select id="root"></select></label>
+    <label class="field">Capo <select id="capo"></select></label>
+    <div class="field">Sur le manche
+      <div class="seg" role="group" aria-label="Zone du manche">
+        <button type="button" data-pos="all" aria-pressed="true">Tout le manche</button>
+        <button type="button" data-pos="box" aria-pressed="false">Position du qarar</button>
+      </div>
+    </div>
+  </div>
+  <p class="hint" id="root-hint"></p>
+</section>
+
+<section class="panel paper mq-out" aria-labelledby="mq-title">
+  <div class="row-between">
+    <h2 class="mq-title" id="mq-title"></h2>
+    <div class="actions">
+      <button type="button" class="btn btn-solid" id="play">▶ Écouter la gamme</button>
+      <button type="button" class="btn btn-link" id="stop">■ Stop</button>
+    </div>
+  </div>
+  <p class="mq-ajnas" id="ajnas"></p>
+  <div class="degrees mq-degrees" id="degrees"></div>
+  <p class="tip" id="tip"></p>
+  <p class="capo-line" id="capo-line"></p>
+  <div class="neck-wrap"><div id="neck"></div></div>
+  <p class="legend"><span><i class="dot dot-root"></i> Qarar</span><span><i class="dot dot-orient"></i> Quart de ton : joue la case et tire la corde d'un quart (↑)</span><span><i class="dot dot-note"></i> Note du maqam</span></p>
+  <p class="hint">Touche une note du manche pour l'entendre, avec son quart de ton exact.</p>
+</section>
+
+<section class="panel paper" aria-labelledby="t-ex">
+  <h2 class="step-title" id="t-ex"><span>2</span>Comment s'entraîner</h2>
+  <ol class="rules">
+    <li><b>Écoute la gamme</b> deux fois, puis joue-la en montant et en descendant, lentement, sur la position du qarar.</li>
+    <li><b>Reste d'abord sur le jins du bas</b> (les 4 premières notes) : c'est lui qui donne la couleur du maqam. Improvise 2 minutes dessus, en revenant toujours au qarar.</li>
+    <li><b>Les quarts de ton</b> (en jaune) : joue la case indiquée et tire la corde très légèrement. Compare avec le son du site en touchant la note.</li>
+    <li><b>Monte ensuite au jins du haut</b>, puis passe la même gamme sur tout le manche.</li>
+    <li><b>Change de qarar</b> pour la jouer dans la tonalité de ta chanson : les formes se déplacent, les écarts restent les mêmes.</li>
+  </ol>
+</section>
+
+<footer class="foot paper">
+  <p><strong>À savoir :</strong> la guitare est accordée en demi-tons ; les quarts de ton se jouent en tirant légèrement la corde. Les noms des notes suivent le système arabe (½♭ = demi-bémol).</p>
+</footer>
+
+<script src="detect-core.js"></script>
+<script src="maqam.js"></script>
+</body>
+</html>

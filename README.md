@@ -31,6 +31,18 @@ Résultat :
 Tout est calculé dans le navigateur (`detect-core.js`, dans un Web Worker) : aucun serveur, rien n'est envoyé.
 Depuis le Songbook, le bouton « Détecter les vrais accords » d'une chanson ouvre Song Detect avec la recherche déjà remplie.
 
+## Maqam (`maqam.html`)
+
+Entraînement des maqamat à la guitare :
+
+- Choix parmi 19 maqamat (Rast, Bayati, Hijaz, Nahawand, Kurd, Saba, Sikah, Ajam, Nikriz et leurs variantes) et du qarar (12 notes + Mi½♭ et Si½♭), avec le qarar traditionnel proposé par défaut
+- Les 8 degrés avec leurs noms (occidental ou Do Ré Mi + arabe), l'écart entre chaque note, et les ajnas du bas et du haut
+- Le manche sur 15 cases : qarar en rouge, quarts de ton en jaune (joue la case, tire d'un quart ↑), zone « position du qarar »
+- Capo réglable, toujours indiqué au-dessus du manche (« sans capo, accordage standard » ou « capo case X »)
+- Écoute de la gamme montante et descendante avec les vrais quarts de ton, et chaque note jouable en la touchant
+
+L'indication du capo est aussi affichée au-dessus du manche « Gamme / Solo » du Songbook et du manche du maqam de Song Detect.
+
 ## Voix (`voix.html`, en arabe)
 
 Page entièrement en arabe (de droite à gauche, polices Lalezar et Cairo, noms de notes comme dans Nabra). Échauffement et travail des aigus sans forcer, même principe que Nabra (notes de référence synthétisées et détection de hauteur YIN au micro) :

@@ -113,7 +113,7 @@ a { color: inherit; }
 .hero-sm .glow { font-size: clamp(60px, 13vw, 128px); }
 
 /* Grandes cartes d'action (page d'accueil) */
-.actions-hero { max-width: 1020px; width: calc(100% - 24px); margin: 6px auto 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.actions-hero { max-width: 1020px; width: calc(100% - 24px); margin: 6px auto 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .action {
   display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: 18px; text-decoration: none;
   transition: transform .15s, box-shadow .15s;
@@ -371,7 +371,7 @@ select { background: var(--paper-2); color: var(--ink); border: 2px solid var(--
   .sources { grid-template-columns: minmax(0, 1fr); }
   .source { min-height: 64px; }
 }
-@media (max-width: 980px) { .actions-hero { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .actions-hero { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
   .rows, .results { grid-template-columns: minmax(0, 1fr); }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -565,4 +565,34 @@ select { background: var(--paper-2); color: var(--ink); border: 2px solid var(--
 @media (max-width: 600px) {
   .vt-head b { font-size: 44px; }
   .ar .t-note { font-size: 32px; }
+}
+
+/* ---------- Capo (manches) ---------- */
+.capo-line { margin: 10px 0 8px; padding: 8px 12px; border-radius: 12px; background: #FFF1C9; border: 2px solid var(--ink); font-size: 15px; }
+.capo-line b { color: var(--red-dark); }
+
+/* ---------- Page Maqam ---------- */
+.maqam-page .panel { margin-bottom: 18px; }
+.mq-controls { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px; align-items: end; }
+.mq-controls .field select { width: 100%; }
+.maqam-page .field .seg { align-self: flex-start; }
+.mq-title { margin: 0; font: 400 34px/1.1 Bangers, sans-serif; letter-spacing: 1px; }
+.mq-title span[lang] { font: 800 32px Cairo, sans-serif; color: var(--red); margin-right: 6px; }
+.mq-title small { font: 600 18px Barlow, sans-serif; color: var(--ink-2); letter-spacing: 0; }
+.mq-ajnas { margin: 6px 0 0; font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.mq-ajnas b { color: var(--ink); }
+.mq-ajnas span[lang] { font-family: Cairo, sans-serif; }
+.mq-degrees { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.mq-degrees .deg span[lang] { font-family: Cairo, sans-serif; }
+.deg.root { background: #FFD9D6; }
+.deg.on { background: var(--gold); transform: translateY(-3px); box-shadow: 0 4px 0 var(--ink); transition: transform .1s; }
+.nt { cursor: pointer; }
+.nt:hover circle, .nt:focus circle { stroke: #fff; stroke-width: 2.5; }
+.nt:focus { outline: none; }
+@media (max-width: 860px) {
+  .mq-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mq-degrees { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .mq-controls { grid-template-columns: minmax(0, 1fr); }
 }
