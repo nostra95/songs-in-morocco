@@ -454,7 +454,7 @@ select { background: var(--paper-2); color: var(--ink); border: 2px solid var(--
 .needle { position: absolute; left: 50%; top: -6px; width: 6px; height: 30px; margin-left: -3px; border-radius: 3px; background: var(--red); border: 1.5px solid var(--ink); opacity: .25; transition: left .08s linear; }
 .needle.ok { background: #2E8B3A; }
 .tuner-msg { margin: 4px 0 8px; text-align: center; font-weight: 700; min-height: 1.5em; }
-.trace { display: block; width: 100%; height: 150px; border-radius: 12px; background: #FFFDF7; border: 2px solid var(--line); }
+.trace { direction: ltr; display: block; width: 100%; height: 150px; border-radius: 12px; background: #FFFDF7; border: 2px solid var(--line); }
 .tuner .actions .btn { font-size: 17px; }
 
 .today { font-size: 14px; font-weight: 700; color: var(--ink-2); min-width: 200px; }
@@ -626,3 +626,26 @@ select { background: var(--paper-2); color: var(--ink); border: 2px solid var(--
 .prog .pair { padding: 4px; border-radius: 14px; border: 2px dashed rgba(43,27,14,.25); }
 .ar-eq { font: 800 17px Cairo, sans-serif; color: var(--red); }
 .linkish { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--red-dark); text-decoration: underline; cursor: pointer; }
+
+/* ---------- Voix : évaluation en direct ---------- */
+.now-play { flex-direction: column; align-items: stretch; gap: 6px; }
+.np-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.np-n { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.np-n b { font: 800 28px Cairo, Oswald, sans-serif; }
+#np-you { color: var(--red); }
+.np-cents { margin: 2px 0; }
+.np-fb { margin: 0; padding: 6px 10px; border-radius: 10px; font-weight: 800; font-size: 17px; background: rgba(255,255,255,.55); min-height: 1.6em; }
+.np-fb.good { background: #CDEFD2; } .np-fb.mid { background: #FFF1C9; } .np-fb.low { background: #FFD9D6; }
+.np-fb.strain { background: #E63946; color: #fff; }
+.np-trace { height: 110px; }
+.np-reps { display: flex; gap: 6px; flex-wrap: wrap; }
+.rchip { display: inline-flex; flex-direction: column; align-items: center; min-width: 44px; padding: 2px 6px; border-radius: 10px; border: 2px solid var(--ink); font: 700 11px Cairo, sans-serif; background: #fff; }
+.rchip b { font-size: 14px; }
+.rchip.good { background: #CDEFD2; } .rchip.mid { background: #FFF1C9; } .rchip.low { background: #FFD9D6; }
+.rchip.strain { background: #E63946; color: #fff; } .rchip.none { opacity: .55; }
+.np-pause { padding: 10px; border-radius: 12px; background: #fff; border: 3px solid var(--red); }
+.np-pause p { margin: 0 0 6px; font-weight: 800; }
+.ex-last { margin: 8px 0 0; padding: 4px 10px; border-radius: 10px; font-size: 14px; font-weight: 700; display: inline-block; }
+.ex-last.good { background: #CDEFD2; } .ex-last.mid { background: #FFF1C9; } .ex-last.low { background: #FFD9D6; }
+.now-play { max-height: 70vh; overflow-y: auto; }
+@media (max-width: 600px) { .np-n b { font-size: 22px; } .np-trace { height: 80px; } }

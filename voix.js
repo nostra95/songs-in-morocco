@@ -142,6 +142,12 @@
     if (!r.length) return `<p class="ex-range warnline">مداك قصير جداً لهذا التمرين: اخفض نغمة البداية أو ارفع السقف.</p>`;
     return `<p class="ex-range">من <b>${name(Math.min(...r))}</b> إلى <b>${name(Math.max(...r) + topOf(ex))}</b> · ${r.length} تكرارات</p>`;
   }
+  function lastText(ex) {
+    const l = store.get("last-" + ex.id, null);
+    if (!l) return "";
+    const cls = l.score >= 70 ? "good" : l.score >= 45 ? "mid" : "low";
+    return `<p class="ex-last ${cls}">آخر مرة (${esc(l.date)}): <b>${l.score}%</b> نغمات صحيحة${l.strain ? ` · ${l.strain} علامات ضغط` : " · بلا علامات ضغط"}</p>`;
+  }
   function renderStages() {
     $("stages").innerHTML = STAGES.map((s, si) => `
       <div class="stage">
@@ -160,6 +166,7 @@
         <div class="ex-tt"><h4>${esc(ex.title)}</h4><p>${esc(ex.dur)} · ${ex.tags.map(esc).join(" · ")}</p></div>
       </div>
       ${rangeText(ex)}
+      ${lastText(ex)}
       <ol class="steps">${ex.how.map((h) => `<li>${esc(h)}</li>`).join("")}</ol>
       <div class="feel"><p class="ok"><b>علامة جيّدة</b>${esc(ex.good)}</p><p class="ko"><b>إذا شعرت بشدّ</b>${esc(ex.bad)}</p></div>
       ${ex.kind === "breath" ? `<div class="breath" id="breath" hidden><div class="ring" id="ring"><span id="ring-t">استعدّ</span></div><p id="breath-info" class="hint"></p></div>` : ""}
@@ -211,8 +218,9 @@
     timers.forEach(clearTimeout); timers = [];
     nodes.forEach((o) => { try { o.stop(); } catch (e) { /* متوقّف أصلاً */ } }); nodes = [];
     document.querySelectorAll("[data-play]").forEach((b) => { b.textContent = b.dataset.lbl; });
-    running = null; target = null;
+    running = null; target = null; rep = null;
     $("now-play").hidden = true;
+    $("np-pause").hidden = true;
     $("target").textContent = "–";
     document.querySelectorAll(".ex.playing").forEach((e) => e.classList.remove("playing"));
     const br = $("breath"); if (br) br.hidden = true;
@@ -255,6 +263,11 @@
     audio();
     const r = reps(ex);
     if (!r.length) { stopAll(); return; }
+    sess = { ex, results: [], strainRun: 0, base: null, n: r.length };
+    $("np-reps").innerHTML = "";
+    $("np-pause").hidden = true;
+    $("np-fb").textContent = mic ? "استمع أولاً، ثم غنِّ عندما يظهر «دورك!»." : "جارٍ تشغيل الميكروفون… ضع السمّاعات لتحصل على تقييم دقيق.";
+    if (!mic) startMic().then((ok) => { if (!ok) $("np-fb").textContent = "بدون ميكروفون: التمرين يعمل، لكن بلا تقييم. افتح الموقع المنشور واسمح بالميكروفون."; else if (sess) $("np-fb").textContent = "الميكروفون جاهز. استمع، ثم غنِّ عندما يظهر «دورك!»."; });
     const beat = 60 / st.tempo;
     let t = ctx.currentTime + .25;
     r.forEach((base, i) => {
@@ -262,19 +275,31 @@
       const info = `التكرار ${i + 1} / ${r.length}`;
       if (st.mode === "call") {
         schedule(ev, t, "استمع", info, false);
+        later(Math.max(0, (t - ctx.currentTime) * 1000), () => { listening = true; });
         t += len + beat * .5;
         targetsOnly(ev, t, info);
         tone(base, t, .25, false);
+        later(Math.max(0, (t - ctx.currentTime) * 1000), () => beginRep(i, base, ex));
+        later(Math.max(0, (t + len + .25 - ctx.currentTime) * 1000), () => endRep());
         t += len + beat;
       } else {
         schedule(ev, t, "غنِّ", info, true);
+        later(Math.max(0, (t - ctx.currentTime) * 1000), () => beginRep(i, base, ex));
+        later(Math.max(0, (t + len + .2 - ctx.currentTime) * 1000), () => endRep());
         t += len + beat;
       }
     });
     later((t - ctx.currentTime) * 1000 + 100, () => finish(ex));
   }
   function finish(ex) {
+    if (sess && sess.ex === ex && sess.results.length) {
+      const sc = Math.round(sess.results.reduce((a, r) => a + r.score, 0) / sess.results.length);
+      const d = new Date();
+      store.set("last-" + ex.id, { score: sc, strain: sess.results.filter((r) => r.strain).length, date: `${d.getDate()}/${d.getMonth() + 1}` });
+    }
+    sess = null;
     stopAll();
+    renderStages();
     done.add(ex.id); store.set("done-" + today(), [...done]);
     const box = document.querySelector(`[data-done="${ex.id}"]`); if (box) box.checked = true;
     const card = $("ex-" + ex.id); if (card) card.classList.add("done");
@@ -329,6 +354,106 @@
     $("ex-" + id).classList.toggle("done", c.checked);
     updateDone();
   });
+
+  // ---------- التقييم المباشر أثناء دورك ----------
+  let sess = null, rep = null, listening = false;
+  const fold = (c) => { c = c % 1200; if (c > 600) c -= 1200; if (c < -600) c += 1200; return c; }; // نفس النغمة بأوكتاف آخر تُحسب صحيحة
+  function beginRep(i, base, ex) {
+    listening = false;
+    rep = { i, base, ex, frames: 0, voiced: 0, inTune: 0, sharp: 0, flat: 0, cracks: 0, prev: null, dbs: [], silentSince: performance.now() };
+  }
+  function trackFrame(m, db, now) {
+    if (!rep || !target || now > targetEnd + 150) return;
+    rep.frames++;
+    if (m === null) { if (rep.prev !== null) rep.silentSince = now; rep.prev = null; return; }
+    const dev = fold((m - targetMidi(now)) * 100);
+    rep.voiced++;
+    rep.dbs.push(db);
+    if (Math.abs(dev) < 35) rep.inTune++; else if (dev > 0) rep.sharp++; else rep.flat++;
+    if (rep.prev !== null && Math.abs(rep.prev) < 60 && Math.abs(dev) > 250) rep.cracks++;
+    rep.prev = dev;
+    rep.lastDev = dev; rep.lastDb = db;
+  }
+  const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
+  function endRep() {
+    if (!rep || !sess) { rep = null; return; }
+    const r = rep; rep = null;
+    if (!mic) return;
+    const vr = r.frames ? r.voiced / r.frames : 0;
+    const score = r.voiced ? Math.round(r.inTune / r.voiced * 100) : 0;
+    const db = med(r.dbs);
+    const high = r.base >= st.low + (st.high - st.low) * .45;
+    if (sess.base === null && db !== null && r.i <= 1) sess.base = db;
+    const push = high && db !== null && sess.base !== null && db > sess.base + 6;
+    const notes = [];
+    let strain = false;
+    if (r.voiced < 4) notes.push("لم أسمعك في هذا التكرار");
+    else {
+      if (push) { notes.push("صوتك يقوى كثيراً مع الصعود: أنت تدفع، خفّف الحجم"); strain = true; }
+      if (r.cracks >= 2) { notes.push(`انكسر الصوت ${r.cracks} مرات`); strain = true; }
+      if (high && vr < .4) { notes.push("لم تستطع تثبيت النغمة"); strain = true; }
+      if (r.sharp > r.voiced * .45) notes.push("أعلى من النغمة في أغلب الوقت");
+      else if (r.flat > r.voiced * .45) notes.push("أخفض من النغمة في أغلب الوقت");
+    }
+    const res = { score, strain, voiced: r.voiced };
+    sess.results.push(res);
+    const cls = r.voiced < 4 ? "none" : strain ? "strain" : score >= 70 ? "good" : score >= 45 ? "mid" : "low";
+    $("np-reps").insertAdjacentHTML("beforeend", `<span class="rchip ${cls}" title="${esc(notes.join(" · "))}">${r.i + 1}<b>${r.voiced < 4 ? "–" : score + "%"}</b></span>`);
+    const head = r.voiced < 4 ? "" : score >= 70 ? `ممتاز: ${score}% من الوقت على النغمة.` : score >= 45 ? `جيّد: ${score}% على النغمة.` : `${score}% فقط على النغمة.`;
+    $("np-fb").textContent = [head, ...notes].filter(Boolean).join(" · ");
+    $("np-fb").className = "np-fb " + cls;
+    // التعب: هبوط واضح مقارنة بأوّل التكرارات
+    const rs = sess.results.filter((x) => x.voiced >= 4);
+    if (rs.length >= 6) {
+      const a = rs.slice(0, 3).reduce((s, x) => s + x.score, 0) / 3, b = rs.slice(-3).reduce((s, x) => s + x.score, 0) / 3;
+      if (a - b > 25) $("np-fb").textContent += " · الدقّة تنخفض: علامة تعب، فكّر في استراحة قصيرة.";
+    }
+    sess.strainRun = strain ? sess.strainRun + 1 : 0;
+    if (sess.strainRun >= 2) pauseForStrain();
+  }
+  function pauseForStrain() {
+    timers.forEach(clearTimeout); timers = [];
+    nodes.forEach((o) => { try { o.stop(); } catch (e) { /* متوقّف أصلاً */ } }); nodes = [];
+    target = null; listening = false;
+    $("np-lbl").textContent = "توقّف";
+    $("np-pause-t").textContent = "علامات ضغط في تكرارين متتاليين. توقّف دقيقة، اشرب الماء، تثاءب بهدوء. إذا شعرت بألم أو خدش فلا تُكمل اليوم.";
+    $("np-pause").hidden = false;
+  }
+  $("np-lower").addEventListener("click", () => {
+    const ex = sess && sess.ex;
+    if (!ex) { stopAll(); return; }
+    st.high = Math.max(st.low + 7, st.high - 2); fillRange(); save(); renderStages();
+    const id = ex.id;
+    stopAll();
+    running = id;
+    const b = document.querySelector(`[data-play="${id}"]`); if (b) b.textContent = "■ إيقاف";
+    $("ex-" + id).classList.add("playing");
+    runExercise(ex);
+    say(`السقف الآن ${name(st.high)}، لتغنّي بلا ضغط.`);
+  });
+  $("np-end").addEventListener("click", () => { const ex = sess && sess.ex; if (ex) finish(ex); else stopAll(); });
+  function liveFeedback(sm, voiced, db, now) {
+    if (!sess) return;
+    const ok = target && now < targetEnd && rep;
+    const needle = $("np-needle");
+    if (listening && !rep) { $("np-you").textContent = "–"; needle.style.opacity = .25; return; }
+    if (!voiced || sm === null) {
+      $("np-you").textContent = "–"; needle.style.opacity = .25;
+      if (ok && now - rep.silentSince > 700 && rep.voiced === 0) { $("np-fb").textContent = "لا أسمعك: غنِّ الآن"; $("np-fb").className = "np-fb mid"; }
+      return;
+    }
+    $("np-you").textContent = name(sm);
+    if (!ok) return;
+    const c = Math.max(-100, Math.min(100, fold((sm - targetMidi(now)) * 100)));
+    needle.style.opacity = 1;
+    needle.style.left = (50 + c / 2) + "%";
+    needle.classList.toggle("ok", Math.abs(c) < 35);
+    const high = rep.base >= st.low + (st.high - st.low) * .45;
+    let msg = Math.abs(c) < 35 ? "صحيح ✓ حافظ عليها" : c < 0 ? "↑ ارفع قليلاً" : "↓ اخفض قليلاً";
+    let cls = Math.abs(c) < 35 ? "good" : "mid";
+    if (high && sess.base !== null && db > sess.base + 8) { msg = "خفّف! لا تدفع الصوت"; cls = "strain"; }
+    $("np-fb").textContent = msg; $("np-fb").className = "np-fb " + cls;
+  }
 
   // ---------- كشف الطبقة (YIN، كما في «نبرة») ----------
   let target = null, targetEnd = 0;
@@ -393,7 +518,10 @@
     if (now - lastT > 50) {
       lastT = now;
       an.getFloatTimeDomainData(buf);
+      let e2 = 0; for (let i = 0; i < buf.length; i++) e2 += buf[i] * buf[i];
+      const db = 20 * Math.log10(Math.sqrt(e2 / buf.length) + 1e-9);
       const m = yin(buf, ctx.sampleRate);
+      trackFrame(m, db, now);
       if (frames) frames.push(m);
       if (m !== null) recent.push([now, m]);
       recent = recent.filter((p) => now - p[0] < 1600);
@@ -402,7 +530,9 @@
       hist.push([now, m === null ? null : sm, target && now < targetEnd ? targetMidi(now) : null]);
       hist = hist.filter((p) => now - p[0] < 8000);
       showYou(sm, m !== null);
+      liveFeedback(sm, m !== null, db, now);
       drawTrace(now);
+      if (!$("now-play").hidden) drawTrace(now, "np-trace");
     }
     requestAnimationFrame(loop);
   }
@@ -428,8 +558,8 @@
     if (target && now < targetEnd) $("tuner-msg").textContent = Math.abs(c) < 25 ? "صحيح ✓" : c > 0 ? "أعلى من المطلوب قليلاً" : "أخفض من المطلوب قليلاً";
     else $("tuner-msg").textContent = `${name(m)}  ${c > 0 ? "+" : ""}${Math.round(c)} سنت`;
   }
-  function drawTrace(now) {
-    const cv = $("trace"), W = cv.clientWidth, H = cv.clientHeight;
+  function drawTrace(now, id) {
+    const cv = $(id || "trace"), W = cv.clientWidth, H = cv.clientHeight;
     if (!W) return;
     if (cv.width !== W * 2) { cv.width = W * 2; cv.height = H * 2; }
     const g = cv.getContext("2d");
@@ -439,6 +569,7 @@
     const y = (m) => H - 8 - (m - lo) / (hi - lo) * (H - 16);
     const x = (t) => 54 + (W - 54) * (1 - (now - t) / 8000);
     g.font = "600 11px Cairo, sans-serif"; g.fillStyle = "#5C4630";
+    g.direction = "ltr"; g.textAlign = "left";
     for (let m = Math.ceil(lo); m <= hi; m++) {
       const pc = ((m % 12) + 12) % 12;
       if (pc !== 0 && pc !== 7) continue;

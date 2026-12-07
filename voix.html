@@ -180,10 +180,24 @@
     <div class="today"><span id="done-n">0 / 12</span> تمّت اليوم<div class="bar"><i id="done-bar"></i></div></div>
   </div>
   <div class="now-play paper" id="now-play" hidden>
-    <span class="np-lbl" id="np-lbl">استمع</span>
-    <b id="np-note">–</b>
-    <span id="np-info">التكرار 1</span>
-    <button type="button" class="btn btn-solid np-stop" id="np-stop">■ إيقاف</button>
+    <div class="np-top">
+      <span class="np-lbl" id="np-lbl">استمع</span>
+      <div class="np-n"><span class="lbl">الهدف</span><b id="np-note">–</b></div>
+      <div class="np-n"><span class="lbl">صوتك</span><b id="np-you">–</b></div>
+      <span id="np-info">التكرار 1</span>
+      <button type="button" class="btn btn-solid np-stop" id="np-stop">■ إيقاف</button>
+    </div>
+    <div class="cents np-cents" dir="ltr" aria-hidden="true"><i class="mid"></i><i id="np-needle" class="needle"></i></div>
+    <p id="np-fb" class="np-fb" aria-live="polite"></p>
+    <canvas id="np-trace" class="trace np-trace" aria-label="منحنى صوتك والنغمة المطلوبة"></canvas>
+    <div class="np-reps" id="np-reps" aria-label="نتيجة كل تكرار"></div>
+    <div class="np-pause" id="np-pause" hidden>
+      <p id="np-pause-t"></p>
+      <div class="actions">
+        <button type="button" class="btn btn-solid" id="np-lower">استرحت: أكمل بنغمات أخفض</button>
+        <button type="button" class="btn btn-link" id="np-end">إنهاء التمرين</button>
+      </div>
+    </div>
   </div>
   <div id="stages"></div>
 </section>
