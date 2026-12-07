@@ -38,11 +38,13 @@
     timbre: store.get("timbre2", "oud"),
     tempo: store.get("tempo", 80),
     mode: store.get("mode", "call"),
+    stretch: store.get("stretch", 2),
+    exhale: store.get("exhale", 10),
   };
   if (!byId(st.preset)) st.preset = "bari";
   function save() {
     store.set("preset2", st.preset); store.set("low", st.low); store.set("high", st.high);
-    store.set("timbre2", st.timbre); store.set("tempo", st.tempo); store.set("mode", st.mode);
+    store.set("timbre2", st.timbre); store.set("tempo", st.tempo); store.set("mode", st.mode); store.set("stretch", st.stretch); store.set("exhale", st.exhale);
   }
   function fillRange() {
     let a = "", b = "";
@@ -54,6 +56,8 @@
   }
   $("preset").value = st.preset;
   $("timbre").value = st.timbre;
+  $("stretch").value = st.stretch;
+  $("stretch").addEventListener("change", (e) => { st.stretch = +e.target.value; save(); renderStages(); });
   $("tempo").value = st.tempo; $("tempo-v").textContent = st.tempo;
   const setMode = (m) => { st.mode = m; $("mode-call").setAttribute("aria-pressed", m === "call"); $("mode-along").setAttribute("aria-pressed", m === "along"); save(); };
   setMode(st.mode);
@@ -74,9 +78,9 @@
       { id: "corps", n: 1, title: "الجسم والفكّ", dur: "2 د", kind: "timer", secs: 120, tags: ["بدون صوت"],
         how: ["دحرج كتفيك إلى الخلف ببطء، 5 مرات.", "دلّك خدّيك براحتي يديك من الأعلى إلى الأسفل والفم مفتوح قليلاً: يتدلّى الفكّ وحده.", "تثاءب وأنت تتنهّد «هااا» من الأعلى إلى الأسفل، 3 مرات.", "أخرج لسانك 5 ثوانٍ ثم أدخله، 3 مرات."],
         good: "الفكّ يسقط وحده والكتفان منخفضان.", bad: "تضغط على أسنانك: دلّك 30 ثانية أخرى." },
-      { id: "souffle", n: 2, title: "التنفّس: «سسسس»", dur: "3 د", kind: "breath", tags: ["بدون صوت", "النَّفَس"],
-        how: ["قف، يد على البطن والأخرى على الأضلاع.", "شهيق من الأنف خلال 4 عدّات: ينفتح البطن والأضلاع، ولا يرتفع الكتفان.", "ازفر على «سسسس» بانتظام قدر الإمكان. المرشد يطيل الزفير في كل دورة."],
-        good: "«السين» ثابت من البداية إلى النهاية.", bad: "يضعف في النهاية: قصّر الزفير ولا تُفرغ كل الهواء." },
+      { id: "souffle", n: 2, title: "التنفّس 4-7-10", dur: "3 د", kind: "breath", tags: ["بدون صوت", "النَّفَس"],
+        how: ["قف أو اجلس مستقيماً، يد على البطن والأخرى على الأضلاع.", "شهيق من الأنف 4 ثوانٍ: ينفتح البطن والأضلاع، ولا يرتفع الكتفان.", "احبس النَّفَس 7 ثوانٍ دون شدّ الحلق: الصدر مفتوح والكتفان مسترخيان.", "ازفر على «سسسس» بانتظام: 10 ثوانٍ، ثم 12 أو 15 عندما يصبح ذلك سهلاً."],
+        good: "«السين» ثابت حتى آخر ثانية.", bad: "يضعف في النهاية أو تشعر بدوخة: عُد إلى 10 ثوانٍ وتنفّس بشكل عادي بين الدورات." },
       { id: "trille", n: 3, title: "اهتزاز الشفاه «بررر»", dur: "3 د", kind: "notes", steps: [0, 2, 4, 5, 7, 5, 4, 2, 0], tags: ["الشفاه", "5 نغمات"],
         how: ["شفاه مرتخية، اجعلها تهتزّ مثل محرّك: «بررررر».", "غنِّ النغمات الخمس على هذا «البررر» دون أن يتوقّف الاهتزاز.", "يصعد النموذج في كل تكرار حتى سقفك، ثم ينزل."],
         good: "الشفاه تهتزّ حتى الأعلى بلا جهد.", bad: "تتوقّف الشفاه: ضع إصبعين تحت الخدّين لرفعهما، أو اجعلها «ررر» باللسان." },
@@ -126,21 +130,27 @@
   }
 
   const topOf = (ex) => ex.kind === "notes" ? Math.max(...ex.steps) : ex.kind === "glide" ? Math.max(ex.from, ex.to) : 0;
+  // Toutes les marches de l'exercice : on monte jusqu'au plafond (+ dépassement choisi), puis on redescend.
+  // Au moins 5 marches en montée : si la place manque, on part un peu plus bas.
   function reps(ex) {
-    const lo = ex.kind === "hold" ? st.low + 3 : st.low;
-    const hi = st.high - topOf(ex);
-    const step = ex.kind === "hold" ? 2 : hi - lo > 8 ? 2 : 1;
+    const top = topOf(ex);
+    let hi = st.high + st.stretch - top;
+    let lo = ex.kind === "hold" ? st.low + 3 : st.low;
+    if (hi - lo < 4) lo = Math.max(st.low - 4, hi - 4);
+    if (hi < lo) hi = lo;
+    const step = hi - lo > (ex.kind === "hold" ? 6 : 10) ? 2 : 1;
     const up = [];
     for (let r = lo; r <= hi; r += step) up.push(r);
-    if (up.length && up[up.length - 1] !== hi && hi >= lo) up.push(hi);
-    if (ex.kind === "notes" && up.length > 2) return up.concat(up.slice(0, -1).reverse());
-    return up;
+    if (up[up.length - 1] !== hi) up.push(hi);
+    if (ex.id === "fin") return up.slice().reverse(); // récupération : on ne fait que descendre
+    return up.length > 1 ? up.concat(up.slice(0, -1).reverse()) : up;
   }
   function rangeText(ex) {
     if (ex.kind === "timer" || ex.kind === "breath") return "";
-    const r = reps(ex);
-    if (!r.length) return `<p class="ex-range warnline">مداك قصير جداً لهذا التمرين: اخفض نغمة البداية أو ارفع السقف.</p>`;
-    return `<p class="ex-range">من <b>${name(Math.min(...r))}</b> إلى <b>${name(Math.max(...r) + topOf(ex))}</b> · ${r.length} تكرارات</p>`;
+    const r = reps(ex), top = Math.max(...r) + topOf(ex), over = top - st.high;
+    const short = topOf(ex) >= 12 && st.high - st.low < 14;
+    return `<p class="ex-range">من <b>${name(Math.min(...r))}</b> إلى <b>${name(top)}</b>${over > 0 ? ` <span class="over">(+${over} فوق السقف)</span>` : ""} · ${r.length} تكرارات، ${ex.id === "fin" ? "نزولاً فقط" : "صعوداً ثم نزولاً"}</p>` +
+      (short ? `<p class="ex-range warnline">مداك المضبوط أقصر من أوكتاف ونصف، فهذا التمرين يصعد قليلاً فقط. أعِد «ما نوع صوتك؟» أو ارفع السقف.</p>` : "");
   }
   function lastText(ex) {
     const l = store.get("last-" + ex.id, null);
@@ -169,7 +179,10 @@
       ${lastText(ex)}
       <ol class="steps">${ex.how.map((h) => `<li>${esc(h)}</li>`).join("")}</ol>
       <div class="feel"><p class="ok"><b>علامة جيّدة</b>${esc(ex.good)}</p><p class="ko"><b>إذا شعرت بشدّ</b>${esc(ex.bad)}</p></div>
-      ${ex.kind === "breath" ? `<div class="breath" id="breath" hidden><div class="ring" id="ring"><span id="ring-t">استعدّ</span></div><p id="breath-info" class="hint"></p></div>` : ""}
+      ${ex.kind === "breath" ? `<div class="two breath-set">
+          <label class="field">الزفير <select data-exhale>${[10, 12, 15].map((v) => `<option value="${v}"${v === st.exhale ? " selected" : ""}>${v} ثانية</option>`).join("")}</select></label>
+          <p class="hint">4 شهيق · 7 حبس · ${st.exhale} زفير · 6 دورات</p>
+        </div><div class="breath" id="breath" hidden><div class="ring" id="ring"><span id="ring-t">استعدّ</span></div><p id="breath-info" class="hint"></p></div>` : ""}
       ${ex.kind === "timer" ? `<p class="timer" id="timer-${ex.id}" hidden>2:00</p>` : ""}
       <div class="actions">
         <button type="button" class="btn btn-solid" data-play="${ex.id}" data-lbl="${lbl}">${lbl}</button>
@@ -220,13 +233,12 @@
     document.querySelectorAll("[data-play]").forEach((b) => { b.textContent = b.dataset.lbl; });
     running = null; target = null; rep = null;
     $("now-play").hidden = true;
-    $("np-pause").hidden = true;
     $("target").textContent = "–";
     document.querySelectorAll(".ex.playing").forEach((e) => e.classList.remove("playing"));
     const br = $("breath"); if (br) br.hidden = true;
     document.querySelectorAll(".timer").forEach((t) => { t.hidden = true; });
   }
-  $("np-stop").addEventListener("click", stopAll);
+  $("np-stop").addEventListener("click", () => abortSession());
 
   function showNow(lbl, m, info) {
     $("now-play").hidden = false;
@@ -263,11 +275,12 @@
     audio();
     const r = reps(ex);
     if (!r.length) { stopAll(); return; }
-    sess = { ex, results: [], strainRun: 0, base: null, n: r.length };
+    sess = { ex, results: [], strainRun: 0, base: null, n: r.length, rec: null, chunks: [] };
+    $("report").hidden = true;
     $("np-reps").innerHTML = "";
-    $("np-pause").hidden = true;
     $("np-fb").textContent = mic ? "استمع أولاً، ثم غنِّ عندما يظهر «دورك!»." : "جارٍ تشغيل الميكروفون… ضع السمّاعات لتحصل على تقييم دقيق.";
-    if (!mic) startMic().then((ok) => { if (!ok) $("np-fb").textContent = "بدون ميكروفون: التمرين يعمل، لكن بلا تقييم. افتح الموقع المنشور واسمح بالميكروفون."; else if (sess) $("np-fb").textContent = "الميكروفون جاهز. استمع، ثم غنِّ عندما يظهر «دورك!»."; });
+    if (mic) startRec(sess);
+    else startMic().then((ok) => { if (!ok) $("np-fb").textContent = "بدون ميكروفون: التمرين يعمل، لكن بلا تقييم ولا تسجيل. افتح الموقع المنشور واسمح بالميكروفون."; else if (sess) { $("np-fb").textContent = "الميكروفون جاهز. استمع، ثم غنِّ عندما يظهر «دورك!»."; startRec(sess); } });
     const beat = 60 / st.tempo;
     let t = ctx.currentTime + .25;
     r.forEach((base, i) => {
@@ -292,19 +305,16 @@
     later((t - ctx.currentTime) * 1000 + 100, () => finish(ex));
   }
   function finish(ex) {
-    if (sess && sess.ex === ex && sess.results.length) {
-      const sc = Math.round(sess.results.reduce((a, r) => a + r.score, 0) / sess.results.length);
-      const d = new Date();
-      store.set("last-" + ex.id, { score: sc, strain: sess.results.filter((r) => r.strain).length, date: `${d.getDate()}/${d.getMonth() + 1}` });
-    }
+    const s0 = sess;
     sess = null;
     stopAll();
-    renderStages();
     done.add(ex.id); store.set("done-" + today(), [...done]);
-    const box = document.querySelector(`[data-done="${ex.id}"]`); if (box) box.checked = true;
-    const card = $("ex-" + ex.id); if (card) card.classList.add("done");
+    if (s0 && s0.ex === ex) closeSession(s0);
+    renderStages();
     updateDone();
   }
+  // Arrêt avant la fin : on garde quand même le rapport de ce qui a été chanté
+  function abortSession() { const s0 = sess; sess = null; stopAll(); if (s0) closeSession(s0); }
   function runTimer(ex) {
     const el = $("timer-" + ex.id); el.hidden = false;
     const end = Date.now() + ex.secs * 1000;
@@ -319,25 +329,31 @@
   function runBreath(ex) {
     const box = $("breath"), ring = $("ring"), txt = $("ring-t"), info = $("breath-info");
     box.hidden = false;
+    const phases = [["in", "شهيق", 4, "شهيق من الأنف"], ["hold", "احبس", 7, "احبس النَّفَس، الحلق مفتوح والكتفان مسترخيان"], ["out", "سسسس", st.exhale, "ازفر على «سسس» بانتظام"]];
+    const CYC = 6;
     let t = 0;
-    for (let c = 0; c < 5; c++) {
-      const out = 8 + c * 2;
-      later(t * 1000, () => { ring.className = "ring in"; ring.style.setProperty("--d", "4s"); txt.textContent = "شهيق"; info.textContent = `الدورة ${c + 1} / 5: شهيق من الأنف، 4 ثوانٍ`; });
+    for (let c = 0; c < CYC; c++) {
+      phases.forEach(([cls, lbl, sec, tip]) => {
+        later(t * 1000, () => { ring.className = "ring " + cls; ring.style.setProperty("--d", sec + "s"); info.textContent = `الدورة ${c + 1} / ${CYC}: ${tip} (${sec} ث)`; });
+        for (let k = 0; k < sec; k++) later((t + k) * 1000, () => { txt.textContent = `${lbl} ${sec - k}`; });
+        t += sec;
+      });
+      later(t * 1000, () => { ring.className = "ring"; txt.textContent = "تنفّس عادي"; info.textContent = "نَفَسان عاديّان قبل الدورة التالية"; });
       t += 4;
-      later(t * 1000, () => { ring.className = "ring out"; ring.style.setProperty("--d", out + "s"); txt.textContent = "سسسس…"; info.textContent = `ازفر على «سسس» خلال ${out} ثانية، بانتظام`; });
-      t += out;
-      later(t * 1000, () => { ring.className = "ring"; txt.textContent = "استراحة"; });
-      t += 2;
     }
     later(t * 1000, () => finish(ex));
   }
+  $("stages").addEventListener("change", (e) => {
+    const x = e.target.closest("[data-exhale]");
+    if (x) { st.exhale = +x.value; save(); const h = x.closest(".breath-set").querySelector(".hint"); if (h) h.textContent = `4 شهيق · 7 حبس · ${st.exhale} زفير · 6 دورات`; }
+  });
 
   $("stages").addEventListener("click", (e) => {
     const b = e.target.closest("[data-play]");
     if (!b) return;
     const id = b.dataset.play, ex = ALL.find((x) => x.id === id);
-    if (running === id) { stopAll(); return; }
-    stopAll();
+    if (running === id) { abortSession(); return; }
+    abortSession();
     running = id;
     b.textContent = "■ إيقاف";
     $("ex-" + id).classList.add("playing");
@@ -395,7 +411,7 @@
       if (r.sharp > r.voiced * .45) notes.push("أعلى من النغمة في أغلب الوقت");
       else if (r.flat > r.voiced * .45) notes.push("أخفض من النغمة في أغلب الوقت");
     }
-    const res = { score, strain, voiced: r.voiced };
+    const res = { score, strain, voiced: r.voiced, base: r.base, top: r.base + topOf(r.ex), push, cracks: r.cracks, sharp: r.voiced >= 4 && r.sharp > r.voiced * .45, flat: r.voiced >= 4 && r.flat > r.voiced * .45, weak: high && vr < .4, high };
     sess.results.push(res);
     const cls = r.voiced < 4 ? "none" : strain ? "strain" : score >= 70 ? "good" : score >= 45 ? "mid" : "low";
     $("np-reps").insertAdjacentHTML("beforeend", `<span class="rchip ${cls}" title="${esc(notes.join(" · "))}">${r.i + 1}<b>${r.voiced < 4 ? "–" : score + "%"}</b></span>`);
@@ -409,29 +425,8 @@
       if (a - b > 25) $("np-fb").textContent += " · الدقّة تنخفض: علامة تعب، فكّر في استراحة قصيرة.";
     }
     sess.strainRun = strain ? sess.strainRun + 1 : 0;
-    if (sess.strainRun >= 2) pauseForStrain();
+    if (sess.strainRun >= 2) $("np-fb").textContent += " · علامات ضغط متكرّرة: خفّف الحجم كثيراً في التكرارات القادمة.";
   }
-  function pauseForStrain() {
-    timers.forEach(clearTimeout); timers = [];
-    nodes.forEach((o) => { try { o.stop(); } catch (e) { /* متوقّف أصلاً */ } }); nodes = [];
-    target = null; listening = false;
-    $("np-lbl").textContent = "توقّف";
-    $("np-pause-t").textContent = "علامات ضغط في تكرارين متتاليين. توقّف دقيقة، اشرب الماء، تثاءب بهدوء. إذا شعرت بألم أو خدش فلا تُكمل اليوم.";
-    $("np-pause").hidden = false;
-  }
-  $("np-lower").addEventListener("click", () => {
-    const ex = sess && sess.ex;
-    if (!ex) { stopAll(); return; }
-    st.high = Math.max(st.low + 7, st.high - 2); fillRange(); save(); renderStages();
-    const id = ex.id;
-    stopAll();
-    running = id;
-    const b = document.querySelector(`[data-play="${id}"]`); if (b) b.textContent = "■ إيقاف";
-    $("ex-" + id).classList.add("playing");
-    runExercise(ex);
-    say(`السقف الآن ${name(st.high)}، لتغنّي بلا ضغط.`);
-  });
-  $("np-end").addEventListener("click", () => { const ex = sess && sess.ex; if (ex) finish(ex); else stopAll(); });
   function liveFeedback(sm, voiced, db, now) {
     if (!sess) return;
     const ok = target && now < targetEnd && rep;
@@ -454,6 +449,159 @@
     if (high && sess.base !== null && db > sess.base + 8) { msg = "خفّف! لا تدفع الصوت"; cls = "strain"; }
     $("np-fb").textContent = msg; $("np-fb").className = "np-fb " + cls;
   }
+
+  // ---------- التسجيل ----------
+  function startRec(se) {
+    if (!mic || !window.MediaRecorder || se.rec) return;
+    try {
+      const rec = new MediaRecorder(mic);
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) se.chunks.push(e.data); };
+      rec.start(1000);
+      se.rec = rec;
+    } catch (e) { se.rec = null; }
+  }
+  function stopRec(se) {
+    return new Promise((res) => {
+      if (!se.rec || se.rec.state === "inactive") { res(se.chunks.length ? new Blob(se.chunks, { type: se.chunks[0].type }) : null); return; }
+      se.rec.onstop = () => res(se.chunks.length ? new Blob(se.chunks, { type: se.chunks[0].type || "audio/webm" }) : null);
+      try { se.rec.stop(); } catch (e) { res(null); }
+    });
+  }
+
+  // ---------- التقرير ----------
+  const list = (a) => [...new Set(a)].map(name).join("، ");
+  function buildReport(se, prev) {
+    const rs = se.results.filter((r) => r.voiced >= 4);
+    if (!rs.length) return null;
+    const score = Math.round(rs.reduce((a, r) => a + r.score, 0) / rs.length);
+    const clean = rs.filter((r) => r.score >= 60 && !r.strain);
+    const maxOk = clean.length ? Math.max(...clean.map((r) => r.top)) : null;
+    const strainRs = rs.filter((r) => r.strain);
+    const good = [], obs = [], adv = [];
+    if (score >= 70) good.push(`دقّة عالية: ${score}% من الوقت على النغمة.`);
+    else if (score >= 45) good.push(`دقّة متوسّطة: ${score}% من الوقت على النغمة، وهي تتحسّن بالتكرار.`);
+    if (!strainRs.length) good.push("لا علامات ضغط طوال التمرين.");
+    if (maxOk !== null) good.push(maxOk > st.high ? `وصلت بصوت نظيف إلى ${name(maxOk)}، فوق سقفك (${name(st.high)}).` : `أعلى نغمة نظيفة: ${name(maxOk)}.`);
+    if (prev && typeof prev.score === "number") {
+      const d = score - prev.score;
+      if (d >= 5) good.push(`تحسّن بـ ${d}% مقارنة بآخر مرة.`);
+      else if (d <= -10) obs.push(`أقلّ بـ ${-d}% من آخر مرة: ربما تعب اليوم.`);
+    }
+    const push = rs.filter((r) => r.push), cracks = rs.filter((r) => r.cracks >= 2), weak = rs.filter((r) => r.weak);
+    const flatHi = rs.filter((r) => r.flat && r.high), sharpAny = rs.filter((r) => r.sharp), lowSc = rs.filter((r) => r.score < 45);
+    if (push.length) obs.push(`دفعت الصوت عند: ${list(push.map((r) => r.top))}.`);
+    if (cracks.length) obs.push(`انكسر الصوت عند: ${list(cracks.map((r) => r.top))}.`);
+    if (weak.length) obs.push(`لم تثبت النغمة عند: ${list(weak.map((r) => r.top))}.`);
+    if (flatHi.length) obs.push(`أخفض من النغمة في الطبقات العالية (${list(flatHi.map((r) => r.top))}).`);
+    if (sharpAny.length) obs.push(`أعلى من النغمة عند: ${list(sharpAny.map((r) => r.top))}.`);
+    if (lowSc.length && !push.length && !cracks.length) obs.push(`دقّة ضعيفة عند: ${list(lowSc.map((r) => r.top))}.`);
+    const firstPush = push.length ? Math.min(...push.map((r) => r.top)) : null;
+    if (push.length) adv.push(`المرة القادمة، اخفض الحجم إلى النصف قبل ${name(firstPush)} وضيّق الحرف («آ» نحو «أو»). اعمل التمرين 6 «نغ» قبل هذا التمرين.`);
+    if (cracks.length) adv.push(`الانكسار يحدث في منطقة الانتقال (${name(Math.min(...cracks.map((r) => r.top)))}): مرّ عليها بصفّارة «نغ» بطيئة وبصوت خفيف جداً، 5 مرات.`);
+    if (flatHi.length) adv.push("النغمة تنخفض في الأعلى: غالباً نقص في النَّفَس. خذ نفَساً أعمق قبل كل تكرار عالٍ، وتمرّن على 4-7-10.");
+    if (sharpAny.length) adv.push("تميل إلى أعلى من النغمة: أرخِ الفكّ والكتفين وغنِّ أخفّ.");
+    if (weak.length) adv.push("لم تكمل النغمات العالية: خذ نفَساً قبل التكرار، واختر سرعة أبطأ.");
+    if (!strainRs.length && score >= 70 && maxOk !== null && maxOk >= st.high + st.stretch - 1) adv.push("ممتاز: يمكنك رفع «تجاوز السقف» نصف درجة في المرة القادمة.");
+    if (!strainRs.length && score < 45) adv.push("ركّز على الاستماع: استعمل «استمع ثم كرّر» واخفض السرعة إلى 60.");
+    if (!adv.length) adv.push("استمرّ هكذا: أعد هذا التمرين غداً بنفس الإعدادات.");
+    return { score, maxOk, strain: strainRs.length, good, obs, adv, reps: rs.map((r) => ({ top: r.top, score: r.score, strain: r.strain })) };
+  }
+  async function closeSession(se) {
+    const blob = await stopRec(se);
+    const prev = (await J.all()).find((e) => e.exId === se.ex.id) || null;
+    const rp = buildReport(se, prev);
+    if (!rp) { if (se.results.length) { $("report").hidden = false; $("report").innerHTML = `<p class="hint">لم أسمع صوتاً كافياً لتقييم هذا التمرين. تأكّد من تفعيل الميكروفون ومن الغناء في «دورك!».</p>`; } return; }
+    const d = new Date();
+    const entry = { ts: d.getTime(), date: `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
+      exId: se.ex.id, exTitle: se.ex.title, low: st.low, high: st.high, stretch: st.stretch, ...rp, audio: blob };
+    store.set("last-" + se.ex.id, { score: rp.score, strain: rp.strain, date: `${d.getDate()}/${d.getMonth() + 1}` });
+    const id = await J.add(entry);
+    entry.id = id;
+    showReport(entry);
+    renderJournal();
+    renderStages();
+  }
+  const scoreCls = (v) => (v >= 70 ? "good" : v >= 45 ? "mid" : "low");
+  function reportHTML(e, full) {
+    const url = e.audio ? URL.createObjectURL(e.audio) : null;
+    const ext = e.audio && /mp4|aac/.test(e.audio.type) ? "m4a" : e.audio && /ogg/.test(e.audio.type) ? "ogg" : "webm";
+    return `<div class="rp-head">
+        <span class="rp-score ${scoreCls(e.score)}">${e.score}%</span>
+        <div><b>${esc(e.exTitle)}</b><span>${esc(e.date)}${e.maxOk !== null ? ` · أعلى نغمة نظيفة: ${esc(name(e.maxOk))}` : ""}${e.strain ? ` · ${e.strain} علامات ضغط` : ""}</span></div>
+      </div>
+      <div class="rp-bars" dir="ltr">${e.reps.map((r) => `<i class="${r.strain ? "strain" : scoreCls(r.score)}" style="height:${Math.max(8, r.score)}%" title="${esc(name(r.top))}: ${r.score}%"></i>`).join("")}</div>
+      <div class="rp-cols">
+        ${e.good.length ? `<div class="rp-col ok"><b>علامات جيّدة</b><ul>${e.good.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+        ${e.obs.length ? `<div class="rp-col ko"><b>ملاحظات</b><ul>${e.obs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+        <div class="rp-col adv"><b>نصائح للتحسّن</b><ul>${e.adv.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      </div>
+      ${url ? `<div class="rp-audio"><audio controls preload="metadata" src="${url}"></audio><a class="btn btn-link" href="${url}" download="voix-${esc(e.exId)}-${e.ts}.${ext}">⬇ تنزيل التسجيل</a></div>` : `<p class="hint">بدون تسجيل صوتي لهذه الحصّة.</p>`}
+      ${full ? "" : ""}`;
+  }
+  function showReport(e) {
+    const el = $("report");
+    el.hidden = false;
+    el.innerHTML = `<div class="row-between"><h3 class="sub-title">تقرير التمرين</h3><button type="button" class="btn btn-link" id="rp-close">إغلاق</button></div>` + reportHTML(e) +
+      `<p class="hint">التقييم يعتمد على الطبقة وقوّة الصوت فقط. الألم أو الخدش أو البحّة أهمّ من أيّ رقم: عندها توقّف.</p>`;
+    $("rp-close").addEventListener("click", () => { el.hidden = true; });
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ---------- السجلّ (IndexedDB) ----------
+  const J = {
+    db: null,
+    open() {
+      if (this.db) return Promise.resolve(this.db);
+      return new Promise((res) => {
+        try {
+          const rq = indexedDB.open("voix-journal", 1);
+          rq.onupgradeneeded = () => rq.result.createObjectStore("sessions", { keyPath: "id", autoIncrement: true });
+          rq.onsuccess = () => { this.db = rq.result; res(this.db); };
+          rq.onerror = () => res(null);
+        } catch (e) { res(null); }
+      });
+    },
+    async tx(mode, fn) {
+      const db = await this.open();
+      if (!db) return null;
+      return new Promise((res) => {
+        try {
+          const t = db.transaction("sessions", mode), os = t.objectStore("sessions");
+          const rq = fn(os);
+          rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null);
+        } catch (e) { res(null); }
+      });
+    },
+    add(e) { return this.tx("readwrite", (os) => os.add(e)); },
+    del(id) { return this.tx("readwrite", (os) => os.delete(id)); },
+    async all() { const r = await this.tx("readonly", (os) => os.getAll()); return (r || []).sort((a, b) => b.ts - a.ts); },
+  };
+  $("j-filter").innerHTML += ALL.filter((e) => e.kind !== "timer" && e.kind !== "breath").map((e) => `<option value="${e.id}">${e.n}. ${esc(e.title)}</option>`).join("");
+  $("j-filter").addEventListener("change", renderJournal);
+  async function renderJournal() {
+    const f = $("j-filter").value;
+    const all = (await J.all()).filter((e) => !f || e.exId === f);
+    if (!all.length) { $("journal").innerHTML = `<p class="hint">لا توجد حصص بعد: شغّل تمريناً والميكروفون مفعّل.</p>`; $("j-trend").innerHTML = ""; return; }
+    // منحنى التقدّم (آخر 20 حصّة، من الأقدم إلى الأحدث)
+    const pts = all.slice(0, 20).reverse();
+    const W = 600, H = 120, x = (i) => 30 + i * ((W - 50) / Math.max(1, pts.length - 1)), y = (v) => H - 18 - v / 100 * (H - 34);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="تطوّر النتيجة"><rect width="${W}" height="${H}" rx="12" fill="#FFFDF7"/>`;
+    [0, 50, 100].forEach((v) => { svg += `<line x1="30" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(43,27,14,.12)"/><text x="4" y="${y(v) + 4}" font-size="11" fill="#5C4630">${v}%</text>`; });
+    svg += `<polyline fill="none" stroke="#E63946" stroke-width="3" points="${pts.map((p, i) => `${x(i)},${y(p.score)}`).join(" ")}"/>`;
+    pts.forEach((p, i) => { svg += `<circle cx="${x(i)}" cy="${y(p.score)}" r="5" fill="${p.strain ? "#E63946" : "#2E8B3A"}" stroke="#2B1B0E"/>`; });
+    $("j-trend").innerHTML = pts.length > 1 ? `<div class="j-chart" dir="ltr">${svg}</svg></div><p class="hint">النقاط الخضراء: بلا ضغط · الحمراء: مع علامات ضغط.</p>` : "";
+    $("journal").innerHTML = all.map((e) => `<details class="j-item">
+        <summary><span class="rp-score sm ${scoreCls(e.score)}">${e.score}%</span><b>${esc(e.exTitle)}</b><span>${esc(e.date)}</span>${e.strain ? `<span class="j-strain">${e.strain} ضغط</span>` : ""}</summary>
+        <div class="j-body">${reportHTML(e)}<button type="button" class="btn btn-link j-del" data-del="${e.id}">حذف هذه الحصّة</button></div>
+      </details>`).join("");
+  }
+  $("journal").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-del]");
+    if (!b) return;
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "اضغط مرّة أخرى للتأكيد"; return; }
+    await J.del(+b.dataset.del);
+    renderJournal();
+  });
 
   // ---------- كشف الطبقة (YIN، كما في «نبرة») ----------
   let target = null, targetEnd = 0;
@@ -714,6 +862,7 @@
 
   renderStages();
   showVT();
+  renderJournal();
   window.addEventListener("resize", () => { if (!mic) drawTrace(performance.now()); });
   drawTrace(performance.now());
 })();

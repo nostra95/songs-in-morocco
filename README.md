@@ -57,8 +57,12 @@ Page entièrement en arabe (de droite à gauche, polices Lalezar et Cairo, noms 
 - **Accordeur** : ta note en direct, l'écart en cents avec la note cible, et la courbe des 8 dernières secondes
 - **Routine de 12 exercices** en 4 étapes : échauffement (corps, souffle, trilles des lèvres, paille), souplesse (« mmm », sirène « ng », « nè nè »), aigus sans forcer (descente « ou », « gué » quinte-octave, hijaz, note tenue), récupération
 - Chaque exercice : la marche à suivre, « bon signe » / « si ça serre », et le modèle joué de ta note de départ jusqu'à ton plafond (jamais au-dessus)
+- **Respiration 4-7-10** : 4 s d'inspiration, 7 s de rétention, expiration de 10, 12 ou 15 s, 6 cycles guidés
+- **Exercices complets** : montée jusqu'au plafond (+ dépassement réglable de 0 à 4 demi-tons pour élargir l'aigu) puis descente, au moins 5 marches
 - **Évaluation en direct pendant ton tour** (micro + écouteurs) : ta note face à la note cible, aiguille « monte / descends », courbe de ta voix, et un score par répétition (% du temps sur la note)
-- **Alerte de forçage** : si ta voix devient beaucoup plus forte en montant, se casse ou ne tient pas la note dans l'aigu, le site le signale ; deux répétitions forcées de suite → pause automatique, avec la possibilité de reprendre avec un plafond plus bas
+- **Alerte de forçage** : si ta voix devient beaucoup plus forte en montant, se casse ou ne tient pas la note dans l'aigu, le site le signale en direct (sans arrêter l'exercice)
+- **Rapport de fin** : score, bons signes, remarques (sur quelles notes), conseils pour progresser, et l'enregistrement de ta voix
+- **Historique « سجلّي »** : toutes les séances avec score, remarques et enregistrement (dans le navigateur, IndexedDB), courbe de progression et filtre par exercice
 - Le dernier score de chaque exercice reste affiché sur sa carte
 - Suivi des exercices faits dans la journée, et un programme sur 4 semaines + une routine de 10 min avant les soirées
 
@@ -76,3 +80,7 @@ Sections : `anas`, `pop`, `rai`, `cherqi`, `classiques`.
 Accords reconnus pour les diagrammes : Am, Dm, E, G, C, F, Bb, A.
 
 Site statique, aucun build : GitHub Pages sert directement `index.html`.
+
+## Héberger le site sur son propre serveur
+
+Voir [`deploy/INSTALL.md`](deploy/INSTALL.md) : nginx en Docker sur `127.0.0.1:8790` et un tunnel Cloudflare (rapide ou adresse fixe) pour l'accès en https.

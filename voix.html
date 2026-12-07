@@ -30,6 +30,7 @@
   <a class="chip" href="#naw3">ما نوع صوتك؟</a>
   <a class="chip" href="#i3dadat">صوتك والمُدوزِن</a>
   <a class="chip" href="#tamarin">التمارين</a>
+  <a class="chip" href="#sijil">سجلّي</a>
   <a class="chip" href="#barnamaj">البرنامج</a>
 </nav>
 
@@ -153,6 +154,16 @@
           <button type="button" id="mode-along" aria-pressed="false">غنِّ معه</button>
         </div>
       </div>
+      <label class="field">تجاوز السقف تدريجياً
+        <select id="stretch">
+          <option value="0">لا، أبقَ تحت السقف</option>
+          <option value="1">+1 نصف درجة</option>
+          <option value="2">+2 نصف درجة (موصى به)</option>
+          <option value="3">+3 أنصاف درجات</option>
+          <option value="4">+4 أنصاف درجات</option>
+        </select>
+      </label>
+      <p class="hint">هكذا تتّسع طبقاتك العالية شيئاً فشيئاً. المقيّم ينبّهك إذا بدأت تدفع.</p>
     </div>
 
     <div class="tuner">
@@ -191,20 +202,25 @@
     <p id="np-fb" class="np-fb" aria-live="polite"></p>
     <canvas id="np-trace" class="trace np-trace" aria-label="منحنى صوتك والنغمة المطلوبة"></canvas>
     <div class="np-reps" id="np-reps" aria-label="نتيجة كل تكرار"></div>
-    <div class="np-pause" id="np-pause" hidden>
-      <p id="np-pause-t"></p>
-      <div class="actions">
-        <button type="button" class="btn btn-solid" id="np-lower">استرحت: أكمل بنغمات أخفض</button>
-        <button type="button" class="btn btn-link" id="np-end">إنهاء التمرين</button>
-      </div>
-    </div>
   </div>
+  <div class="report paper" id="report" hidden aria-live="polite"></div>
   <div id="stages"></div>
 </section>
 
-<!-- 5. البرنامج -->
+<!-- 5. السجلّ -->
+<section class="panel paper v-block" id="sijil" aria-labelledby="t-sijil">
+  <div class="row-between">
+    <h2 class="step-title" id="t-sijil"><span>5</span>سجلّي</h2>
+    <label class="field">التمرين <select id="j-filter"><option value="">كل التمارين</option></select></label>
+  </div>
+  <p class="hint">كل حصّة تُحفظ هنا مع نتيجتها وملاحظاتها وتسجيل صوتك، في هذا المتصفّح وعلى هذا الجهاز فقط.</p>
+  <div class="j-trend" id="j-trend"></div>
+  <div id="journal"><p class="hint">لا توجد حصص بعد: شغّل تمريناً والميكروفون مفعّل.</p></div>
+</section>
+
+<!-- 6. البرنامج -->
 <section class="panel paper v-block" id="barnamaj" aria-labelledby="t5">
-  <h2 class="step-title" id="t5"><span>5</span>البرنامج</h2>
+  <h2 class="step-title" id="t5"><span>6</span>البرنامج</h2>
   <div class="plan">
     <div class="plan-c"><span class="lbl">الأسبوعان 1 و2</span><b>الأساس</b><p>المرحلتان 1 و2 والتمرين 11، خمسة أيام في الأسبوع. السقف = نغمتك المريحة لا أكثر. الهدف: صفر توتّر في الرقبة.</p></div>
     <div class="plan-c"><span class="lbl">الأسبوعان 3 و4</span><b>الطبقات العالية</b><p>كل التمارين. إذا مرّ أسبوع كامل دون أي توتّر، ارفع السقف نصف درجة.</p></div>
@@ -220,7 +236,7 @@
 </section>
 
 <footer class="foot paper">
-  <p><strong>ملاحظة:</strong> يعمل الميكروفون والصوت على الموقع المنشور (عنوان https). كل شيء يبقى في هاتفك أو حاسوبك: لا شيء يُسجَّل ولا يُرسَل.</p>
+  <p><strong>ملاحظة:</strong> يعمل الميكروفون والصوت على الموقع المنشور (عنوان https). التسجيلات والنتائج تبقى في متصفّحك على هذا الجهاز: لا شيء يُرسَل إلى أيّ خادم.</p>
 </footer>
 
 <script src="voix.js"></script>

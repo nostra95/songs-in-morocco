@@ -1,0 +1,70 @@
+# Installer le site sur anashome (Ubuntu + Docker) avec un tunnel Cloudflare
+
+Le site est statique : nginx le sert sur `127.0.0.1:8790`, et cloudflared le rend accessible en **https**
+(obligatoire pour le micro). Les enregistrements de la page Voix restent dans le navigateur de chaque appareil :
+rien n'est stocké sur le serveur.
+
+## 1. Récupérer le site
+
+```bash
+mkdir -p ~/applications && cd ~/applications
+git clone https://github.com/nostra95/songs-in-morocco.git
+cd songs-in-morocco/deploy
+```
+
+## 2a. Lancer avec un tunnel rapide (le plus simple)
+
+```bash
+docker compose --profile quick up -d
+sleep 8 && ./url.sh
+```
+
+`./url.sh` affiche l'adresse `https://xxxx.trycloudflare.com`. Elle change si le conteneur `songs-tunnel`
+redémarre (reboot du serveur par exemple) : relance `./url.sh` pour la retrouver.
+
+## 2b. Ou avec une adresse fixe (si tu as un domaine sur Cloudflare)
+
+1. Cloudflare → **Zero Trust** → **Networks** → **Tunnels** → **Create a tunnel** → **Cloudflared** → nom : `songs`.
+2. Copie le jeton affiché (la longue chaîne après `--token`).
+3. Onglet **Public Hostname** : sous-domaine `songs`, ton domaine, **Service** `HTTP` → `web:80`.
+4. Sur le serveur :
+
+```bash
+echo "TUNNEL_TOKEN=colle-ton-jeton-ici" > .env
+chmod 600 .env
+docker compose --profile fixe up -d
+```
+
+Le site est alors sur `https://songs.ton-domaine`, même après un redémarrage.
+
+## 3. Vérifier
+
+```bash
+docker ps --filter name=songs
+curl -sI http://127.0.0.1:8790 | head -1        # doit afficher HTTP/1.1 200 OK
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8790/.git/config   # doit afficher 404
+```
+
+## 4. Mettre à jour après une modification sur GitHub
+
+```bash
+~/applications/songs-in-morocco/deploy/update.sh
+```
+
+Pas besoin de redémarrer : nginx sert directement les fichiers du dossier.
+
+## 5. Arrêter / supprimer
+
+```bash
+cd ~/applications/songs-in-morocco/deploy
+docker compose --profile quick --profile fixe down
+```
+
+## Notes
+
+- Le port `8790` n'est ouvert que sur le serveur lui-même (`127.0.0.1`). S'il est déjà pris, change `8790`
+  dans `docker-compose.yml` (la partie avant `:80`).
+- Le tunnel rapide donne une adresse publique : n'importe qui ayant le lien peut ouvrir le site. Il n'y a
+  rien de privé dessus (tes enregistrements restent dans ton navigateur), mais ne publie pas le lien si tu
+  ne veux pas qu'il circule.
+- Le jeton du tunnel fixe est un secret : il reste dans `.env` (ignoré par Git), ne le partage pas.

@@ -649,3 +649,37 @@ select { background: var(--paper-2); color: var(--ink); border: 2px solid var(--
 .ex-last.good { background: #CDEFD2; } .ex-last.mid { background: #FFF1C9; } .ex-last.low { background: #FFD9D6; }
 .now-play { max-height: 70vh; overflow-y: auto; }
 @media (max-width: 600px) { .np-n b { font-size: 22px; } .np-trace { height: 80px; } }
+
+/* ---------- Voix : respiration 4-7-10, rapport, historique ---------- */
+.ring.hold { transform: scale(1); background: #FFF1C9; }
+.breath-set { margin-top: 10px; align-items: end; }
+.breath-set .hint { margin: 0 0 8px; }
+.ex-range .over { color: var(--red-dark); font-weight: 800; }
+.report { margin: 0 0 14px; padding: 14px; border-radius: 18px; background: var(--paper-2); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.rp-head { display: flex; align-items: center; gap: 14px; }
+.rp-head b { display: block; font: 400 26px Lalezar, Bangers, sans-serif; }
+.rp-head span { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.rp-score { flex: 0 0 auto; display: grid; place-items: center; width: 78px; height: 78px; border-radius: 50%; border: 3px solid var(--ink); font: 800 24px Cairo, sans-serif; }
+.rp-score.sm { width: 52px; height: 52px; font-size: 16px; border-width: 2px; }
+.rp-score.good { background: #CDEFD2; } .rp-score.mid { background: #FFF1C9; } .rp-score.low { background: #FFD9D6; }
+.rp-bars { display: flex; align-items: flex-end; gap: 3px; height: 60px; margin: 12px 0; padding: 4px; border-radius: 10px; background: #FFFDF7; border: 2px solid var(--line); }
+.rp-bars i { flex: 1; border-radius: 3px 3px 0 0; min-width: 4px; }
+.rp-bars i.good { background: #2E8B3A; } .rp-bars i.mid { background: #F7C948; } .rp-bars i.low { background: #F4A3A0; } .rp-bars i.strain { background: #E63946; }
+.rp-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rp-col { border-radius: 12px; border: 2px solid var(--ink); padding: 8px 10px; font-size: 15px; }
+.rp-col > b { display: block; font: 400 20px Lalezar, Bangers, sans-serif; }
+.rp-col ul { margin: 4px 0 0; padding: 0 18px 0 0; }
+.rp-col li { margin: 3px 0; }
+.rp-col.ok { background: #DDF3E0; } .rp-col.ko { background: #FFD9D6; } .rp-col.adv { background: #FFF1C9; }
+.rp-audio { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.rp-audio audio { flex: 1 1 260px; }
+.j-chart svg { display: block; width: 100%; height: auto; }
+.j-item { border-radius: 14px; border: 2px solid var(--ink); background: var(--paper-2); margin-top: 8px; }
+.j-item summary { display: flex; align-items: center; gap: 12px; padding: 8px 12px; cursor: pointer; list-style: none; flex-wrap: wrap; }
+.j-item summary::-webkit-details-marker { display: none; }
+.j-item summary b { font: 400 20px Lalezar, Bangers, sans-serif; }
+.j-item summary span { font-size: 14px; color: var(--ink-2); font-weight: 700; }
+.j-item summary .j-strain { color: #fff; background: var(--red); border-radius: 999px; padding: 1px 10px; }
+.j-body { padding: 0 12px 12px; }
+.j-del { margin-top: 8px; }
+@media (max-width: 860px) { .rp-cols { grid-template-columns: minmax(0, 1fr); } }
