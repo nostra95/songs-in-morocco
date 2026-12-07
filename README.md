@@ -40,9 +40,9 @@ Entraînement des maqamat à la guitare :
 - Le manche sur 15 cases : qarar en rouge, quarts de ton en jaune (joue la case, tire d'un quart ↑), zone « position du qarar »
 - Capo réglable, toujours indiqué au-dessus du manche (« sans capo, accordage standard » ou « capo case X »)
 - Écoute de la gamme montante et descendante avec les vrais quarts de ton, et chaque note jouable en la touchant
-- **Gammes guitare** dans la même liste : pentatonique mineure et majeure, blues, mineure naturelle, harmonique et mélodique, phrygien dominant, majeure, dorien, phrygien, mixolydien, double harmonique (avec le maqam équivalent)
+- **Gammes guitare** dans la même liste : pentatonique mineure et majeure, blues, mineure naturelle, harmonique et mélodique, phrygien dominant, majeure, dorien, phrygien, mixolydien, double harmonique, chacune avec son équivalent en maqam et son nom arabe (= mêmes notes, ≈ le plus proche), et un lien pour ouvrir ce maqam
 - **Positions** : une zone par note de la gamme sur la corde de Mi grave (les 5 positions de la pentatonique, 7 pour les gammes à 7 notes)
-- **Accords** : l'accord de chaque degré (majeur, mineur, diminué, ou accord de quinte quand la tierce est en quart de ton) avec son diagramme, forme à jouer et son réel si capo
+- **Accords simples uniquement** : majeurs, mineurs, ou accord de quinte quand la tierce est en quart de ton (pas de diminué, d'augmenté ni de 7e). Pour chaque accord : la forme ouverte et la forme barrée (ou les deux barrés), forme à jouer et son réel si capo
 - **Enchaînements typiques** de chaque maqam ou gamme, avec une **base en boucle** (basse + accords grattés, tempo réglable) pour improviser dessus
 
 L'indication du capo est aussi affichée au-dessus du manche « Gamme / Solo » du Songbook et du manche du maqam de Song Detect.

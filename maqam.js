@@ -57,20 +57,22 @@
 
   // ---------- Gammes guitare ----------
   // [nom, degrés en cents, lettres (pour l'orthographe), maqam équivalent, conseil]
+  // [nom, degrés en cents, lettres (orthographe), maqam lié, lien ("=" mêmes notes, "⊂" contenue dans, "≈" le plus proche), conseil]
   const GUITAR = {
-    g_penta_min: ["Pentatonique mineure", [0, 300, 500, 700, 1000], [0, 2, 3, 4, 6], null, "5 notes, aucune fausse note sur une grille mineure : la base de toute improvisation. Apprends les 5 positions une par une."],
-    g_penta_maj: ["Pentatonique majeure", [0, 200, 400, 700, 900], [0, 1, 2, 4, 5], null, "La version majeure : joyeuse et sans risque sur une grille majeure. Mêmes formes que la pentatonique mineure, décalées de 3 cases."],
-    g_blues: ["Blues", [0, 300, 500, 600, 700, 1000], [0, 2, 3, 4, 4, 6], null, "La pentatonique mineure + la « blue note » (la quinte diminuée, en passage). Glisse dessus, ne t'y arrête pas."],
-    g_minor: ["Mineure naturelle (éolien)", [0, 200, 300, 500, 700, 800, 1000], [0, 1, 2, 3, 4, 5, 6], "nahawand", "La gamme mineure de base. Mêmes notes que le maqam Nahawand."],
-    g_harm: ["Mineure harmonique", [0, 200, 300, 500, 700, 800, 1100], [0, 1, 2, 3, 4, 5, 6], "nahawand_h", "La 7e majeure (sensible) crée l'écart oriental entre la 6te et la 7e. C'est la gamme du rai et de la plupart des grilles Am – Dm – E de ta setlist."],
-    g_mel: ["Mineure mélodique", [0, 200, 300, 500, 700, 900, 1100], [0, 1, 2, 3, 4, 5, 6], null, "Mineure avec 6te et 7e majeures : plus jazz, très lisse en montée."],
-    g_phrdom: ["Phrygien dominant", [0, 100, 400, 500, 700, 800, 1000], [0, 1, 2, 3, 4, 5, 6], "hijaz", "Le 5e mode de la mineure harmonique : sur l'accord E d'une grille en La mineur, joue cette gamme depuis Mi. Mêmes notes que le maqam Hijaz."],
-    g_major: ["Majeure (ionien)", [0, 200, 400, 500, 700, 900, 1100], [0, 1, 2, 3, 4, 5, 6], "ajam", "La gamme majeure. Mêmes notes que le maqam Ajam."],
-    g_dorian: ["Dorien", [0, 200, 300, 500, 700, 900, 1000], [0, 1, 2, 3, 4, 5, 6], null, "Mineur avec une 6te majeure : plus lumineux que la mineure naturelle, très utilisé en funk et pop."],
-    g_phryg: ["Phrygien", [0, 100, 300, 500, 700, 800, 1000], [0, 1, 2, 3, 4, 5, 6], "kurd", "Mineur avec une 2de mineure : sombre, couleur flamenco. Mêmes notes que le maqam Kurd."],
-    g_mixo: ["Mixolydien", [0, 200, 400, 500, 700, 900, 1000], [0, 1, 2, 3, 4, 5, 6], null, "Majeur avec une 7e mineure : rock et gnawa-fusion. Parfait sur un accord de 7e."],
-    g_dblharm: ["Double harmonique", [0, 100, 400, 500, 700, 800, 1100], [0, 1, 2, 3, 4, 5, 6], "hijazkar", "Deux secondes augmentées : la gamme la plus « orientale » de la guitare. Mêmes notes que le maqam Hijazkar."],
+    g_penta_min: ["Pentatonique mineure", [0, 300, 500, 700, 1000], [0, 2, 3, 4, 6], "nahawand", "⊂", "5 notes, aucune fausse note sur une grille mineure : la base de toute improvisation. Ses notes sont toutes dans Nahawand et dans Kurd : elle passe sur ces deux maqamat. Apprends les 5 positions une par une."],
+    g_penta_maj: ["Pentatonique majeure", [0, 200, 400, 700, 900], [0, 1, 2, 4, 5], "ajam", "⊂", "La version majeure : joyeuse et sans risque sur une grille majeure. Ses notes sont toutes dans Ajam. Mêmes formes que la pentatonique mineure, décalées de 3 cases."],
+    g_blues: ["Blues", [0, 300, 500, 600, 700, 1000], [0, 2, 3, 4, 4, 6], "nahawand", "≈", "La pentatonique mineure + la « blue note » (la quinte diminuée, en passage). Proche de Nahawand, avec une note de passage en plus. Glisse dessus, ne t'y arrête pas."],
+    g_minor: ["Mineure naturelle (éolien)", [0, 200, 300, 500, 700, 800, 1000], [0, 1, 2, 3, 4, 5, 6], "nahawand", "=", "La gamme mineure de base."],
+    g_harm: ["Mineure harmonique", [0, 200, 300, 500, 700, 800, 1100], [0, 1, 2, 3, 4, 5, 6], "nahawand_h", "=", "La 7e majeure (sensible) crée l'écart oriental entre la 6te et la 7e. C'est la gamme du rai et de la plupart des grilles Am – Dm – E de ta setlist."],
+    g_mel: ["Mineure mélodique", [0, 200, 300, 500, 700, 900, 1100], [0, 1, 2, 3, 4, 5, 6], "nahawand", "≈", "Mineure avec 6te et 7e majeures : plus jazz, très lisse en montée. Le plus proche en maqam : Nahawand en montée."],
+    g_phrdom: ["Phrygien dominant", [0, 100, 400, 500, 700, 800, 1000], [0, 1, 2, 3, 4, 5, 6], "hijaz", "=", "Le 5e mode de la mineure harmonique : sur l'accord E d'une grille en La mineur, joue cette gamme depuis Mi."],
+    g_major: ["Majeure (ionien)", [0, 200, 400, 500, 700, 900, 1100], [0, 1, 2, 3, 4, 5, 6], "ajam", "=", "La gamme majeure."],
+    g_dorian: ["Dorien", [0, 200, 300, 500, 700, 900, 1000], [0, 1, 2, 3, 4, 5, 6], "bayati", "≈", "Mineur avec une 6te majeure : plus lumineux que la mineure naturelle. Le plus proche en maqam : Bayati (la famille Husseini), qui a la même allure mais avec des quarts de ton."],
+    g_phryg: ["Phrygien", [0, 100, 300, 500, 700, 800, 1000], [0, 1, 2, 3, 4, 5, 6], "kurd", "=", "Mineur avec une 2de mineure : sombre, couleur flamenco."],
+    g_mixo: ["Mixolydien", [0, 200, 400, 500, 700, 900, 1000], [0, 1, 2, 3, 4, 5, 6], "rast", "≈", "Majeur avec une 7e mineure. C'est Rast sans ses quarts de ton : la version « guitare » de Rast."],
+    g_dblharm: ["Double harmonique", [0, 100, 400, 500, 700, 800, 1100], [0, 1, 2, 3, 4, 5, 6], "hijazkar", "=", "Deux secondes augmentées : la gamme la plus « orientale » de la guitare."],
   };
+  const LINK = { "=": "Mêmes notes que le maqam", "⊂": "Toutes ses notes sont dans le maqam", "≈": "Le plus proche en maqam" };
   const GHOME = { g_major: 0, g_penta_maj: 0, g_mixo: 700 };
 
   // ---------- Enchaînements (racine en cents depuis le qarar, qualité) ----------
@@ -97,7 +99,7 @@
     athar_kurd: [[[0, 1], [800, 0], [0, 1]], [[0, 1], [100, 4], [0, 1]]],
     g_penta_min: [[[0, 1], [500, 1], [700, 1], [0, 1]], [[0, 1], [800, 0], [1000, 0], [0, 1]]],
     g_penta_maj: [[[0, 0], [500, 0], [700, 0], [0, 0]], [[0, 0], [900, 1], [500, 0], [700, 0]]],
-    g_blues: [[[0, 2], [500, 2], [0, 2], [700, 2], [500, 2], [0, 2]]],
+    g_blues: [[[0, 0], [500, 0], [0, 0], [700, 0], [500, 0], [0, 0]]],
     g_mel: [[[0, 1], [500, 0], [700, 0], [0, 1]]],
     g_dorian: [[[0, 1], [500, 0], [0, 1]], [[0, 1], [1000, 0], [500, 0], [0, 1]]],
     g_mixo: [[[0, 0], [1000, 0], [500, 0], [0, 0]]],
@@ -129,7 +131,7 @@
     const [ar, lat] = SD.MAQAMAT[k];
     return `<option value="${k}">${esc(lat)} · ${esc(ar)}</option>`;
   }).join("")).join("") + `</optgroup><optgroup label="Gammes guitare">` +
-    Object.entries(GUITAR).map(([k, g]) => `<option value="${k}">${esc(g[0])}</option>`).join("") + `</optgroup>`;
+    Object.entries(GUITAR).map(([k, g]) => `<option value="${k}">${esc(g[0])} · ${g[4] === "=" ? "=" : "≈"} ${esc(SD.MAQAMAT[g[3]][0])}</option>`).join("") + `</optgroup>`;
   function fillRoots() {
     const list = isG(st.mq) ? ROOTS.filter((c) => c % 100 === 0) : ROOTS;
     if (!list.includes(st.root)) st.root = homeOf(st.mq);
@@ -144,7 +146,7 @@
   function scale() {
     const letter = "CDEFGAB".indexOf(SD.noteName(st.root).west[0]);
     let ar = "", lat, degs, letters, equiv = null, tip;
-    if (isG(st.mq)) { const g = GUITAR[st.mq]; lat = g[0]; degs = g[1]; letters = g[2]; equiv = g[3]; tip = g[4]; }
+    if (isG(st.mq)) { const g = GUITAR[st.mq]; lat = g[0]; degs = g[1]; letters = g[2]; equiv = [g[3], g[4]]; tip = g[5]; }
     else { [ar, lat, degs] = SD.MAQAMAT[st.mq]; letters = degs.map((_, i) => i); tip = TIPS[st.mq]; }
     const notes = degs.concat([1200]).map((d, i) => ({ d, c: st.root + d, note: SD.spelled(st.root + d, letter + (i < degs.length ? letters[i] : 7)) }));
     return { ar, lat, degs, notes, equiv, tip };
@@ -236,31 +238,31 @@
     "9:0": [-1, 0, 2, 2, 2, 0], "9:1": [-1, 0, 2, 2, 1, 0], "9:2": [-1, 0, 2, 0, 2, 0], "9:4": [-1, 0, 2, 2, -1, -1],
     "11:2": [-1, 2, 1, 2, 0, 2],
   };
-  function shapeFor(pc, q) {
+  // Formes simples : ouverte (si elle existe) puis barré ; sinon les deux barrés (corde de Mi et corde de La)
+  function shapesFor(pc, q) {
     if (q === 5) q = 4; // le bourdon se montre comme une quinte
-    const k = mod(pc, 12) + ":" + q;
-    if (OPEN[k]) return { frets: OPEN[k] };
+    const out = [], k = mod(pc, 12) + ":" + q;
+    if (OPEN[k]) out.push({ frets: OPEN[k], kind: "ouvert" });
     const fE = mod(pc - 4, 12) || 12, fA = mod(pc - 9, 12) || 12;
-    if (q === 3) return { frets: [-1, fA, fA + 1, fA + 2, fA + 1, -1] };
-    if (q === 4) return fE <= fA ? { frets: [fE, fE + 2, fE + 2, -1, -1, -1] } : { frets: [-1, fA, fA + 2, fA + 2, -1, -1] };
-    if (fE <= fA) {
-      const f = fE;
-      const fr = q === 0 ? [f, f + 2, f + 2, f + 1, f, f] : q === 1 ? [f, f + 2, f + 2, f, f, f] : [f, f + 2, f, f + 1, f, f];
-      return { frets: fr, barre: { fret: f, from: 0, to: 5 } };
+    let e, a;
+    if (q === 4) {
+      e = { frets: [fE, fE + 2, fE + 2, -1, -1, -1], kind: "corde de Mi" };
+      a = { frets: [-1, fA, fA + 2, fA + 2, -1, -1], kind: "corde de La" };
+    } else {
+      e = { frets: q === 0 ? [fE, fE + 2, fE + 2, fE + 1, fE, fE] : [fE, fE + 2, fE + 2, fE, fE, fE], barre: { fret: fE, from: 0, to: 5 }, kind: "barré" };
+      a = { frets: q === 0 ? [-1, fA, fA + 2, fA + 2, fA + 2, fA] : [-1, fA, fA + 2, fA + 2, fA + 1, fA], barre: { fret: fA, from: 1, to: 5 }, kind: "barré" };
     }
-    const f = fA;
-    const fr = q === 0 ? [-1, f, f + 2, f + 2, f + 2, f] : q === 1 ? [-1, f, f + 2, f + 2, f + 1, f] : [-1, f, f + 2, f, f + 2, f];
-    return { frets: fr, barre: { fret: f, from: 1, to: 5 } };
+    const bars = fE <= fA ? [e, a] : [a, e];
+    return out.length ? [out[0], bars[0]] : bars;
   }
-  function chordSVG(pc, q) {
-    const sh = shapeFor(pc - st.capo, q);
+  function chordSVG(pc, q, sh) {
     const played = sh.frets.filter((f) => f > 0);
     const minF = played.length ? Math.min(...played) : 1, maxF = played.length ? Math.max(...played) : 1;
     const base = maxF > 4 ? minF : 1;
-    const W = 84, H = 112, x0 = 16, sx = 11, y0 = 28, fy = 15;
+    const W = 84, H = 124, x0 = 16, sx = 11, y0 = 28, fy = 15;
     const qq = q === 5 ? 4 : q;
     const top = st.capo ? shapeName(pc - st.capo, qq) : chordName(pc, qq);
-    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Accord ${esc(chordName(pc, q))}">`;
+    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Accord ${esc(chordName(pc, q))}, ${esc(sh.kind)}">`;
     s += `<text x="${W / 2}" y="14" text-anchor="middle" font-size="14" font-weight="700" fill="#2B1B0E">${esc(top)}</text>`;
     for (let i = 0; i < 6; i++) s += `<line x1="${x0 + i * sx}" y1="${y0}" x2="${x0 + i * sx}" y2="${y0 + 4 * fy}" stroke="#6B5236"/>`;
     for (let j = 0; j <= 4; j++) s += `<line x1="${x0}" y1="${y0 + j * fy}" x2="${x0 + 5 * sx}" y2="${y0 + j * fy}" stroke="#6B5236" stroke-width="${j === 0 && base === 1 ? 3 : 1}"/>`;
@@ -275,9 +277,12 @@
       else if (f === 0) s += `<circle cx="${x}" cy="${y0 - 9}" r="3" fill="none" stroke="#6B5236" stroke-width="1.2"/>`;
       else if (!(sh.barre && f === sh.barre.fret)) s += `<circle cx="${x}" cy="${y0 + (f - base + 0.5) * fy}" r="4.6" fill="#E63946"/>`;
     });
+    const cap = sh.barre ? `barré case ${sh.barre.fret}` : sh.kind;
+    s += `<text x="${W / 2}" y="${y0 + 4 * fy + 15}" text-anchor="middle" font-size="10" font-weight="700" fill="#5C4630">${esc(cap)}</text>`;
     if (st.capo) s += `<text x="${W / 2}" y="${H - 3}" text-anchor="middle" font-size="10" fill="#B5530F">son : ${esc(chordName(pc, qq))}</text>`;
     return s + "</svg>";
   }
+  const chordPair = (pc, q) => shapesFor(pc - st.capo, q).map((sh) => `<div class="chord">${chordSVG(pc, q, sh)}</div>`).join("");
   const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
   // Accord construit sur chaque degré, avec la tierce et la quinte prises dans la gamme
   function degreeChords(sc) {
@@ -290,12 +295,11 @@
       if ((st.root + d) % 100) why = "Note en quart de ton : pas d'accord, note de passage.";
       else if (fifth === 700 && third === 400) q = 0;
       else if (fifth === 700 && third === 300) q = 1;
-      else if (fifth === 600 && third === 300) q = 3;
-      else if (fifth === 700) { q = 4; why = "Tierce en quart de ton : accord de quinte, sans tierce."; }
-      else why = fifth === 800 ? "Accord augmenté, peu utilisé." : "Quinte en quart de ton : pas d'accord.";
+      else if (fifth === 700) { q = 4; why = "Tierce en quart de ton : accord de quinte (2 doigts, sans tierce)."; }
+      else if (fifth === 600 || fifth === 800) why = "Pas d'accord simple sur ce degré : garde la note en mélodie.";
+      else why = "Quinte en quart de ton : pas d'accord.";
       let rn = ROMAN[i];
-      if (q === 1 || q === 3) rn = rn.toLowerCase();
-      if (q === 3) rn += "°";
+      if (q === 1) rn = rn.toLowerCase();
       if (q === 4) rn += "5";
       return { i, pc, q, why, rn };
     });
@@ -313,11 +317,12 @@
     const sc = scale();
     CUR = sc;
     const q = sc.notes[0].note;
-    $("mq-title").innerHTML = (sc.ar ? `<span lang="ar" dir="rtl">${esc(sc.ar)}</span> ` : "") + `${esc(sc.lat)} <small>sur ${esc(NM(q))}</small>`;
+    const arT = sc.ar || (sc.equiv ? (sc.equiv[1] === "=" ? "" : "≈ ") + SD.MAQAMAT[sc.equiv[0]][0] : "");
+    $("mq-title").innerHTML = (arT ? `<span lang="ar" dir="rtl">${esc(arT)}</span> ` : "") + `${esc(sc.lat)} <small>sur ${esc(NM(q))}</small>`;
     if (isG(st.mq)) {
       $("root-hint").textContent = "Gamme guitare : choisis la tonalité de ta chanson comme note de base.";
-      const eq = sc.equiv ? SD.MAQAMAT[sc.equiv] : null;
-      $("ajnas").innerHTML = eq ? `Mêmes notes que le maqam <b>${esc(eq[1])}</b> <span lang="ar">${esc(eq[0])}</span>` : `${sc.degs.length} notes par octave`;
+      const eq = SD.MAQAMAT[sc.equiv[0]];
+      $("ajnas").innerHTML = `${LINK[sc.equiv[1]]} <b>${esc(eq[1])}</b> <span lang="ar" class="ar-eq">${esc(eq[0])}</span>${sc.equiv[0] === "nahawand" && sc.equiv[1] === "⊂" ? ` et dans <b>Kurd</b> <span lang="ar" class="ar-eq">كرد</span>` : ""} · <button type="button" class="linkish" data-goto="${esc(sc.equiv[0])}">Voir ce maqam</button>`;
     } else {
       const a = AJ[st.mq];
       $("root-hint").textContent = homeOf(st.mq) === st.root ? `Qarar traditionnel du ${sc.lat} : ${NM(q)}.` : `Qarar traditionnel du ${sc.lat} : ${rootName(homeOf(st.mq))}. Ici transposé sur ${NM(q)}.`;
@@ -343,12 +348,12 @@
   const uniq = (p) => p.filter((ch, i) => p.findIndex((x) => x.pc === ch.pc && x.q === ch.q) === i);
   function renderChords(sc) {
     const dc = degreeChords(sc);
-    $("chords-capo").innerHTML = st.capo ? `Avec le <b>capo en case ${st.capo}</b> : en haut de chaque diagramme, la forme à jouer ; en bas, l'accord qui sonne.` : `<b>Sans capo</b> : chaque diagramme montre la forme la plus simple de l'accord.`;
+    $("chords-capo").innerHTML = st.capo ? `Avec le <b>capo en case ${st.capo}</b> : en haut de chaque diagramme, la forme à jouer (ouverte ou barrée) ; en bas, l'accord qui sonne. Seulement des accords majeurs, mineurs et de quinte.` : `<b>Sans capo</b> : pour chaque accord, la forme ouverte (la plus simple) et la forme barrée. Seulement des accords majeurs, mineurs et de quinte.`;
     if (dc) {
       $("deg-chords").hidden = false;
       $("deg-chords-list").innerHTML = dc.map((c) => `<div class="dchord${c.q === null ? " none" : ""}">
           <span class="rn">${esc(c.rn)}</span>
-          ${c.q === null ? `<b class="nochord">${esc(NM(sc.notes[c.i].note))}</b>` : `<div class="chord">${chordSVG(c.pc, c.q)}</div>`}
+          ${c.q === null ? `<b class="nochord">${esc(NM(sc.notes[c.i].note))}</b>` : `<div class="pair">${chordPair(c.pc, c.q)}</div>`}
           ${c.why ? `<small>${esc(c.why)}</small>` : ""}
         </div>`).join("");
     } else {
@@ -362,7 +367,7 @@
           <div class="prog-chips">${p.map((ch, j) => `<span class="pchip" data-p="${k}" data-j="${j}">${esc(chordName(ch.pc, ch.q))}</span>`).join('<span class="arr">→</span>')}</div>
           <button type="button" class="btn btn-solid" data-loop="${k}">▶ Base en boucle</button>
         </div>
-        <div class="chords">${uniq(p).map((ch) => `<div class="chord">${chordSVG(ch.pc, ch.q)}</div>`).join("")}</div>
+        <div class="chords">${uniq(p).map((ch) => `<div class="pair">${chordPair(ch.pc, ch.q)}</div>`).join("")}</div>
       </div>`).join("") : `<p class="hint">Pas d'enchaînement simple sur ce qarar en quart de ton : choisis le qarar traditionnel, ou joue un bourdon sur la note la plus proche.</p>`;
     $("progs-note").textContent = isG(st.mq) ? "Lance une base, puis improvise avec la gamme du dessus : commence par la position 1, et finis tes phrases sur la tonique." : "Les maqamat viennent d'une musique mélodique : à la guitare, on harmonise surtout le qarar et les degrés sans quart de ton. Sur les degrés en quart de ton, joue un accord de quinte ou un bourdon.";
   }
@@ -459,6 +464,11 @@
   $("pos-seg").addEventListener("click", (e) => { const b = e.target.closest("[data-pos]"); if (b) { st.pos = b.dataset.pos; save(); render(); } });
   $("notation").addEventListener("change", (e) => { st.fr = e.target.checked; save(); render(); });
   $("tempo").addEventListener("input", (e) => { st.tempo = +e.target.value; $("tempo-v").textContent = st.tempo; save(); });
+  $("ajnas").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-goto]");
+    if (!b) return;
+    stopAll(); st.mq = b.dataset.goto; st.pos = "all"; save(); render();
+  });
   $("progs").addEventListener("click", (e) => {
     const b = e.target.closest("[data-loop]");
     if (!b) return;

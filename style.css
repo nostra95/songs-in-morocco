@@ -600,7 +600,7 @@ select { background: var(--paper-2); color: var(--ink); border: 2px solid var(--
 /* Maqam : positions, accords, bases */
 .pos-field { margin: 14px 0 0; }
 .sub-h { margin: 14px 0 8px; font: 400 24px Bangers, sans-serif; letter-spacing: 1px; color: var(--red); }
-.dchords { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.dchords { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
 .dchord { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 14px; background: var(--paper-2); border: 2px solid var(--ink); text-align: center; }
 .dchord .rn { font: 700 18px Oswald, sans-serif; color: var(--red-dark); }
 .dchord.none { background: #F3E6CF; opacity: .9; }
@@ -617,9 +617,12 @@ select { background: var(--paper-2); color: var(--ink); border: 2px solid var(--
 .prog .chords { margin-top: 8px; }
 .mq-degrees { grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); }
 @media (max-width: 860px) {
-  .dchords { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .mq-degrees { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-@media (max-width: 480px) {
-  .dchords { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+
+
+.pair { display: flex; gap: 6px; justify-content: center; }
+.prog .chords { gap: 10px; }
+.prog .pair { padding: 4px; border-radius: 14px; border: 2px dashed rgba(43,27,14,.25); }
+.ar-eq { font: 800 17px Cairo, sans-serif; color: var(--red); }
+.linkish { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--red-dark); text-decoration: underline; cursor: pointer; }
