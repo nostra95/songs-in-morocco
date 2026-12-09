@@ -108,10 +108,11 @@
       <button type="button" class="btn btn-solid" data-measure="high">● سجّل 6 ثوانٍ</button>
     </div>
   </div>
+  <p id="vt-progress" class="vt-progress" hidden></p>
   <p id="vt-msg" class="tuner-msg" aria-live="polite"></p>
   <div class="vt-result" id="vt-result" hidden>
     <div class="vt-head">
-      <div><span class="lbl">نوع صوتك على الأرجح</span><b id="vt-type">–</b><span id="vt-second" class="vt-second"></span></div>
+      <div><span class="lbl">نوع صوتك على الأرجح</span><b id="vt-type">–</b><span id="vt-second" class="vt-second"></span><span id="vt-date" class="vt-date"></span></div>
       <button type="button" class="btn btn-solid" id="vt-apply">طبّق على التمارين</button>
     </div>
     <p id="vt-desc" class="vt-desc"></p>
@@ -203,6 +204,7 @@
     <canvas id="np-trace" class="trace np-trace" aria-label="منحنى صوتك والنغمة المطلوبة"></canvas>
     <div class="np-reps" id="np-reps" aria-label="نتيجة كل تكرار"></div>
   </div>
+  <p class="save-where" id="save-where"></p>
   <div class="report paper" id="report" hidden aria-live="polite"></div>
   <div id="stages"></div>
 </section>

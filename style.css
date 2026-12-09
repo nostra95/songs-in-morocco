@@ -697,3 +697,18 @@ svg.pchord { cursor: pointer; }
 .dot-lh { background: #1565A8; }
 .dot-rh { background: var(--red); }
 @media (max-width: 640px) { .topbar .inst button { padding: 6px 9px; font-size: 13px; } }
+
+/* ---------- Voix : sauvegarde, test en cours, dernière note ---------- */
+.save-where { margin: 10px 0; padding: 8px 12px; border-radius: 12px; background: #E3F1FF; border: 2px solid var(--ink); font-size: 14px; font-weight: 700; }
+.vt-progress { margin: 12px 0 0; padding: 8px 12px; border-radius: 12px; background: #FFF1C9; border: 2px dashed var(--ink); font-weight: 700; }
+.vt-progress .btn { min-height: 0; padding: 2px 8px; font-size: 14px; }
+.vt-step.pending .vt-val { color: var(--ink-2); opacity: .5; }
+.vt-date { display: block; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.ex-rep { margin: 10px 0 4px; padding: 8px 10px; border-radius: 14px; background: #FFFDF7; border: 2px solid var(--ink); }
+.ex-rep summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+.ex-rep summary::-webkit-details-marker { display: none; }
+.ex-rep summary b { font-size: 17px; }
+.ex-rep summary span:last-child { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.ex-rep .rp-head { display: none; }
+.ex-rep .rp-cols { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 4px; }
+.ex-rep .rp-bars { height: 40px; margin: 8px 0; }

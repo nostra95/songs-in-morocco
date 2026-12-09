@@ -58,6 +58,8 @@ L'indication du capo est aussi affichée au-dessus du manche « Gamme / Solo » 
 
 ## Voix (`voix.html`, en arabe)
 
+**Sauvegarde** : sur le serveur (Docker, conteneur `songs-api`, voir `deploy/INSTALL.md`), la page garde le résultat du test de voix, les réglages, le dernier rapport de chaque exercice et les enregistrements, même quand l'adresse du tunnel change ou sur un autre appareil. Sans serveur (GitHub Pages), tout reste dans le navigateur. Le type de voix n'apparaît qu'après les 3 mesures, et ne change qu'à la fin d'un nouveau test complet. Le dernier rapport (score, remarques, conseils, enregistrement) reste affiché sur la carte de l'exercice jusqu'au prochain enregistrement.
+
 Page entièrement en arabe (de droite à gauche, polices Lalezar et Cairo, noms de notes comme dans Nabra). Échauffement et travail des aigus sans forcer, même principe que Nabra (notes de référence synthétisées et détection de hauteur YIN au micro) :
 
 - **Pourquoi ça coince** : pousser, lever la tête, serrer la nuque ; les 5 règles d'or et quand consulter un ORL

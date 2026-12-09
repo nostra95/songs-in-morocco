@@ -68,3 +68,15 @@ docker compose --profile quick --profile fixe down
   rien de privé dessus (tes enregistrements restent dans ton navigateur), mais ne publie pas le lien si tu
   ne veux pas qu'il circule.
 - Le jeton du tunnel fixe est un secret : il reste dans `.env` (ignoré par Git), ne le partage pas.
+
+## Sauvegarde de la page Voix
+
+Le conteneur `songs-api` garde les réglages de voix, le résultat du test de voix, les rapports d'exercice et les enregistrements dans `~/applications/songs-data` (hors du dépôt Git). Ils restent quand l'adresse du tunnel change, et se retrouvent sur tous tes appareils.
+
+```bash
+mkdir -p ~/applications/songs-data
+cd ~/applications/songs-in-morocco/deploy && docker compose up -d api && docker exec songs-web nginx -s reload
+```
+
+Sauvegarde de ces données : copie le dossier `~/applications/songs-data`. Attention : toute personne qui a l'adresse du site peut voir ces données et écouter les enregistrements.
+Sur GitHub Pages (sans serveur), la page Voix garde tout dans le navigateur, comme avant.

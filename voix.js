@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   "use strict";
   const $ = (id) => document.getElementById(id);
 
@@ -14,10 +14,44 @@
   const midiOf = (f) => 69 + 12 * Math.log2(f / 440);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  // ---------- الحفظ: على الخادم إن وُجد (يبقى حتى لو تغيّر العنوان)، وإلا في المتصفّح ----------
+  const API = "api/voix/";
+  const remote = { on: false, state: {}, timer: 0 };
+  const localKeys = () => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("voix:")) o[k.slice(5)] = JSON.parse(localStorage.getItem(k)); } } catch (e) { /* */ } return o; };
+  function pushState(now) {
+    clearTimeout(remote.timer);
+    const send = () => fetch(API + "state", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(remote.state), keepalive: true }).catch(() => {});
+    if (now) send(); else remote.timer = setTimeout(send, 500);
+  }
+  async function remoteInit() {
+    try {
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 3500);
+      const r = await fetch(API + "state", { signal: ctl.signal, cache: "no-store" });
+      clearTimeout(to);
+      if (!r.ok) return;
+      const j = await r.json();
+      if (!j || !j.ok) return;
+      remote.on = true;
+      remote.state = j.state || {};
+      if (!Object.keys(remote.state).length) { remote.state = localKeys(); if (Object.keys(remote.state).length) pushState(true); }
+    } catch (e) { /* pas de serveur (GitHub Pages) : le navigateur seulement */ }
+  }
+  window.addEventListener("pagehide", () => { if (remote.on && remote.timer) pushState(true); });
   const store = {
-    get(k, d) { try { const v = localStorage.getItem("voix:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem("voix:" + k, JSON.stringify(v)); } catch (e) { /* التخزين غير متاح */ } },
+    get(k, d) {
+      if (remote.on) return k in remote.state ? remote.state[k] : d;
+      try { const v = localStorage.getItem("voix:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; }
+    },
+    set(k, v) {
+      try { localStorage.setItem("voix:" + k, JSON.stringify(v)); } catch (e) { /* التخزين غير متاح */ }
+      if (remote.on) { remote.state[k] = v; pushState(); }
+    },
   };
+  await remoteInit();
+  const where = $("save-where");
+  if (where) where.innerHTML = remote.on
+    ? "💾 كل شيء محفوظ على خادمك: نوع صوتك، إعداداتك، نتائج التمارين وتسجيلاتك. تجدها حتى لو تغيّر عنوان الموقع أو غيّرت الجهاز."
+    : "💾 الحفظ في هذا المتصفّح فقط (الموقع بدون خادم): استعمل دائماً نفس الجهاز ونفس العنوان.";
 
   // ---------- أنواع الأصوات (مدى نموذجي، و«مريح» للتمارين) ----------
   const TYPES = [
@@ -158,6 +192,21 @@
     const cls = l.score >= 70 ? "good" : l.score >= 45 ? "mid" : "low";
     return `<p class="ex-last ${cls}">آخر مرة (${esc(l.date)}): <b>${l.score}%</b> نغمات صحيحة${l.strain ? ` · ${l.strain} علامات ضغط` : " · بلا علامات ضغط"}</p>`;
   }
+  // آخر نتيجة لكل تمرين (من السجلّ): تبقى ظاهرة حتى التسجيل التالي
+  let LAST = {};
+  async function loadLast() {
+    LAST = {};
+    (await J.all()).forEach((e) => { if (!LAST[e.exId]) LAST[e.exId] = e; });
+  }
+  function lastBlock(ex) {
+    const e = LAST[ex.id];
+    if (!e) return lastText(ex);
+    return `<details class="ex-rep" open>
+        <summary><span class="rp-score sm ${scoreCls(e.score)}">${e.score}%</span><b>آخر نتيجة</b><span>${esc(e.date)}${e.obs.length ? ` · ${e.obs.length} ملاحظات` : " · بلا ملاحظات"}</span></summary>
+        ${reportHTML(e)}
+        <p class="hint">تبقى هذه النتيجة هنا حتى تسجّل هذا التمرين مرّة أخرى.</p>
+      </details>`;
+  }
   function renderStages() {
     $("stages").innerHTML = STAGES.map((s, si) => `
       <div class="stage">
@@ -176,7 +225,6 @@
         <div class="ex-tt"><h4>${esc(ex.title)}</h4><p>${esc(ex.dur)} · ${ex.tags.map(esc).join(" · ")}</p></div>
       </div>
       ${rangeText(ex)}
-      ${lastText(ex)}
       <ol class="steps">${ex.how.map((h) => `<li>${esc(h)}</li>`).join("")}</ol>
       <div class="feel"><p class="ok"><b>علامة جيّدة</b>${esc(ex.good)}</p><p class="ko"><b>إذا شعرت بشدّ</b>${esc(ex.bad)}</p></div>
       ${ex.kind === "breath" ? `<div class="two breath-set">
@@ -184,6 +232,7 @@
           <p class="hint">4 شهيق · 7 حبس · ${st.exhale} زفير · 6 دورات</p>
         </div><div class="breath" id="breath" hidden><div class="ring" id="ring"><span id="ring-t">استعدّ</span></div><p id="breath-info" class="hint"></p></div>` : ""}
       ${ex.kind === "timer" ? `<p class="timer" id="timer-${ex.id}" hidden>2:00</p>` : ""}
+      ${lastBlock(ex)}
       <div class="actions">
         <button type="button" class="btn btn-solid" data-play="${ex.id}" data-lbl="${lbl}">${lbl}</button>
         <label class="done-chk"><input type="checkbox" data-done="${ex.id}"${isDone ? " checked" : ""}> تمّ اليوم</label>
@@ -517,14 +566,17 @@
     store.set("last-" + se.ex.id, { score: rp.score, strain: rp.strain, date: `${d.getDate()}/${d.getMonth() + 1}` });
     const id = await J.add(entry);
     entry.id = id;
+    LAST[entry.exId] = entry;
     showReport(entry);
     renderJournal();
     renderStages();
   }
   const scoreCls = (v) => (v >= 70 ? "good" : v >= 45 ? "mid" : "low");
   function reportHTML(e, full) {
-    const url = e.audio ? URL.createObjectURL(e.audio) : null;
-    const ext = e.audio && /mp4|aac/.test(e.audio.type) ? "m4a" : e.audio && /ogg/.test(e.audio.type) ? "ogg" : "webm";
+    if (e.audio && !e._url) e._url = URL.createObjectURL(e.audio);
+    const url = e._url || e.audioUrl || null;
+    const type = e.audio ? e.audio.type : e.audioType || "";
+    const ext = /mp4|aac/.test(type) ? "m4a" : /ogg/.test(type) ? "ogg" : "webm";
     return `<div class="rp-head">
         <span class="rp-score ${scoreCls(e.score)}">${e.score}%</span>
         <div><b>${esc(e.exTitle)}</b><span>${esc(e.date)}${e.maxOk !== null ? ` · أعلى نغمة نظيفة: ${esc(name(e.maxOk))}` : ""}${e.strain ? ` · ${e.strain} علامات ضغط` : ""}</span></div>
@@ -548,7 +600,7 @@
   }
 
   // ---------- السجلّ (IndexedDB) ----------
-  const J = {
+  const JL = {
     db: null,
     open() {
       if (this.db) return Promise.resolve(this.db);
@@ -576,6 +628,48 @@
     del(id) { return this.tx("readwrite", (os) => os.delete(id)); },
     async all() { const r = await this.tx("readonly", (os) => os.getAll()); return (r || []).sort((a, b) => b.ts - a.ts); },
   };
+  const JR = {
+    cache: null,
+    async all() {
+      if (this.cache) return this.cache;
+      try {
+        const j = await (await fetch(API + "sessions", { cache: "no-store" })).json();
+        this.cache = (j.sessions || []).map((e) => ({ ...e, audioUrl: e.hasAudio ? `${API}sessions/${e.id}/audio` : null })).sort((a, b) => b.ts - a.ts);
+      } catch (err) { return []; }
+      return this.cache;
+    },
+    async add(e) {
+      const { audio, _url, ...meta } = e;
+      const r = await fetch(API + "sessions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(meta) });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error);
+      let ok = false;
+      if (audio && audio.size) {
+        const ct = (audio.type || "audio/webm").split(";")[0];
+        try { ok = (await fetch(`${API}sessions/${j.id}/audio`, { method: "PUT", headers: { "Content-Type": ct }, body: audio })).ok; } catch (err) { ok = false; }
+      }
+      this.cache = null;
+      return { id: j.id, audioOk: ok };
+    },
+    async del(id) { await fetch(`${API}sessions/${id}`, { method: "DELETE" }); this.cache = null; },
+  };
+  const J = {
+    all: () => (remote.on ? JR.all() : JL.all()),
+    async add(e) {
+      if (!remote.on) return JL.add(e);
+      try { const r = await JR.add(e); if (r.audioOk) e.audioUrl = `${API}sessions/${r.id}/audio`; return r.id; } catch (err) { return JL.add(e); }
+    },
+    del: (id) => (remote.on ? JR.del(id) : JL.del(id)),
+  };
+  // Première connexion au serveur : on y copie l'historique déjà gardé dans ce navigateur
+  async function migrateJournal() {
+    if (!remote.on || store.get("journal-migrated", false)) return;
+    const local = await JL.all();
+    if (local.length && !(await JR.all()).length) {
+      for (const e of local.slice().reverse()) { const { id, ...rest } = e; try { await JR.add(rest); } catch (err) { return; } }
+    }
+    store.set("journal-migrated", true);
+  }
   $("j-filter").innerHTML += ALL.filter((e) => e.kind !== "timer" && e.kind !== "breath").map((e) => `<option value="${e.id}">${e.n}. ${esc(e.title)}</option>`).join("");
   $("j-filter").addEventListener("change", renderJournal);
   async function renderJournal() {
@@ -600,7 +694,9 @@
     if (!b) return;
     if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "اضغط مرّة أخرى للتأكيد"; return; }
     await J.del(+b.dataset.del);
+    await loadLast();
     renderJournal();
+    renderStages();
   });
 
   // ---------- كشف الطبقة (YIN، كما في «نبرة») ----------
@@ -752,8 +848,19 @@
   });
 
   // ---------- اختبار نوع الصوت ----------
-  const vt = store.get("vt", { sex: "m", speak: null, low: null, high: null });
-  const setSex = (s) => { vt.sex = s; store.set("vt", vt); showVT(); };
+  // vt : résultat enregistré (ne change qu'à la fin d'un nouveau test complet) ; pend : mesures du test en cours
+  const vt = Object.assign({ sex: "m", speak: null, low: null, high: null, type: null, date: null }, store.get("vt", {}));
+  let pend = Object.assign({ speak: null, low: null, high: null }, store.get("vt-pend", {}));
+  const full = (o) => o.speak !== null && o.low !== null && o.high !== null;
+  if (!vt.type) {
+    if (full(vt)) { vt.type = classify(vt)[0].t.id; vt.date = vt.date || "—"; store.set("vt", vt); }
+    else if (vt.speak !== null || vt.low !== null || vt.high !== null) {
+      ["speak", "low", "high"].forEach((k) => { if (pend[k] === null) pend[k] = vt[k]; vt[k] = null; });
+      store.set("vt", vt); store.set("vt-pend", pend);
+    }
+  }
+  const pendCount = () => ["speak", "low", "high"].filter((k) => pend[k] !== null).length;
+  const setSex = (s) => { vt.sex = s; if (vt.type && full(vt)) vt.type = classify(vt)[0].t.id; store.set("vt", vt); showVT(); };
   document.querySelectorAll("[data-sex]").forEach((b) => b.addEventListener("click", () => setSex(b.dataset.sex)));
 
   const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
@@ -793,37 +900,63 @@
         if (s.length) val = kind === "low" ? Math.min(...s) : Math.max(...s);
       }
       if (val === null) { $("vt-msg").textContent = kind === "speak" ? "لم أسمع كلاماً كافياً: تكلّم بصوت أعلى قليلاً وأعِد." : "لم أجد نغمة ثابتة: ثبّت النغمة ثانيتين على الأقل وأعِد."; return; }
-      vt[kind] = Math.round(val * 10) / 10;
-      store.set("vt", vt);
-      $("vt-msg").textContent = "";
+      pend[kind] = Math.round(val * 10) / 10;
+      if (full(pend)) {
+        const d = new Date();
+        Object.assign(vt, pend, { type: classify(pend)[0].t.id, date: `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}` });
+        pend = { speak: null, low: null, high: null };
+        store.set("vt", vt);
+        $("vt-msg").textContent = "اكتمل الاختبار: هذه نتيجتك الجديدة. تبقى محفوظة حتى تعيد الاختبار كاملاً.";
+      } else {
+        const left = 3 - pendCount();
+        $("vt-msg").textContent = `تمّ. بقي ${left === 1 ? "قياس واحد" : "قياسان"} ليظهر نوع صوتك${vt.type ? " الجديد (النتيجة السابقة تبقى حتى ذلك الحين)" : ""}.`;
+      }
+      store.set("vt-pend", pend);
       showVT();
     };
     tick();
   }
   document.querySelectorAll("[data-measure]").forEach((b) => b.addEventListener("click", () => measure(b.dataset.measure, b)));
 
-  function classify() {
+  function classify(v) {
+    v = v || vt;
     const cands = TYPES.filter((t) => vt.sex === "x" || t.sex === vt.sex);
     return cands.map((t) => {
       let s = 0, w = 0;
-      if (vt.low !== null) { s += 2 * Math.abs(vt.low - t.low); w += 2; }
-      if (vt.speak !== null) { s += 1.5 * Math.abs(vt.speak - t.speak); w += 1.5; }
-      if (vt.high !== null) { const d = vt.high - t.high; s += (d < 0 ? .5 : 1) * Math.abs(d); w += 1; }
+      if (v.low !== null) { s += 2 * Math.abs(v.low - t.low); w += 2; }
+      if (v.speak !== null) { s += 1.5 * Math.abs(v.speak - t.speak); w += 1.5; }
+      if (v.high !== null) { const d = v.high - t.high; s += (d < 0 ? .5 : 1) * Math.abs(d); w += 1; }
       return { t, score: w ? s / w : 99 };
     }).sort((a, b) => a.score - b.score);
   }
   function showVT() {
     document.querySelectorAll("[data-sex]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sex === vt.sex));
     const fmt = (m, sp) => m === null ? "–" : sp ? `${Math.round(hz(m))} هرتز · ${name(m)}` : name(m);
-    $("vt-speak").textContent = fmt(vt.speak, true);
-    $("vt-low").textContent = fmt(vt.low);
-    $("vt-high").textContent = fmt(vt.high);
-    const n = [vt.speak, vt.low, vt.high].filter((v) => v !== null).length;
-    if (vt.low === null || n < 2) { $("vt-result").hidden = true; return; }
-    const res = classify(), best = res[0], second = res[1];
+    // Pendant un nouveau test : les nouvelles mesures ; sinon : celles du dernier test complet
+    const src = pendCount() ? pend : vt;
+    $("vt-speak").textContent = fmt(src.speak, true);
+    $("vt-low").textContent = fmt(src.low);
+    $("vt-high").textContent = fmt(src.high);
+    document.querySelectorAll(".vt-step").forEach((el) => el.classList.toggle("pending", !!pendCount() && pend[el.dataset.step] === null));
+    const prog = $("vt-progress");
+    if (prog) {
+      const n = pendCount();
+      prog.hidden = !n;
+      prog.innerHTML = n ? `اختبار جديد: <b>${n} / 3</b> قياسات. ${vt.type ? "النتيجة السابقة تبقى حتى تكمل الثلاثة." : "يظهر نوع صوتك بعد القياسات الثلاثة."} <button type="button" class="btn btn-link" id="vt-cancel">إلغاء الاختبار الجديد</button>` : "";
+      const c = $("vt-cancel");
+      if (c) c.addEventListener("click", () => { pend = { speak: null, low: null, high: null }; store.set("vt-pend", pend); $("vt-msg").textContent = ""; showVT(); });
+    }
+    if (!vt.type || !full(vt)) {
+      $("vt-result").hidden = true;
+      if (!pendCount() && !$("vt-msg").textContent) $("vt-msg").textContent = "سجّل القياسات الثلاثة (الكلام، أخفض نغمة، أعلى نغمة) ليظهر نوع صوتك.";
+      return;
+    }
+    const res = classify(vt), best = { t: byId(vt.type) || res[0].t }, second = res.find((r) => r.t.id !== best.t.id);
+    const bestScore = (res.find((r) => r.t.id === best.t.id) || res[0]).score;
     $("vt-result").hidden = false;
     $("vt-type").textContent = best.t.ar;
-    $("vt-second").textContent = second && second.score - best.score < 1.2 ? `أو ${second.t.ar} (قريب جداً)` : "";
+    $("vt-date").textContent = vt.date ? `آخر اختبار كامل: ${vt.date}` : "";
+    $("vt-second").textContent = second && second.score - bestScore < 1.2 ? `أو ${second.t.ar} (قريب جداً)` : "";
     const span = vt.high !== null ? Math.round(vt.high - vt.low) : null;
     $("vt-desc").textContent = best.t.desc + (span !== null ? ` مداك المقيس: من ${name(vt.low)} إلى ${name(vt.high)}، أي ${span} نصف درجة (${(span / 12).toFixed(1)} أوكتاف).` : "");
     drawVT(best.t.id);
@@ -851,7 +984,7 @@
     svg.innerHTML = s;
   }
   $("vt-apply").addEventListener("click", () => {
-    const best = classify()[0].t;
+    const best = byId(vt.type) || classify(vt)[0].t;
     st.preset = best.id; $("preset").value = best.id;
     st.low = vt.low !== null ? Math.round(vt.low) + 2 : best.comfy[0];
     st.high = vt.high !== null ? Math.round(vt.high) : best.comfy[1];
@@ -860,6 +993,8 @@
     $("vt-msg").textContent = `تمّ: ${best.ar}، التمارين من ${name(st.low)} إلى ${name(st.high)}.`;
   });
 
+  await migrateJournal();
+  await loadLast();
   renderStages();
   showVT();
   renderJournal();
