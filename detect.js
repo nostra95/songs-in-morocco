@@ -5,7 +5,7 @@
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-  const state = { fr: false, result: null, meta: null, capo: 0, audioUrl: null, current: -1, raf: 0 };
+  const state = { fr: false, result: null, meta: null, capo: 0, tr: 0, audioUrl: null, current: -1, raf: 0 };
 
   // ---------- Noms de notes et d'accords ----------
   const EN = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
@@ -13,7 +13,8 @@
   const PC = { C: 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3, E: 4, F: 5, "F#": 6, Gb: 6, G: 7, "G#": 8, Ab: 8, A: 9, "A#": 10, Bb: 10, B: 11 };
   const QSUF = ["", "m", "7"];
   function parseChord(l) { const m = /^([A-G][b#]?)(m|7)?$/.exec(l); return m ? { root: PC[m[1]], q: m[2] === "m" ? 1 : m[2] === "7" ? 2 : 0 } : null; }
-  const chordName = (root, q) => (state.fr ? FR : EN)[mod(root, 12)] + QSUF[q];
+  // G#m plutôt que Abm (accords mineurs) ; le reste suit EN / FR
+  const chordName = (root, q) => (q === 1 && mod(root, 12) === 8 ? (state.fr ? "Sol#" : "G#") : (state.fr ? FR : EN)[mod(root, 12)]) + QSUF[q];
   const labelOf = (l, shift) => { const c = parseChord(l); return c ? chordName(c.root - (shift || 0), c.q) : l; };
   const nn = (n) => (n ? (state.fr ? n.fr : n.west) : "–");
 
@@ -44,7 +45,7 @@
     const played = sh.frets.filter((f) => f > 0);
     const minF = played.length ? Math.min(...played) : 1, maxF = played.length ? Math.max(...played) : 1;
     const base = maxF > 4 ? minF : 1;
-    const W = 84, H = 108, x0 = 16, sx = 11, y0 = 28, fy = 15;
+    const W = 84, H = 112, x0 = 16, sx = 11, y0 = 32, fy = 15;
     let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Accord ${esc(chordName(root, q))}">`;
     s += `<text x="${W / 2}" y="14" text-anchor="middle" font-size="14" font-weight="700" fill="#2B1B0E">${esc(chordName(root, q))}</text>`;
     for (let i = 0; i < 6; i++) s += `<line x1="${x0 + i * sx}" y1="${y0}" x2="${x0 + i * sx}" y2="${y0 + 4 * fy}" stroke="#6B5236"/>`;
@@ -119,6 +120,40 @@
     });
     return s + "</svg>";
   }
+
+  // ---------- Transposition : copie du résultat décalée de state.tr demi-tons ----------
+  const SD = window.SongDetect;
+  function trLabel(l, t) { const c = parseChord(l); return c ? SD.PCN[mod(c.root + t, 12)] + QSUF[c.q] : l; }
+  let viewCache = { r: null, t: 0, v: null };
+  function view() {
+    const r = state.result, t = state.tr;
+    if (!t || !r) return r;
+    if (viewCache.r === r && viewCache.t === t) return viewCache.v;
+    const T = t * 100, mq = r.maqam, nt = mod(mq.tonic + T, 1200);
+    // Orthographe : la lettre du qarar qui donne le moins d'altérations (G♯ mineur plutôt que A♭ avec C♭ et F♭)
+    const L0 = "CDEFGAB".indexOf(SD.noteName(nt).west[0]);
+    const cost = (l) => mq.degrees.reduce((k, d, i) => { const w = SD.spelled(nt + d.theory, l + i).west; return k + (w.length - 1) + (/[♭♯]{2}|\?/.test(w) ? 9 : 0); }, 0);
+    const L = [L0, L0 - 1, L0 + 1].map((l) => ((l % 7) + 7) % 7).sort((x, y) => cost(x) - cost(y))[0];
+    const sh = (n) => (n ? Object.assign({}, n, SD.noteName(n.cents + T)) : n);
+    const v = Object.assign({}, r, {
+      key: Object.assign({}, r.key, { tonic: mod(r.key.tonic + t, 12) }),
+      maqam: Object.assign({}, mq, {
+        tonic: nt,
+        degrees: mq.degrees.map((d, i) => Object.assign({}, d, { note: SD.spelled(nt + d.theory, L + i) })),
+        candidates: mq.candidates.map((c) => Object.assign({}, c, { tonic: sh(c.tonic) })),
+      }),
+      root: Object.assign({}, r.root, SD.spelled(nt, L), { finalNote: sh(r.root.finalNote) }),
+      bass: Object.assign({}, r.bass, mod(r.bass.cents + T - nt, 1200) === 0 ? SD.spelled(nt, L) : SD.noteName(r.bass.cents + T), { top: r.bass.top.map(sh) }),
+      chords: Object.assign({}, r.chords, {
+        segments: r.chords.segments.map((g) => Object.assign({}, g, { label: trLabel(g.label, t), root: g.root < 0 ? g.root : mod(g.root + t, 12) })),
+        summary: r.chords.summary.map((g) => Object.assign({}, g, { label: trLabel(g.label, t) })),
+        loop: r.chords.loop ? Object.assign({}, r.chords.loop, { chords: r.chords.loop.chords.map((l) => trLabel(l, t)) }) : r.chords.loop,
+      }),
+    });
+    viewCache = { r, t, v };
+    return v;
+  }
+  const TR_TXT = (t) => `${t > 0 ? "+" : "−"}${Math.abs(t)} · ${["", "½ ton", "1 ton", "1 ton ½", "2 tons", "2 tons ½", "3 tons"][Math.abs(t)]} plus ${t > 0 ? "haut" : "bas"}`;
 
   // ---------- Piano ----------
   const PI = () => window.Piano && Piano.isPiano();
@@ -317,6 +352,7 @@
     state.result = result;
     state.meta = meta;
     state.capo = bestCapo(result.chords.summary);
+    state.tr = 0;
     state.current = -1;
     $("progress").hidden = true;
     renderResult();
@@ -383,13 +419,15 @@
       : `Au piano : toutes les notes tombent sur des touches. Joue-les à la main droite depuis le qarar ${t}, et garde le ${t} à la main gauche en bourdon.`;
   }
   function renderResult() {
-    const r = state.result, m = state.meta, out = $("out");
+    const r = view(), m = state.meta, out = $("out"), r0 = state.result;
     if (!r) return;
     const capo = capoNow(), grid = mainGrid(r);
     const used = r.chords.summary.slice(0, 10).map((s) => s.label);
     const mq = r.maqam;
     let capoOpts = "";
     for (let c = 0; c <= 7; c++) capoOpts += `<option value="${c}"${c === capo ? " selected" : ""}>${c === 0 ? "Sans capo" : "Capo " + c}</option>`;
+    let trOpts = "";
+    for (let t = -6; t <= 6; t++) trOpts += `<option value="${t}"${t === state.tr ? " selected" : ""}>${t === 0 ? "0 · tonalité d'origine" : TR_TXT(t)}</option>`;
     const gridTxt = grid.map((l) => labelOf(l)).join(" – ");
     const gridPlay = grid.map((l) => labelOf(l, capo)).join(" – ");
     const tempoTxt = `${Math.round(r.tempo.bpm)}`;
@@ -419,7 +457,7 @@
 
       <section class="tiles" id="sec-infos" aria-label="Infos">
         <div class="tile glass"><span>Tempo</span><b>${tempoTxt}<small> BPM</small></b><em>${r.tempo.steady ? "pulsation régulière" : "pulsation libre"} · ½ ${Math.round(r.tempo.half)} · ×2 ${Math.round(r.tempo.double)}</em></div>
-        <div class="tile glass"><span>Tonalité</span><b>${esc(chordName(r.key.tonic, 0))}<small> ${r.key.mode === "minor" ? "mineur" : "majeur"}</small></b><em>d'après les accords</em></div>
+        <div class="tile glass"><span>Tonalité</span><b>${esc(chordName(r.key.tonic, r.key.mode === "minor" ? 1 : 0).replace(/m$/, ""))}<small> ${r.key.mode === "minor" ? "mineur" : "majeur"}</small></b><em>d'après les accords</em></div>
         <div class="tile glass tile-maqam"><span>Maqam</span><b lang="ar" dir="rtl">${esc(mq.ar)}</b><em>${esc(mq.lat)} sur ${esc(nn(r.root))} · ${CONF[mq.confidence]}</em></div>
         <div class="tile glass"><span>Qarar (note racine)</span><b>${esc(nn(r.root))}</b><em lang="ar" dir="rtl">${esc(r.root.ar)}</em><em>${r.root.finalNote ? "dernière note chantée : " + esc(nn(r.root.finalNote)) : ""}</em></div>
         <div class="tile glass"><span>Basse</span><b>${esc(nn(r.bass))}</b><em>${r.bass.sameAsRoot ? "= le qarar" : "notes graves : " + r.bass.top.map((n) => esc(nn(n))).join(", ")}</em></div>
@@ -434,9 +472,13 @@
         </div>
         <div class="row-between">
           <h3>Accords, temps par temps</h3>
-          <label class="capo-sel g-only">Je joue avec <select id="capo">${capoOpts}</select></label>
+          <div class="tr-row">
+            <label class="capo-sel">Transposer <select id="tr">${trOpts}</select></label>
+            <label class="capo-sel g-only">Je joue avec <select id="capo">${capoOpts}</select></label>
+          </div>
         </div>
-        <p class="hint">${capo ? `Conseil : avec le <b>capo ${capo}</b>, tu joues des formes ouvertes faciles. Les noms ci-dessous sont ce que tu joues ; le son réel reste celui du disque.` : "Clique sur un accord pour aller à ce moment de la chanson."}</p>
+        ${state.tr ? `<p class="hint tr-hint">Transposé <b>${TR_TXT(state.tr)}</b> : tonalité <b>${esc(chordName(r0.key.tonic, r0.key.mode === "minor" ? 1 : 0))}</b> → <b>${esc(chordName(r.key.tonic, r.key.mode === "minor" ? 1 : 0))}</b>. Accords, qarar, basse et maqam sont dans la nouvelle tonalité ; l'extrait audio garde sa tonalité d'origine.</p>` : ""}
+        <p class="hint">${capo ? `Conseil : avec le <b>capo ${capo}</b>, tu joues des formes ouvertes faciles. Les noms ci-dessous sont ce que tu joues ; le son réel reste ${state.tr ? "celui de la tonalité transposée" : "celui du disque"}.` : "Clique sur un accord pour aller à ce moment de la chanson."}</p>
         <div class="timeline" id="timeline">${r.chords.segments.map((s, i) => {
           const w = Math.max(1, Math.round((s.t1 - s.t0) / (60 / r.tempo.bpm)));
           return `<button type="button" class="seg-c${s.label === "N" ? " none" : ""}" data-seg="${i}" style="flex-grow:${s.label === "N" ? 0 : w}" title="${fmtTime(s.t0)}">${s.label === "N" ? "·" : esc(labelOf(s.label, capo))}</button>`;
@@ -471,6 +513,11 @@
       </section>`;
 
     wirePlayer();
+    $("tr").addEventListener("change", (e) => {
+      state.tr = +e.target.value;
+      state.capo = bestCapo(view().chords.summary);
+      const t = $("audio").currentTime, playing = !$("audio").paused; renderResult(); const a = $("audio"); a.currentTime = t; if (playing) a.play();
+    });
     $("capo").addEventListener("change", (e) => { state.capo = +e.target.value; const t = $("audio").currentTime, playing = !$("audio").paused; renderResult(); const a = $("audio"); a.currentTime = t; if (playing) a.play(); });
     $("copy").addEventListener("click", async () => {
       const txt = gridTxt;
@@ -485,7 +532,7 @@
   // ---------- Lecteur synchronisé ----------
   function segAt(t) { const segs = state.result.chords.segments; for (let i = 0; i < segs.length; i++) if (t >= segs[i].t0 && t < segs[i].t1) return i; return -1; }
   function updateNow(t) {
-    const segs = state.result.chords.segments, i = segAt(t);
+    const segs = view().chords.segments, i = segAt(t);
     if (i === state.current) return;
     const tl = $("timeline"); if (!tl) return;
     const prev = tl.querySelector(".on"); if (prev) prev.classList.remove("on");

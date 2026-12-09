@@ -13,6 +13,10 @@ Setlist guitare acoustique pour les soirées Live & Karaoké à l'Icavalieri 5F 
 
 Les grilles sont des grilles de base à vérifier à l'oreille sur l'original.
 
+## Transposer
+
+Dans chaque fiche du Songbook et dans le résultat de Song Detect, un menu **Transposer** (−6 à +6 demi-tons, 0 = tonalité d'origine) change la tonalité : accords, diagrammes, gamme / solo, qarar, basse et maqam suivent, avec une orthographe lisible (G♯ mineur plutôt que A♭ avec C♭). Le **capo** (guitare) est séparé : il ne change pas le son, seulement les formes à jouer (« son réel » affiché), et le site propose le capo qui donne le plus de formes ouvertes. Dans Song Detect, l'extrait audio garde sa tonalité d'origine.
+
 ## Guitare ou piano
 
 Le bouton **🎸 Guitare / 🎹 Piano** de la barre du haut (mémorisé, partagé par le Songbook, Song Detect et Maqam) change tous les dessins :

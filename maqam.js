@@ -259,7 +259,7 @@
     const played = sh.frets.filter((f) => f > 0);
     const minF = played.length ? Math.min(...played) : 1, maxF = played.length ? Math.max(...played) : 1;
     const base = maxF > 4 ? minF : 1;
-    const W = 84, H = 124, x0 = 16, sx = 11, y0 = 28, fy = 15;
+    const W = 84, H = 128, x0 = 16, sx = 11, y0 = 32, fy = 15;
     const qq = q === 5 ? 4 : q;
     const top = st.capo ? shapeName(pc - st.capo, qq) : chordName(pc, qq);
     let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Accord ${esc(chordName(pc, q))}, ${esc(sh.kind)}">`;
