@@ -282,7 +282,18 @@
     if (st.capo) s += `<text x="${W / 2}" y="${H - 3}" text-anchor="middle" font-size="10" fill="#B5530F">son : ${esc(chordName(pc, qq))}</text>`;
     return s + "</svg>";
   }
-  const chordPair = (pc, q) => shapesFor(pc - st.capo, q).map((sh) => `<div class="chord">${chordSVG(pc, q, sh)}</div>`).join("");
+  const PI = () => window.Piano && Piano.isPiano();
+  function pianoKeys(sc) {
+    const notes = sc.notes.slice(0, sc.degs.length).map((n, i) => {
+      const c = mod(n.c, 1200);
+      return { c, fill: i === 0 ? "#E63946" : mod(c, 100) === 50 ? "#F7C948" : "#FFF8EC", label: NM(n.note).replace("½♭", "").replace("½♯", "") };
+    });
+    let lo = 60 + Math.floor(mod(st.root, 1200) / 100); if (lo >= 67) lo -= 12;
+    return Piano.scale(notes, { box: [lo, lo + 12] });
+  }
+  const chordPair = (pc, q) => PI()
+    ? `<div class="chord">${Piano.chord(pc, q, { label: chordName(pc, q === 5 ? 4 : q), name: (p) => rootLabel(p), uni: true })}</div>`
+    : shapesFor(pc - st.capo, q).map((sh) => `<div class="chord">${chordSVG(pc, q, sh)}</div>`).join("");
   const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
   // Accord construit sur chaque degré, avec la tierce et la quinte prises dans la gamme
   function degreeChords(sc) {
@@ -341,6 +352,15 @@
     $("pos-seg").innerHTML = `<button type="button" data-pos="all" aria-pressed="${st.pos === "all"}">Tout le manche</button>` +
       pos.map((p) => `<button type="button" data-pos="p${p.n}" aria-pressed="${st.pos === "p" + p.n}">Pos. ${p.n}</button>`).join("");
     const box = st.pos === "all" ? null : pos.find((p) => "p" + p.n === st.pos);
+    if (PI()) {
+      const qr = NM(sc.notes[0].note);
+      const hasQ = sc.notes.some((n) => mod(n.c, 100) === 50);
+      $("capo-line").innerHTML = `<b>Piano</b> · l'octave encadrée commence sur le ${isG(st.mq) ? "tonique" : "qarar"} <b>${esc(qr)}</b> (main droite, autour du Do 4). Joue-la en montant puis en descendant, en revenant toujours au ${esc(qr)}.` +
+        (hasQ ? ` Les notes jaunes (↑) sont des quarts de ton, entre deux touches : un piano ne peut pas les jouer, mais le site te les fait entendre. Sur un clavier oriental ou un synthé, monte la touche montrée d'un quart de ton.` : "");
+      $("neck").innerHTML = `<div class="kbd-wrap">${pianoKeys(sc)}</div>`;
+      renderChords(sc);
+      return;
+    }
     $("capo-line").innerHTML = capoLine() + (box ? ` <b>Position ${box.n}</b> : cases ${box.from} à ${box.to}, à partir du ${box.deg}${box.deg === 1 ? "er" : "e"} degré sur la corde de Mi grave (case ${box.f}).` : "");
     $("neck").innerHTML = neck(sc, box);
     renderChords(sc);
@@ -348,7 +368,7 @@
   const uniq = (p) => p.filter((ch, i) => p.findIndex((x) => x.pc === ch.pc && x.q === ch.q) === i);
   function renderChords(sc) {
     const dc = degreeChords(sc);
-    $("chords-capo").innerHTML = st.capo ? `Avec le <b>capo en case ${st.capo}</b> : en haut de chaque diagramme, la forme à jouer (ouverte ou barrée) ; en bas, l'accord qui sonne. Seulement des accords majeurs, mineurs et de quinte.` : `<b>Sans capo</b> : pour chaque accord, la forme ouverte (la plus simple) et la forme barrée. Seulement des accords majeurs, mineurs et de quinte.`;
+    $("chords-capo").innerHTML = PI() ? `<b>Piano</b> : chaque accord en position fondamentale. <b>Main gauche</b> (bleu) : la basse, avec le 5e doigt. <b>Main droite</b> : l'accord, doigts 1-3-5 (la fondamentale en rouge). Touche un accord pour l'entendre.` : st.capo ? `Avec le <b>capo en case ${st.capo}</b> : en haut de chaque diagramme, la forme à jouer (ouverte ou barrée) ; en bas, l'accord qui sonne. Seulement des accords majeurs, mineurs et de quinte.` : `<b>Sans capo</b> : pour chaque accord, la forme ouverte (la plus simple) et la forme barrée. Seulement des accords majeurs, mineurs et de quinte.`;
     if (dc) {
       $("deg-chords").hidden = false;
       $("deg-chords-list").innerHTML = dc.map((c) => `<div class="dchord${c.q === null ? " none" : ""}">
@@ -476,5 +496,6 @@
     startLoop(+b.dataset.loop, b);
   });
 
+  if (window.Piano) Piano.onChange(() => { stopAll(); render(); });
   render();
 })();

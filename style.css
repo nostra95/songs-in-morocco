@@ -683,3 +683,17 @@ select { background: var(--paper-2); color: var(--ink); border: 2px solid var(--
 .j-body { padding: 0 12px 12px; }
 .j-del { margin-top: 8px; }
 @media (max-width: 860px) { .rp-cols { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Instrument : guitare / piano ---------- */
+.topbar .inst { box-shadow: 2px 2px 0 var(--ink); }
+.topbar .inst button { padding: 7px 12px; min-height: 40px; font-size: 14px; }
+body:not(.piano) .p-only, body.piano .g-only { display: none !important; }
+.pk { cursor: pointer; }
+.pk:hover { opacity: .85; }
+svg.pchord { cursor: pointer; }
+.piano .chord { padding: 6px 8px 4px; }
+.kbd-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 4px 2px 8px; border-radius: 12px; background: rgba(43, 27, 14, .08); }
+.kbd-wrap svg { display: block; margin: 0 auto; }
+.dot-lh { background: #1565A8; }
+.dot-rh { background: var(--red); }
+@media (max-width: 640px) { .topbar .inst button { padding: 6px 9px; font-size: 13px; } }

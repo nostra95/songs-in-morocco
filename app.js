@@ -148,7 +148,22 @@
   // ---------- Rendu ----------
   function esc(t) { return String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
+  const PI = () => window.Piano && Piano.isPiano();
+  // Accord au piano : l'accord qui sonne (forme + capo / transposition)
+  function pianoChord(name, shift) {
+    const c = parseChord(name);
+    if (!c) return `<svg width="84" height="40"><text x="42" y="24" text-anchor="middle">${esc(name)}</text></svg>`;
+    return Piano.chord(c.root + shift, c.minor ? 1 : 0, { label: chordLabel(name, shift), name: (pc) => noteName(pc) });
+  }
+  function pianoScale(root, steps) {
+    const notes = steps.map((st) => ({ c: mod(root + st) * 100, fill: st === 0 ? "#E63946" : st === 11 ? "#F7C948" : "#FFF8EC", label: keyNote(root + st, root, st) }));
+    let lo = 60 + mod(root); if (lo >= 67) lo -= 12;
+    return Piano.scale(notes, { box: [lo, lo + 12] });
+  }
   function capoLine(capo) {
+    if (PI()) return capo
+      ? `<b>Piano · transposé de ${capo} demi-ton${capo > 1 ? "s" : ""}</b> (comme le capo ${capo} du guitariste) : accords et gamme dans la tonalité qui sonne.`
+      : `<b>Piano</b> · tonalité d'origine. Joue la gamme à la main droite dans l'octave encadrée (autour du Do 4).`;
     return capo
       ? `<b>Capo en case ${capo}</b> · accordage standard (Mi La Ré Sol Si Mi). Les cases avant le capo ne se jouent pas ; les numéros sont ceux du manche.`
       : `<b>Sans capo</b> · accordage standard (Mi La Ré Sol Si Mi).`;
@@ -171,11 +186,15 @@
     const tonicName = keyNote(root, root, 0);
 
     let opts = "";
-    for (let c = 0; c <= 7; c++) opts += `<option value="${c}"${c === capo ? " selected" : ""}>${c === 0 ? "Sans capo" : "Capo " + c}</option>`;
+    for (let c = 0; c <= 7; c++) opts += `<option value="${c}"${c === capo ? " selected" : ""}>${c === 0 ? (PI() ? "Tonalité d'origine" : "Sans capo") : (PI() ? "+" + c + " demi-ton" + (c > 1 ? "s" : "") : "Capo " + c)}</option>`;
 
     const tips = [];
     tips.push(`Tonalité jouée : <b>${tonicName} mineur</b>. Termine tes phrases sur la tonique (en rouge).`);
-    if (mode === "penta") {
+    if (mode === "penta" && PI()) {
+      tips.push(`Main droite : joue la gamme dans l'octave encadrée, en partant du <b>${tonicName}</b> ; main gauche : la basse de chaque accord (sa première note).`);
+      if (a.full === "harmonic") tips.push(`Sur l'accord <b>${vName}</b>, ne t'arrête pas sur le ${b3}. Passe en « Complète » pour jouer le ${sens} à la place.`);
+      else tips.push(`Sur cette grille, toutes ces notes passent : idéal pour improviser en sécurité.`);
+    } else if (mode === "penta") {
       tips.push(`Position conseillée : cases ${box.f} à ${box.f + 3} (tonique sur la corde de ${box.str}, case ${box.f}).`);
       if (a.full === "harmonic") {
         tips.push(`Ça passe sur toute la grille, sauf un piège : sur l'accord <b>${vName}</b>, ne t'arrête pas sur le ${b3}. Passe en « Complète » pour jouer le ${sens} à la place.`);
@@ -191,7 +210,7 @@
 
     return `<div class="scale-panel">
       <div class="scale-controls">
-        <label>Capo <select data-capo="${n}">${opts}</select></label>
+        <label>${PI() ? "Transposer" : "Capo"} <select data-capo="${n}">${opts}</select></label>
         <div class="seg" role="group" aria-label="Gamme">
           <button type="button" data-mode="${n}" data-val="penta" aria-pressed="${mode === "penta"}">Facile</button>
           <button type="button" data-mode="${n}" data-val="full" aria-pressed="${mode === "full"}">Complète</button>
@@ -200,7 +219,7 @@
       <p class="scale-name"><span>${tonicName}</span> – ${sc.label}</p>
       <p class="scale-notes">${notes}</p>
       <p class="capo-line">${capoLine(capo)}</p>
-      <div class="neck-wrap">${neckSVG(root, sc.steps, capo)}</div>
+      ${PI() ? `<div class="kbd-wrap">${pianoScale(root, sc.steps)}</div>` : `<div class="neck-wrap">${neckSVG(root, sc.steps, capo)}</div>`}
       <ul class="tips">${tips.map((t) => `<li>${t}</li>`).join("")}</ul>
     </div>`;
   }
@@ -210,7 +229,7 @@
     const capo = state.capo[n] || 0;
     const open = state.open.has(n);
     const chords = chordsOf(grid);
-    const gridTxt = grid.replace(/[A-G][b#]?m?(?![a-z])/g, (c) => chordLabel(c, 0));
+    const gridTxt = grid.replace(/[A-G][b#]?m?(?![a-z])/g, (c) => chordLabel(c, PI() ? capo : 0));
     const idx = VISIBLE.findIndex((s) => s[0] === n);
     const prev = VISIBLE[idx - 1], next = VISIBLE[idx + 1];
     return `<div class="sheet-head">
@@ -221,8 +240,9 @@
         </div>
         <button type="button" class="icon-btn" data-close aria-label="Fermer">✕</button>
       </div>
-      <p class="grid-line">Grille de base <b>${esc(gridTxt)}</b>${capo ? ` <span class="capo-tag">capo ${capo}</span>` : ""}</p>
-      <div class="chords">${chords.map((c) => `<div class="chord">${chordSVG(c, capo)}</div>`).join("")}</div>
+      <p class="grid-line">Grille de base <b>${esc(gridTxt)}</b>${capo ? ` <span class="capo-tag">${PI() ? "transposé +" + capo : "capo " + capo}</span>` : ""}</p>
+      ${PI() ? `<p class="hint">Au piano : main gauche (bleu) = la basse, main droite = l'accord (la fondamentale en rouge). Touche un accord pour l'entendre.</p>` : ""}
+      <div class="chords">${chords.map((c) => `<div class="chord">${PI() ? pianoChord(c, capo) : chordSVG(c, capo)}</div>`).join("")}</div>
       <div class="sheet-actions">
         <button type="button" class="btn" data-toggle="${n}" aria-expanded="${open}">${open ? "Masquer la gamme" : "Afficher la gamme / solo"}</button>
         <a class="btn btn-link" href="detect.html?q=${encodeURIComponent((title.replace(/\s*\(medley\)/i, "") + " " + artist).trim())}">Vrais accords (Song Detect) →</a>
@@ -336,6 +356,7 @@
   }
   window.addEventListener("hashchange", fromHash);
 
+  if (window.Piano) Piano.onChange(refresh);
   render();
   fromHash();
 })();

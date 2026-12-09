@@ -20,7 +20,7 @@
 </header>
 
 <section class="hero hero-sm">
-  <p class="kicker">Entraînement guitare</p>
+  <p class="kicker"><span class="g-only">Entraînement guitare</span><span class="p-only">Entraînement piano</span></p>
   <h1 class="glow">Maqam</h1>
   <p class="sub">Maqamat et gammes guitare : les notes sur le manche, les accords et des bases pour improviser</p>
 </section>
@@ -30,7 +30,7 @@
   <div class="mq-controls">
     <label class="field">Maqam ou gamme <select id="mq"></select></label>
     <label class="field">Qarar / tonique <select id="root"></select></label>
-    <label class="field">Capo <select id="capo"></select></label>
+    <label class="field g-only">Capo <select id="capo"></select></label>
     <label class="field">Tempo <span class="out-v" id="tempo-v">90</span>
       <input type="range" id="tempo" min="50" max="160" value="90">
     </label>
@@ -49,13 +49,13 @@
   <p class="mq-ajnas" id="ajnas"></p>
   <div class="degrees mq-degrees" id="degrees"></div>
   <p class="tip" id="tip"></p>
-  <div class="field pos-field">Positions sur le manche
+  <div class="field pos-field g-only">Positions sur le manche
     <div class="seg" role="group" aria-label="Position sur le manche" id="pos-seg"></div>
   </div>
   <p class="capo-line" id="capo-line"></p>
   <div class="neck-wrap"><div id="neck"></div></div>
-  <p class="legend"><span><i class="dot dot-root"></i> Qarar / tonique</span><span><i class="dot dot-orient"></i> Quart de ton : joue la case et tire la corde d'un quart (↑)</span><span><i class="dot dot-note"></i> Note de la gamme</span></p>
-  <p class="hint">Touche une note du manche pour l'entendre, avec son quart de ton exact.</p>
+  <p class="legend"><span><i class="dot dot-root"></i> Qarar / tonique</span><span class="g-only"><i class="dot dot-orient"></i> Quart de ton : joue la case et tire la corde d'un quart (↑)</span><span class="p-only"><i class="dot dot-orient"></i> Quart de ton (↑) : entre cette touche et la suivante</span><span><i class="dot dot-note"></i> Note de la gamme</span></p>
+  <p class="hint"><span class="g-only">Touche une note du manche pour l'entendre, avec son quart de ton exact.</span><span class="p-only">Touche une touche pour l'entendre (les quarts de ton sonnent juste). Le cadre jaune montre l'octave à jouer.</span></p>
 </section>
 
 <section class="panel paper" id="accords" aria-labelledby="t-acc">
@@ -75,7 +75,7 @@
 
 <section class="panel paper" aria-labelledby="t-ex">
   <h2 class="step-title" id="t-ex"><span>3</span>Comment s'entraîner</h2>
-  <ol class="rules">
+  <ol class="rules g-only">
     <li><b>Écoute la gamme</b> deux fois, puis joue-la en montant et en descendant, lentement, sur la position du qarar.</li>
     <li><b>Reste d'abord sur le jins du bas</b> (les 4 premières notes) : c'est lui qui donne la couleur du maqam. Improvise 2 minutes dessus, en revenant toujours au qarar.</li>
     <li><b>Les quarts de ton</b> (en jaune) : joue la case indiquée et tire la corde très légèrement. Compare avec le son du site en touchant la note.</li>
@@ -83,13 +83,22 @@
     <li><b>Monte ensuite au jins du haut</b>, puis relie les positions entre elles sur tout le manche.</li>
     <li><b>Change de qarar</b> pour la jouer dans la tonalité de ta chanson : les formes se déplacent, les écarts restent les mêmes.</li>
   </ol>
+  <ol class="rules p-only">
+    <li><b>Écoute la gamme</b> deux fois, puis joue-la à la main droite en montant et en descendant, lentement, dans l'octave encadrée.</li>
+    <li><b>Reste d'abord sur le jins du bas</b> (les 4 premières notes) : c'est lui qui donne la couleur du maqam. Garde le qarar à la main gauche en bourdon et improvise 2 minutes à la main droite, en revenant toujours au qarar.</li>
+    <li><b>Les quarts de ton</b> (en jaune, ↑) : ils sont entre deux touches. Un piano ne peut pas les jouer : touche la note sur le site pour entendre la vraie hauteur, puis prends la touche montrée, ou un clavier oriental / un synthé avec quarts de ton.</li>
+    <li><b>Lance une base en boucle</b> et improvise dessus : main gauche sur la basse des accords, main droite sur la gamme.</li>
+    <li><b>Monte ensuite au jins du haut</b>, puis joue la gamme sur deux octaves.</li>
+    <li><b>Change de qarar</b> pour la jouer dans la tonalité de ta chanson : les touches changent, les écarts restent les mêmes.</li>
+  </ol>
 </section>
 
 <footer class="foot paper">
-  <p><strong>À savoir :</strong> la guitare est accordée en demi-tons ; les quarts de ton se jouent en tirant légèrement la corde. Les noms des notes suivent le système arabe (½♭ = demi-bémol).</p>
+  <p><strong>À savoir :</strong> la guitare et le piano sont accordés en demi-tons ; à la guitare, les quarts de ton se jouent en tirant légèrement la corde ; au piano, ils ne sont pas jouables (clavier oriental ou synthé nécessaire). Les noms des notes suivent le système arabe (½♭ = demi-bémol).</p>
 </footer>
 
 <script src="detect-core.js"></script>
+<script src="piano.js"></script>
 <script src="maqam.js"></script>
 </body>
 </html>

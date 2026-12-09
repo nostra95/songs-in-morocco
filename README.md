@@ -13,6 +13,15 @@ Setlist guitare acoustique pour les soirées Live & Karaoké à l'Icavalieri 5F 
 
 Les grilles sont des grilles de base à vérifier à l'oreille sur l'original.
 
+## Guitare ou piano
+
+Le bouton **🎸 Guitare / 🎹 Piano** de la barre du haut (mémorisé, partagé par le Songbook, Song Detect et Maqam) change tous les dessins :
+
+- **Accords au piano** : un clavier par accord, main gauche (bleu) = la basse avec le 5e doigt, main droite = l'accord en position fondamentale (fondamentale en rouge, doigts 1-3-5), noms des notes écrits selon l'accord (B = B D# F#). Un clic joue l'accord.
+- **Gammes et maqamat au piano** : clavier sur 3 octaves (Do 3 à Si 5), tonique / qarar en rouge, quarts de ton en jaune avec ↑ (entre deux touches), octave à jouer encadrée. Chaque touche se joue au clic, quarts de ton compris.
+- Pas de capo au piano : dans le Songbook, le réglage devient « Transposer » ; dans Song Detect, les accords affichés sont ceux qui sonnent.
+- Code commun : `piano.js`.
+
 ## Song Detect (`detect.html`)
 
 Trouve les vrais accords d'une chanson à partir du son, comme Chordify ou Moises :

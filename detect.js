@@ -120,6 +120,21 @@
     return s + "</svg>";
   }
 
+  // ---------- Piano ----------
+  const PI = () => window.Piano && Piano.isPiano();
+  const capoNow = () => (PI() ? 0 : state.capo);
+  const chordBox = (root, q, realLabel) => (PI()
+    ? Piano.chord(root, q, { label: chordName(root, q), name: (pc) => (state.fr ? FR : EN)[mod(pc, 12)] })
+    : chordSVG(root, q, realLabel));
+  function maqamKeys(tonic, degrees) {
+    const notes = degrees.map((d, i) => {
+      const c = mod(tonic + d.theory, 1200);
+      return { c, fill: i === 0 ? "#E63946" : mod(c, 100) === 50 ? "#F7C948" : "#FFF8EC", label: (state.fr ? d.note.fr : d.note.west).replace("½♭", "").replace("½♯", "") };
+    });
+    let lo = 60 + Math.floor(mod(tonic, 1200) / 100); if (lo >= 67) lo -= 12;
+    return Piano.scale(notes, { box: [lo, lo + 12] });
+  }
+
   // ---------- Sources (onglets) ----------
   const tabs = ["search", "file", "mic"];
   function selectTab(name) {
@@ -360,10 +375,17 @@
     };
     return tips[m.key] || `Les notes jaunes sont des quarts de ton : joue la case indiquée et tire la corde d'un quart de ton (↑).`;
   }
+  function pianoScaleTip(m) {
+    const t = nn(m.degrees[0].note);
+    const has = m.degrees.some((d) => mod(m.tonic + d.theory, 100) === 50);
+    return has
+      ? `Au piano : les notes jaunes sont des quarts de ton, entre la touche montrée et la suivante. Un piano ne peut pas les jouer : prends la touche montrée (ou un clavier oriental / synthé avec quarts de ton). Termine tes phrases sur le qarar ${t}.`
+      : `Au piano : toutes les notes tombent sur des touches. Joue-les à la main droite depuis le qarar ${t}, et garde le ${t} à la main gauche en bourdon.`;
+  }
   function renderResult() {
     const r = state.result, m = state.meta, out = $("out");
     if (!r) return;
-    const capo = state.capo, grid = mainGrid(r);
+    const capo = capoNow(), grid = mainGrid(r);
     const used = r.chords.summary.slice(0, 10).map((s) => s.label);
     const mq = r.maqam;
     let capoOpts = "";
@@ -412,7 +434,7 @@
         </div>
         <div class="row-between">
           <h3>Accords, temps par temps</h3>
-          <label class="capo-sel">Je joue avec <select id="capo">${capoOpts}</select></label>
+          <label class="capo-sel g-only">Je joue avec <select id="capo">${capoOpts}</select></label>
         </div>
         <p class="hint">${capo ? `Conseil : avec le <b>capo ${capo}</b>, tu joues des formes ouvertes faciles. Les noms ci-dessous sont ce que tu joues ; le son réel reste celui du disque.` : "Clique sur un accord pour aller à ce moment de la chanson."}</p>
         <div class="timeline" id="timeline">${r.chords.segments.map((s, i) => {
@@ -425,7 +447,8 @@
         <h3>Grille principale</h3>
         <p class="grid-big">${esc(capo ? gridPlay : gridTxt)}${capo ? ` <span class="capo-tag">capo ${capo}</span>` : ""}</p>
         ${capo ? `<p class="hint">Son réel : ${esc(gridTxt)}</p>` : ""}
-        <div class="chords">${used.map((l) => { const p = parseChord(l); if (!p) return ""; return `<div class="chord">${chordSVG(p.root - capo, p.q, capo ? labelOf(l) : "")}</div>`; }).join("")}</div>
+        ${PI() ? `<p class="hint">Au piano : main gauche (bleu) = la basse, main droite = l'accord (la fondamentale en rouge). Touche un accord pour l'entendre.</p>` : ""}
+        <div class="chords">${used.map((l) => { const p = parseChord(l); if (!p) return ""; return `<div class="chord">${chordBox(p.root - capo, p.q, capo ? labelOf(l) : "")}</div>`; }).join("")}</div>
         <div class="actions">
           <button type="button" class="btn" id="copy">Copier la grille</button>
           <a class="btn btn-link" href="https://www.ultimate-guitar.com/search.php?search_type=title&value=${q}" target="_blank" rel="noopener">Comparer sur Ultimate Guitar ↗</a>
@@ -439,10 +462,12 @@
         <div class="degrees">${mq.degrees.map((d, i) => `<div class="deg${mod(mq.tonic + d.theory, 100) === 50 ? " q" : ""}">
             <span class="deg-n">${i + 1}</span><b>${esc(nn(d.note))}</b><span lang="ar">${esc(d.note.ar)}</span>
             <em>${d.diff === 0 ? "juste" : (d.diff > 0 ? "+" : "") + d.diff + " c"}</em></div>`).join("")}</div>
-        <p class="tip">${esc(guitarScaleTip(mq))}</p>
-        <p class="capo-line">${capo ? `<b>Capo en case ${capo}</b> · accordage standard (Mi La Ré Sol Si Mi). Les notes sont les vraies notes du maqam ; les cases avant le capo ne se jouent pas.` : `<b>Sans capo</b> · accordage standard (Mi La Ré Sol Si Mi).`}</p>
+        <p class="tip">${esc(PI() ? pianoScaleTip(mq) : guitarScaleTip(mq))}</p>
+        ${PI() ? `<p class="capo-line"><b>Piano</b> · l'octave encadrée part du qarar : joue-la à la main droite. Touche une note pour l'entendre (les quarts de ton sonnent juste).</p>
+        <div class="kbd-wrap">${maqamKeys(mq.tonic, mq.degrees)}</div>
+        <p class="legend"><span><i class="dot dot-root"></i> Qarar</span><span><i class="dot dot-orient"></i> Quart de ton (↑ : entre cette touche et la suivante)</span><span><i class="dot dot-note"></i> Note du maqam</span></p>` : `<p class="capo-line">${capo ? `<b>Capo en case ${capo}</b> · accordage standard (Mi La Ré Sol Si Mi). Les notes sont les vraies notes du maqam ; les cases avant le capo ne se jouent pas.` : `<b>Sans capo</b> · accordage standard (Mi La Ré Sol Si Mi).`}</p>
         <div class="neck-wrap">${maqamNeck(mq.tonic, mq.degrees, capo)}</div>
-        <p class="legend"><span><i class="dot dot-root"></i> Qarar</span><span><i class="dot dot-orient"></i> Quart de ton (tire ↑)</span><span><i class="dot dot-note"></i> Note du maqam</span></p>
+        <p class="legend"><span><i class="dot dot-root"></i> Qarar</span><span><i class="dot dot-orient"></i> Quart de ton (tire ↑)</span><span><i class="dot dot-note"></i> Note du maqam</span></p>`}
       </section>`;
 
     wirePlayer();
@@ -453,6 +478,7 @@
       setTimeout(() => { const b = $("copy"); if (b) b.textContent = "Copier la grille"; }, 1800);
     });
     out.hidden = false;
+    state.current = -2;
     updateNow(0);
   }
 
@@ -470,10 +496,11 @@
     let k = i; while (k < segs.length && segs[k].label === "N") k++;
     let n = k + 1; while (n < segs.length && segs[n].label === "N") n++;
     const cur = segs[k], nx = segs[n];
-    $("now").textContent = cur ? labelOf(cur.label, state.capo) : "–";
-    $("next").textContent = nx ? labelOf(nx.label, state.capo) : "";
+    const cp = capoNow();
+    $("now").textContent = cur ? labelOf(cur.label, cp) : "–";
+    $("next").textContent = nx ? labelOf(nx.label, cp) : "";
     const p = cur && parseChord(cur.label);
-    $("now-shape").innerHTML = p ? chordSVG(p.root - state.capo, p.q, "") : "";
+    $("now-shape").innerHTML = p ? chordBox(p.root - cp, p.q, "") : "";
   }
   function wirePlayer() {
     const a = $("audio"), btn = $("play"), bar = $("track-bar"), track = $("track");
@@ -503,6 +530,9 @@
   // ---------- Notation et lien depuis le Songbook ----------
   $("notation").addEventListener("change", (e) => {
     state.fr = e.target.checked;
+    if (state.result) { const a = $("audio"), t = a.currentTime, playing = !a.paused; renderResult(); $("audio").currentTime = t; if (playing) $("audio").play(); }
+  });
+  if (window.Piano) Piano.onChange(() => {
     if (state.result) { const a = $("audio"), t = a.currentTime, playing = !a.paused; renderResult(); $("audio").currentTime = t; if (playing) $("audio").play(); }
   });
   const pq = new URLSearchParams(location.search).get("q");
