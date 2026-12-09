@@ -75,7 +75,7 @@ Le conteneur `songs-api` garde les réglages de voix, le résultat du test de vo
 
 ```bash
 mkdir -p ~/applications/songs-data
-cd ~/applications/songs-in-morocco/deploy && docker compose up -d api && docker exec songs-web nginx -s reload
+cd ~/applications/songs-in-morocco/deploy && docker compose up -d api && docker restart songs-web
 ```
 
 Sauvegarde de ces données : copie le dossier `~/applications/songs-data`. Attention : toute personne qui a l'adresse du site peut voir ces données et écouter les enregistrements.

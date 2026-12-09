@@ -9,4 +9,5 @@ cd deploy
 mkdir -p "${SONGS_DATA:-../../songs-data}"
 docker compose up -d api >/dev/null
 docker compose restart api >/dev/null
-docker exec songs-web nginx -s reload >/dev/null && echo "Sauvegarde Voix : OK"
+# redémarrer songs-web relit nginx.conf (un simple reload garde l'ancien fichier après un git pull)
+docker restart songs-web >/dev/null && echo "Sauvegarde Voix : OK"
