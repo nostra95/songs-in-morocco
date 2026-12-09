@@ -21,6 +21,7 @@ services:
     command: python /app/api.py
     environment:
       - DATA_DIR=/data
+      - VOIX_CODE=${VOIX_CODE:-}       # code d'accès, dans deploy/.env (jamais dans Git)
     volumes:
       - ./api.py:/app/api.py:ro
       - ${SONGS_DATA:-../../songs-data}:/data

@@ -11,11 +11,18 @@ dans DATA_DIR, pour qu'ils restent quand l'adresse du tunnel change ou qu'on cha
   PUT    /api/voix/sessions/<id>/audio   <- octets de l'enregistrement
   GET    /api/voix/sessions/<id>/audio   -> enregistrement (avec Range, pour Safari)
   DELETE /api/voix/sessions/<id>
+  POST   /api/voix/login                 <- {"code": "..."} -> cookie de session
+
+Code d'accès : variable VOIX_CODE (fichier deploy/.env, jamais dans Git). Vide = pas de code.
+Après 8 codes faux en 15 minutes depuis la même adresse, les essais sont bloqués 15 minutes.
 """
+import hashlib
+import hmac
 import json
 import os
 import re
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DATA = os.environ.get("DATA_DIR", "/data")
@@ -26,6 +33,11 @@ MAX_JSON = 1 << 20          # 1 Mo
 MAX_AUDIO = 40 << 20        # 40 Mo
 LOCK = threading.Lock()
 AUDIO_TYPES = re.compile(r"^audio/[a-z0-9.+-]+(;\s*codecs=[a-z0-9.,\" -]+)?$", re.I)
+
+CODE = os.environ.get("VOIX_CODE", "")
+# Jeton du cookie : dépend du code, donc changer le code déconnecte tous les appareils
+TOKEN = hmac.new(CODE.encode(), b"voix-session-v1", hashlib.sha256).hexdigest() if CODE else ""
+FAILS = {}  # ip -> [horodatages des essais ratés]
 
 os.makedirs(SESS, exist_ok=True)
 os.makedirs(AUD, exist_ok=True)
@@ -90,6 +102,49 @@ class H(BaseHTTPRequestHandler):
             return None
         return v if isinstance(v, dict) else None
 
+    # ---------- code d'accès ----------
+    def client_ip(self):
+        return (self.headers.get("CF-Connecting-IP") or self.headers.get("X-Real-IP") or self.client_address[0]).strip()
+
+    def authed(self):
+        if not CODE:
+            return True
+        m = re.search(r"(?:^|;\s*)voix=([0-9a-f]{64})", self.headers.get("Cookie", "") or "")
+        return bool(m) and hmac.compare_digest(m.group(1), TOKEN)
+
+    def login(self):
+        ip, now = self.client_ip(), time.time()
+        with LOCK:
+            recent = [t for t in FAILS.get(ip, []) if now - t < 900]
+            FAILS[ip] = recent
+        if len(recent) >= 8:
+            return self.fail(429, "trop d'essais")
+        v = self.json_body() or {}
+        code = str(v.get("code", ""))
+        if not CODE or hmac.compare_digest(code.encode(), CODE.encode()):
+            body = b'{"ok": true}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            if CODE:
+                self.send_header("Set-Cookie", "voix=%s; Path=/api/; Max-Age=31536000; HttpOnly; SameSite=Strict" % TOKEN)
+            self.end_headers()
+            self.wfile.write(body)
+            with LOCK:
+                FAILS.pop(ip, None)
+            return
+        time.sleep(1)
+        with LOCK:
+            FAILS.setdefault(ip, []).append(now)
+        self.fail(401, "code faux")
+
+    def guard(self):
+        if self.authed():
+            return True
+        self.fail(401, "code requis")
+        return False
+
     # ---------- routes ----------
     def route(self):
         p = self.path.split("?", 1)[0]
@@ -99,6 +154,8 @@ class H(BaseHTTPRequestHandler):
             return ("state", None)
         if p == "/api/voix/sessions":
             return ("sessions", None)
+        if p == "/api/voix/login":
+            return ("login", None)
         m = re.fullmatch(r"/api/voix/sessions/(\d{1,9})(/audio)?", p)
         if m:
             return ("audio" if m.group(2) else "session", int(m.group(1)))
@@ -108,6 +165,8 @@ class H(BaseHTTPRequestHandler):
         r, sid = self.route()
         if r == "health":
             return self.send_json({"ok": True})
+        if r is not None and not self.guard():
+            return
         if r == "state":
             return self.send_json({"ok": True, "state": read_json(STATE, {})})
         if r == "sessions":
@@ -163,6 +222,8 @@ class H(BaseHTTPRequestHandler):
 
     def do_PUT(self):
         r, sid = self.route()
+        if not self.guard():
+            return
         if r == "state":
             v = self.json_body()
             if v is None:
@@ -191,6 +252,10 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         r, _ = self.route()
+        if r == "login":
+            return self.login()
+        if not self.guard():
+            return
         if r != "sessions":
             return self.fail(404, "introuvable")
         v = self.json_body()
@@ -205,6 +270,8 @@ class H(BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         r, sid = self.route()
+        if not self.guard():
+            return
         if r != "session":
             return self.fail(404, "introuvable")
         with LOCK:
@@ -218,5 +285,5 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8000"))
-    print("voix-api sur le port %d, données dans %s" % (port, DATA), flush=True)
+    print("voix-api sur le port %d, données dans %s, code d'accès %s" % (port, DATA, "activé" if CODE else "désactivé"), flush=True)
     ThreadingHTTPServer(("0.0.0.0", port), H).serve_forever()

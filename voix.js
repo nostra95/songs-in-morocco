@@ -23,11 +23,44 @@
     const send = () => fetch(API + "state", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(remote.state), keepalive: true }).catch(() => {});
     if (now) send(); else remote.timer = setTimeout(send, 500);
   }
+  // Code d'accès : demandé une fois par appareil (le serveur garde un cookie un an)
+  function askCode() {
+    return new Promise((resolve) => {
+      const box = document.createElement("div");
+      box.className = "gate";
+      box.innerHTML = `<form class="gate-card paper" dir="rtl">
+          <h2>🔒 رمز الدخول</h2>
+          <p>أدخل الرمز لتصل إلى نوع صوتك ونتائجك وتسجيلاتك المحفوظة على خادمك. يُطلب مرّة واحدة على هذا الجهاز.</p>
+          <input type="password" id="gate-code" autocomplete="current-password" aria-label="رمز الدخول" required>
+          <p class="gate-err" id="gate-err" aria-live="polite"></p>
+          <div class="actions"><button type="submit" class="btn btn-solid">دخول</button>
+          <button type="button" class="btn btn-link" id="gate-skip">متابعة بدون حفظ</button></div>
+        </form>`;
+      document.body.appendChild(box);
+      const inp = box.querySelector("#gate-code"), err = box.querySelector("#gate-err");
+      inp.focus();
+      box.querySelector("#gate-skip").addEventListener("click", () => { box.remove(); resolve(false); });
+      box.querySelector("form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        err.textContent = "…";
+        try {
+          const r = await fetch(API + "login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: inp.value }) });
+          if (r.ok) { box.remove(); resolve(true); return; }
+          err.textContent = r.status === 429 ? "محاولات كثيرة: انتظر ربع ساعة ثم أعِد." : "الرمز غير صحيح.";
+          inp.select();
+        } catch (x) { err.textContent = "الخادم لا يجيب. أعِد المحاولة."; }
+      });
+    });
+  }
   async function remoteInit() {
     try {
       const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 3500);
-      const r = await fetch(API + "state", { signal: ctl.signal, cache: "no-store" });
+      let r = await fetch(API + "state", { signal: ctl.signal, cache: "no-store" });
       clearTimeout(to);
+      if (r.status === 401) {
+        if (!(await askCode())) { remote.skipped = true; return; }
+        r = await fetch(API + "state", { cache: "no-store" });
+      }
       if (!r.ok) return;
       const j = await r.json();
       if (!j || !j.ok) return;
@@ -51,6 +84,7 @@
   const where = $("save-where");
   if (where) where.innerHTML = remote.on
     ? "💾 كل شيء محفوظ على خادمك: نوع صوتك، إعداداتك، نتائج التمارين وتسجيلاتك. تجدها حتى لو تغيّر عنوان الموقع أو غيّرت الجهاز."
+    : remote.skipped ? "💾 بدون رمز الدخول: لا شيء يُحفظ على الخادم في هذه الزيارة. أعِد تحميل الصفحة لإدخال الرمز."
     : "💾 الحفظ في هذا المتصفّح فقط (الموقع بدون خادم): استعمل دائماً نفس الجهاز ونفس العنوان.";
 
   // ---------- أنواع الأصوات (مدى نموذجي، و«مريح» للتمارين) ----------
