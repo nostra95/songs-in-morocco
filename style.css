@@ -730,3 +730,14 @@ svg.pchord { cursor: pointer; }
 .tr-key .tr-new { color: var(--red); }
 .tr-tag { background: var(--red) !important; color: #fff !important; }
 .tr-hint { padding: 6px 10px; border-radius: 10px; background: #FFF1C9; border: 2px dashed var(--ink); }
+
+/* ---------- Voix : meilleur score, réglages par exercice ---------- */
+.ex-best { margin: 8px 0 0; padding: 6px 10px; border-radius: 12px; background: #FFF6D6; border: 2px solid var(--ink); font-weight: 700; font-size: 15px; }
+.ex-best b { color: var(--red-dark); font-family: Cairo, Oswald, sans-serif; }
+.ex-best small { color: var(--ink-2); font-weight: 600; }
+.ex-best .trophy { font-size: 18px; }
+.ex-set { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; margin: 10px 0 2px; padding: 8px 10px; border-radius: 12px; background: rgba(43, 27, 14, .05); border: 2px dashed var(--line); }
+.ex-set .field { margin: 0; }
+.ex-set .seg button { padding: 6px 12px; min-height: 38px; }
+.ex-set input[type=range] { width: 160px; }
+.credit { font-size: 12px; color: var(--ink-2); }

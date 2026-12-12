@@ -62,6 +62,10 @@ L'indication du capo est aussi affichée au-dessus du manche « Gamme / Solo » 
 
 ## Voix (`voix.html`, en arabe)
 
+**Instruments et réglages par exercice** : chaque exercice a son instrument (**piano**, **oud** ou **qanun**, les mêmes sons que Nabra : `instruments.js`) et sa vitesse (40 à 140), gardés d'une fois sur l'autre. Piano : vrais enregistrements *Salamander Grand Piano* d'Alexander Holm (CC-BY 3.0, `sounds/piano/`). Oud et qanun : modèle physique de cordes pincées, quarts de ton exacts ; notes tenues repincées, glissés joués en faisant glisser la corde.
+
+**Meilleur score** : chaque exercice affiche son meilleur score (🏆) et le dernier ; la respiration garde le souffle le plus long et le nombre de cycles faits.
+
 **Sauvegarde** : sur le serveur (Docker, conteneur `songs-api`, voir `deploy/INSTALL.md`), la page garde le résultat du test de voix, les réglages, le dernier rapport de chaque exercice et les enregistrements, même quand l'adresse du tunnel change ou sur un autre appareil. Sans serveur (GitHub Pages), tout reste dans le navigateur. Le type de voix n'apparaît qu'après les 3 mesures, et ne change qu'à la fin d'un nouveau test complet. Le dernier rapport (score, remarques, conseils, enregistrement) reste affiché sur la carte de l'exercice jusqu'au prochain enregistrement.
 
 Page entièrement en arabe (de droite à gauche, polices Lalezar et Cairo, noms de notes comme dans Nabra). Échauffement et travail des aigus sans forcer, même principe que Nabra (notes de référence synthétisées et détection de hauteur YIN au micro) :

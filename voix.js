@@ -83,7 +83,7 @@
   await remoteInit();
   const where = $("save-where");
   if (where) where.innerHTML = remote.on
-    ? "💾 كل شيء محفوظ على خادمك: نوع صوتك، إعداداتك، نتائج التمارين وتسجيلاتك. تجدها حتى لو تغيّر عنوان الموقع أو غيّرت الجهاز."
+    ? "👤 <b>ملفّ أنس</b> · 💾 كل شيء محفوظ على خادمك: نوع صوتك، إعداداتك، نتائج التمارين وتسجيلاتك. تجدها حتى لو تغيّر عنوان الموقع أو غيّرت الجهاز."
     : remote.skipped ? "💾 بدون رمز الدخول: لا شيء يُحفظ على الخادم في هذه الزيارة. أعِد تحميل الصفحة لإدخال الرمز."
     : "💾 الحفظ في هذا المتصفّح فقط (الموقع بدون خادم): استعمل دائماً نفس الجهاز ونفس العنوان.";
 
@@ -103,7 +103,7 @@
     preset: store.get("preset2", "bari"),
     low: store.get("low", 45),
     high: store.get("high", 64),
-    timbre: store.get("timbre2", "oud"),
+    timbre: store.get("timbre3", "piano"),
     tempo: store.get("tempo", 80),
     mode: store.get("mode", "call"),
     stretch: store.get("stretch", 2),
@@ -112,7 +112,7 @@
   if (!byId(st.preset)) st.preset = "bari";
   function save() {
     store.set("preset2", st.preset); store.set("low", st.low); store.set("high", st.high);
-    store.set("timbre2", st.timbre); store.set("tempo", st.tempo); store.set("mode", st.mode); store.set("stretch", st.stretch); store.set("exhale", st.exhale);
+    store.set("timbre3", st.timbre); store.set("tempo", st.tempo); store.set("mode", st.mode); store.set("stretch", st.stretch); store.set("exhale", st.exhale);
   }
   function fillRange() {
     let a = "", b = "";
@@ -134,7 +134,7 @@
   $("preset").addEventListener("change", (e) => { st.preset = e.target.value; [st.low, st.high] = byId(st.preset).comfy; fillRange(); save(); renderStages(); });
   $("low").addEventListener("change", (e) => { st.low = +e.target.value; if (st.high < st.low + 7) st.high = st.low + 7; fillRange(); save(); renderStages(); });
   $("high").addEventListener("change", (e) => { st.high = +e.target.value; if (st.high < st.low + 7) st.low = st.high - 7; fillRange(); save(); renderStages(); });
-  $("timbre").addEventListener("change", (e) => { st.timbre = e.target.value; save(); });
+  $("timbre").addEventListener("change", (e) => { st.timbre = e.target.value; save(); renderStages(); });
   $("tempo").addEventListener("input", (e) => { st.tempo = +e.target.value; $("tempo-v").textContent = st.tempo; save(); });
   $("mode-call").addEventListener("click", () => setMode("call"));
   $("mode-along").addEventListener("click", () => setMode("along"));
@@ -226,11 +226,43 @@
     const cls = l.score >= 70 ? "good" : l.score >= 45 ? "mid" : "low";
     return `<p class="ex-last ${cls}">آخر مرة (${esc(l.date)}): <b>${l.score}%</b> نغمات صحيحة${l.strain ? ` · ${l.strain} علامات ضغط` : " · بلا علامات ضغط"}</p>`;
   }
-  // آخر نتيجة لكل تمرين (من السجلّ): تبقى ظاهرة حتى التسجيل التالي
-  let LAST = {};
+  // Réglages propres à chaque exercice : instrument et vitesse (sinon les valeurs par défaut)
+  const exSet = (ex) => Object.assign({ inst: st.timbre, tempo: st.tempo }, store.get("exset-" + ex.id, {}));
+  const setExSet = (id, patch) => { const ex = ALL.find((x) => x.id === id); store.set("exset-" + id, Object.assign(exSet(ex), patch)); };
+  const MUSICAL = (ex) => ["notes", "glide", "hold"].includes(ex.kind);
+  function exSetHTML(ex) {
+    if (!MUSICAL(ex)) return "";
+    const c = exSet(ex);
+    return `<div class="ex-set">
+        <div class="field">الآلة
+          <div class="seg" role="group" aria-label="الآلة">${Object.keys(Inst.NAMES).map((k) => `<button type="button" data-xinst="${k}" data-ex="${ex.id}" aria-pressed="${c.inst === k}">${Inst.NAMES[k]}</button>`).join("")}</div>
+        </div>
+        <label class="field">السرعة <span class="out-v" data-tempo-v="${ex.id}">${c.tempo}</span>
+          <input type="range" min="40" max="140" step="5" value="${c.tempo}" data-xtempo="${ex.id}" aria-label="السرعة">
+        </label>
+      </div>`;
+  }
+
+  // آخر نتيجة وأفضل نتيجة لكل تمرين (من السجلّ): تبقى ظاهرة حتى التسجيل التالي
+  let LAST = {}, BEST = {};
   async function loadLast() {
-    LAST = {};
-    (await J.all()).forEach((e) => { if (!LAST[e.exId]) LAST[e.exId] = e; });
+    LAST = {}; BEST = {};
+    (await J.all()).forEach((e) => {
+      if (!LAST[e.exId]) LAST[e.exId] = e;
+      if (!BEST[e.exId] || e.score > BEST[e.exId].score) BEST[e.exId] = e;
+    });
+  }
+  function bestLine(ex) {
+    const b = BEST[ex.id];
+    if (!b) return "";
+    const l = LAST[ex.id];
+    return `<p class="ex-best"><span class="trophy">🏆</span> أفضل نتيجة: <b>${b.score}%</b> <small>(${esc(String(b.date).split(" ")[0])})</small>${l && l !== b ? ` · آخر مرة: <b>${l.score}%</b>` : l === b ? " · وهي آخر نتيجة 🎉" : ""}</p>`;
+  }
+  // Respiration : pas de micro, on garde la durée du souffle et les cycles faits
+  function breathLine() {
+    const last = store.get("breath-last", null), best = store.get("breath-best", null);
+    if (!last) return "";
+    return `<p class="ex-best"><span class="trophy">🏆</span> أفضل: زفير <b>${best.exhale} ث</b> على <b>${best.cycles}/6</b> دورات <small>(${esc(best.date)})</small> · آخر مرة: زفير ${last.exhale} ث، ${last.cycles}/6 دورات <small>(${esc(last.date)})</small></p>`;
   }
   function lastBlock(ex) {
     const e = LAST[ex.id];
@@ -266,6 +298,8 @@
           <p class="hint">4 شهيق · 7 حبس · ${st.exhale} زفير · 6 دورات</p>
         </div><div class="breath" id="breath" hidden><div class="ring" id="ring"><span id="ring-t">استعدّ</span></div><p id="breath-info" class="hint"></p></div>` : ""}
       ${ex.kind === "timer" ? `<p class="timer" id="timer-${ex.id}" hidden>2:00</p>` : ""}
+      ${ex.kind === "breath" ? breathLine() : bestLine(ex)}
+      ${exSetHTML(ex)}
       ${lastBlock(ex)}
       <div class="actions">
         <button type="button" class="btn btn-solid" data-play="${ex.id}" data-lbl="${lbl}">${lbl}</button>
@@ -276,6 +310,7 @@
 
   // ---------- الصوت (نفس مبدأ «نبرة»: موجات جيبية + توافقيات) ----------
   let ctx = null, master = null, nodes = [], timers = [], running = null;
+  let breathRun = null;
   function audio() {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -284,35 +319,17 @@
     if (ctx.state === "suspended") ctx.resume();
     return ctx;
   }
-  const SPEC = { piano: [1, .52, .26, .13, .08], oud: [1, .62, .24, .11, .055] };
-  function voice(at, dur, freqFn, sustain) {
-    const env = ctx.createGain();
-    const atk = st.timbre === "piano" ? .01 : .02;
-    env.gain.setValueAtTime(.0001, at);
-    env.gain.exponentialRampToValueAtTime(.16, at + atk);
-    if (sustain) {
-      env.gain.setValueAtTime(.12, at + Math.max(atk + .05, dur - .15));
-      env.gain.exponentialRampToValueAtTime(.0008, at + dur);
-    } else {
-      env.gain.exponentialRampToValueAtTime(st.timbre === "piano" ? .05 : .03, at + Math.min(dur, .35));
-      env.gain.exponentialRampToValueAtTime(.0008, at + dur);
-    }
-    env.connect(master);
-    SPEC[st.timbre].forEach((amp, i) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "sine"; freqFn(o.frequency, i + 1);
-      g.gain.value = amp / (1 + i * .22);
-      o.connect(g).connect(env); o.start(at); o.stop(at + dur + .05);
-      nodes.push(o);
-    });
-  }
-  const tone = (m, at, dur, sustain) => voice(at, dur, (f, k) => f.setValueAtTime(hz(m) * k, at), sustain);
-  const glide = (m1, m2, at, dur) => voice(at, dur, (f, k) => { f.setValueAtTime(hz(m1) * k, at + .05); f.exponentialRampToValueAtTime(hz(m2) * k, at + dur - .1); }, true);
+  // Sons : les instruments de « Nabra » (instruments.js), choisis pour chaque exercice
+  let curInst = "piano";
+  const tone = (m, at, dur, sustain) => { Inst.init(ctx, master); if (sustain) Inst.sustain(curInst, m, at, dur); else Inst.note(curInst, m, at, dur); };
+  const glide = (m1, m2, at, dur) => { Inst.init(ctx, master); Inst.slide(curInst, m1, m2, at, dur); };
 
   const later = (ms, fn) => { timers.push(setTimeout(fn, ms)); };
   function stopAll() {
     timers.forEach(clearTimeout); timers = [];
     nodes.forEach((o) => { try { o.stop(); } catch (e) { /* متوقّف أصلاً */ } }); nodes = [];
+    if (window.Inst) Inst.stop();
+    if (breathRun) saveBreath();
     document.querySelectorAll("[data-play]").forEach((b) => { b.textContent = b.dataset.lbl; });
     running = null; target = null; rep = null;
     $("now-play").hidden = true;
@@ -354,17 +371,27 @@
   }
   const evLen = (ev) => ev.reduce((a, e) => Math.max(a, e.t + e.d), 0);
 
-  function runExercise(ex) {
+  async function runExercise(ex) {
     audio();
     const r = reps(ex);
     if (!r.length) { stopAll(); return; }
+    const cfg = exSet(ex);
+    curInst = cfg.inst;
+    Inst.init(ctx, master);
+    if (curInst === "piano") {
+      $("np-fb").textContent = "جارٍ تحميل أصوات البيانو…";
+      $("now-play").hidden = false;
+      const ok = await Inst.preload("piano");
+      if (running !== ex.id) return;
+      if (!ok) { curInst = "oud"; $("np-fb").textContent = "تعذّر تحميل البيانو: سأعزف بالعود."; }
+    }
     sess = { ex, results: [], strainRun: 0, base: null, n: r.length, rec: null, chunks: [] };
     $("report").hidden = true;
     $("np-reps").innerHTML = "";
     $("np-fb").textContent = mic ? "استمع أولاً، ثم غنِّ عندما يظهر «دورك!»." : "جارٍ تشغيل الميكروفون… ضع السمّاعات لتحصل على تقييم دقيق.";
     if (mic) startRec(sess);
     else startMic().then((ok) => { if (!ok) $("np-fb").textContent = "بدون ميكروفون: التمرين يعمل، لكن بلا تقييم ولا تسجيل. افتح الموقع المنشور واسمح بالميكروفون."; else if (sess) { $("np-fb").textContent = "الميكروفون جاهز. استمع، ثم غنِّ عندما يظهر «دورك!»."; startRec(sess); } });
-    const beat = 60 / st.tempo;
+    const beat = 60 / cfg.tempo;
     let t = ctx.currentTime + .25;
     r.forEach((base, i) => {
       const ev = patternEvents(ex, base, beat), len = evLen(ev);
@@ -409,9 +436,21 @@
     };
     tick();
   }
+  function saveBreath() {
+    const b = breathRun; breathRun = null;
+    if (!b || b.cycles < 1) return;
+    const d = new Date(), date = `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+    const entry = { exhale: b.exhale, cycles: b.cycles, date };
+    store.set("breath-last", entry);
+    const best = store.get("breath-best", null);
+    // Meilleur : le souffle le plus long, puis le plus de cycles
+    if (!best || b.exhale > best.exhale || (b.exhale === best.exhale && b.cycles > best.cycles)) store.set("breath-best", entry);
+    setTimeout(renderStages, 0);
+  }
   function runBreath(ex) {
     const box = $("breath"), ring = $("ring"), txt = $("ring-t"), info = $("breath-info");
     box.hidden = false;
+    breathRun = { exhale: st.exhale, cycles: 0 };
     const phases = [["in", "شهيق", 4, "شهيق من الأنف"], ["hold", "احبس", 7, "احبس النَّفَس، الحلق مفتوح والكتفان مسترخيان"], ["out", "سسسس", st.exhale, "ازفر على «سسس» بانتظام"]];
     const CYC = 6;
     let t = 0;
@@ -421,7 +460,7 @@
         for (let k = 0; k < sec; k++) later((t + k) * 1000, () => { txt.textContent = `${lbl} ${sec - k}`; });
         t += sec;
       });
-      later(t * 1000, () => { ring.className = "ring"; txt.textContent = "تنفّس عادي"; info.textContent = "نَفَسان عاديّان قبل الدورة التالية"; });
+      later(t * 1000, () => { if (breathRun) breathRun.cycles = c + 1; ring.className = "ring"; txt.textContent = "تنفّس عادي"; info.textContent = "نَفَسان عاديّان قبل الدورة التالية"; });
       t += 4;
     }
     later(t * 1000, () => finish(ex));
@@ -431,7 +470,22 @@
     if (x) { st.exhale = +x.value; save(); const h = x.closest(".breath-set").querySelector(".hint"); if (h) h.textContent = `4 شهيق · 7 حبس · ${st.exhale} زفير · 6 دورات`; }
   });
 
-  $("stages").addEventListener("click", (e) => {
+  $("stages").addEventListener("input", (e) => {
+    const r = e.target.closest("[data-xtempo]");
+    if (!r) return;
+    setExSet(r.dataset.xtempo, { tempo: +r.value });
+    const v = document.querySelector(`[data-tempo-v="${r.dataset.xtempo}"]`); if (v) v.textContent = r.value;
+  });
+  $("stages").addEventListener("click", async (e) => {
+    const ib = e.target.closest("[data-xinst]");
+    if (ib) {
+      const id = ib.dataset.ex, inst = ib.dataset.xinst;
+      setExSet(id, { inst });
+      ib.parentElement.querySelectorAll("[data-xinst]").forEach((x) => x.setAttribute("aria-pressed", x === ib));
+      // On fait entendre l'instrument choisi sur la note de départ
+      if (!running) { audio(); Inst.init(ctx, master); if (await Inst.preload(inst)) Inst.note(inst, st.low, ctx.currentTime + .05, 1.2); }
+      return;
+    }
     const b = e.target.closest("[data-play]");
     if (!b) return;
     const id = b.dataset.play, ex = ALL.find((x) => x.id === id);
@@ -601,6 +655,7 @@
     const id = await J.add(entry);
     entry.id = id;
     LAST[entry.exId] = entry;
+    if (!BEST[entry.exId] || entry.score > BEST[entry.exId].score) BEST[entry.exId] = entry;
     showReport(entry);
     renderJournal();
     renderStages();

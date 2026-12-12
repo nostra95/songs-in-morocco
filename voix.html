@@ -140,13 +140,14 @@
         <label class="field">نغمة البداية <select id="low"></select></label>
         <label class="field">السقف <select id="high"></select></label>
       </div>
+      <p class="hint">لكل تمرين آلته وسرعته الخاصة (في بطاقة التمرين). هنا القيم التي تبدأ بها التمارين التي لم تغيّرها.</p>
       <p class="hint"><b>السقف</b> هو أعلى نغمة تبقى فيها مرتاحاً، لا أعلى نغمة تستطيع أن تصرخ بها. التمارين لا تتجاوزه أبداً.</p>
       <div class="two">
-        <label class="field">صوت النموذج
-          <select id="timbre"><option value="oud">عود</option><option value="piano">بيانو</option></select>
+        <label class="field">الآلة الافتراضية
+          <select id="timbre"><option value="piano">بيانو</option><option value="oud">عود</option><option value="qanun">قانون</option></select>
         </label>
-        <label class="field">السرعة <span class="out-v" id="tempo-v">80</span>
-          <input type="range" id="tempo" min="50" max="120" value="80">
+        <label class="field">السرعة الافتراضية <span class="out-v" id="tempo-v">80</span>
+          <input type="range" id="tempo" min="40" max="140" step="5" value="80">
         </label>
       </div>
       <div class="field">الطريقة
@@ -239,8 +240,10 @@
 
 <footer class="foot paper">
   <p><strong>ملاحظة:</strong> يعمل الميكروفون والصوت على الموقع المنشور (عنوان https). التسجيلات والنتائج تبقى في متصفّحك على هذا الجهاز: لا شيء يُرسَل إلى أيّ خادم.</p>
+  <p class="credit">أصوات البيانو: Salamander Grand Piano، تسجيل Alexander Holm (رخصة CC-BY 3.0). العود والقانون: نمذجة فيزيائية للأوتار، كما في «نبرة».</p>
 </footer>
 
+<script src="instruments.js"></script>
 <script src="voix.js"></script>
 </body>
 </html>
