@@ -852,3 +852,46 @@ svg.pchord { cursor: pointer; }
   .ex-head { flex-wrap: wrap; }
   .ladder::before { right: 31px; }
 }
+
+/* ===== Affichage temps réel « coach vocal » (piano-roll sombre + accordeur au cent près) ===== */
+.cents { height: 26px; margin: 10px 0 18px; border-radius: 8px; border: 1px solid #2A3550; overflow: visible;
+  background: linear-gradient(90deg, #3A1D24 0%, #3A3220 30%, #17352A 42%, #17352A 58%, #3A3220 70%, #3A1D24 100%); }
+.cents .zone { position: absolute; left: 40%; right: 40%; top: 0; bottom: 0; border-left: 1px solid #2FD47F66; border-right: 1px solid #2FD47F66; }
+.cents .mid { top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #E8EDF7; }
+.cents .sc { position: absolute; top: 100%; margin-top: 2px; font: 600 11px/1 Oswald, sans-serif; color: #8A96B3; transform: translateX(-50%); }
+.cents .sc.l { left: 0; transform: none; } .cents .sc.c { left: 50%; } .cents .sc.r { right: 0; left: auto; transform: none; }
+.needle { top: -5px; width: 4px; height: 36px; margin-left: -2px; border: 0; border-radius: 2px; background: #5BC8FF;
+  box-shadow: 0 0 10px #5BC8FFAA; transition: left .05s linear, background .15s; }
+.needle.ok { background: #2FD47F; box-shadow: 0 0 12px #2FD47FCC; }
+.needle.near { background: #F5B83D; box-shadow: 0 0 10px #F5B83DAA; }
+.needle.off { background: #FF5A5F; box-shadow: 0 0 10px #FF5A5FAA; }
+.cents-v { font: 700 30px/1 Oswald, sans-serif !important; color: #8A96B3; font-variant-numeric: tabular-nums; }
+.cents-v.ok { color: #2FD47F; } .cents-v.near { color: #F5B83D; } .cents-v.off { color: #FF5A5F; }
+.trace { height: 240px; background: #0E1424; border: 1px solid #222C44; border-radius: 12px; }
+
+/* Panneau en direct : carte sombre, placée dans l'exercice en cours */
+.now-play { position: static; display: flex; flex-direction: column; align-items: stretch; gap: 8px; max-height: none; overflow: visible;
+  margin: 10px 0 12px; padding: 12px 14px 14px; border-radius: 14px; background: #121A2E; color: #E8EDF7; border: 1px solid #222C44;
+  box-shadow: 0 8px 24px rgba(10,15,30,.25); }
+#np-home > .now-play { position: sticky; top: 70px; z-index: 5; }
+.now-play .lbl { color: #8A96B3; font-size: 12px; font-weight: 700; }
+.np-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.np-lbl, .ar .np-lbl { padding: 3px 10px; border-radius: 999px; background: #F5B83D; color: #1A1A1A; font: 800 14px Cairo, sans-serif; letter-spacing: 0; }
+.now-play #np-info { color: #C9D2E6; font-weight: 700; font-size: 14px; }
+.np-stop, .ar .np-stop { margin-inline-start: auto; margin-inline-end: 0; background: transparent; color: #E8EDF7; border: 1px solid #3A4766; box-shadow: none; padding: 6px 12px; font-size: 14px; }
+.np-stop:hover { background: #FF5A5F; border-color: #FF5A5F; }
+.np-read { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; text-align: center; }
+.np-n, .np-c { display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.1; }
+.now-play .np-n b, .ar .now-play .np-n b { font: 800 34px/1 Cairo, Oswald, sans-serif; color: #F5B83D; }
+.now-play .np-n.you b, .ar .now-play .np-n.you b { color: #5BC8FF; }
+.np-fb { background: #1B2540; color: #E8EDF7; font-size: 15px; }
+.np-fb.good { background: #17352A; color: #9AF0C2; } .np-fb.mid { background: #3A3220; color: #FFE1A0; } .np-fb.low { background: #3A1D24; color: #FFB4B6; }
+.np-fb.strain { background: #FF5A5F; color: #fff; }
+.np-trace { height: 260px; }
+.t-c { display: flex; flex-direction: column; align-items: center; margin-top: 6px; }
+@media (max-width: 600px) { .np-trace { height: 200px; } .now-play .np-n b { font-size: 26px; } .trace { height: 200px; } #np-home > .now-play { top: 62px; } }
+.ex.upcoming .ex-head { opacity: .8; }
+.ex.skipped .ex-badge, .st-chip.skip { background: #EDE7DA; color: #6B5E45; }
+.lvl.skip { border-color: #B8A988; background: #FAF6EC; }
+.lvl.next { border-style: dashed; }
+.lvl-skip { background: transparent; border: 1px dashed currentColor; font-size: 14px; }

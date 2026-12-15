@@ -159,7 +159,9 @@
     if (t) { if (t.dataset.track !== st.track) { abortSession(); st.track = t.dataset.track; openId = undefined; save(); renderStages(); } return; }
     const r = e.target.closest("[data-reset]");
     if (r && confirm(`إعادة مسار «${TRACKS[r.dataset.reset].name}» من المستوى الأول؟ نتائجك في «سجلّي» تبقى محفوظة.`)) {
-      const p = prog(); p[r.dataset.reset] = 0; store.set("vprog", p); openId = undefined; renderStages();
+      const ps = pstate(), ids = TRACKS[r.dataset.reset].ids;
+      ps.passed = ps.passed.filter((x) => !ids.includes(x)); ps.skipped = ps.skipped.filter((x) => !ids.includes(x));
+      saveP(ps); openId = undefined; renderStages();
     }
   });
 
@@ -463,13 +465,24 @@
   Object.keys(TRACKS).forEach((k) => { TRACKS[k].ids = VOC_EX.filter((x) => x.track === k).map((x) => x.id); });
   if (!PATHS[st.path]) st.path = "warm";
   if (!TRACKS[st.track]) st.track = "high";
-  // Progression : nombre de niveaux validés dans chaque parcours
-  const prog = () => Object.assign({ high: 0, mid: 0, low: 0 }, store.get("vprog", {}));
+  // Progression : niveaux validés et niveaux passés (« sautés »). Rien n'est verrouillé :
+  // le niveau en cours est le premier ni validé ni sauté, mais on peut ouvrir et chanter n'importe quel niveau.
+  function pstate() {
+    const s = store.get("vstate", null);
+    if (s) return { passed: s.passed || [], skipped: s.skipped || [] };
+    const old = store.get("vprog", {}), o = { passed: [], skipped: [] }; // ancienne progression (compteur par parcours)
+    Object.keys(TRACKS).forEach((k) => o.passed.push(...TRACKS[k].ids.slice(0, old[k] || 0)));
+    return o;
+  }
+  const saveP = (o) => store.set("vstate", o);
   const levelOf = (ex) => (ex.track ? TRACKS[ex.track].ids.indexOf(ex.id) : -1);
+  function currentOf(k) { const s = pstate(); return TRACKS[k].ids.find((id) => !s.passed.includes(id) && !s.skipped.includes(id)) || null; }
   function status(ex) {
     if (!ex.track) return "free";
-    const i = levelOf(ex), p = prog()[ex.track];
-    return i < p ? "passed" : i === p ? "current" : "locked";
+    const s = pstate();
+    if (s.passed.includes(ex.id)) return "passed";
+    if (s.skipped.includes(ex.id)) return "skipped";
+    return currentOf(ex.track) === ex.id ? "current" : "upcoming";
   }
   const viewStages = () => (st.view === "voc"
     ? [{ t: TRACKS[st.track].name, d: TRACKS[st.track].goal, ids: TRACKS[st.track].ids }]
@@ -587,12 +600,13 @@
     return Math.max(1, Math.round(beats * beat / 60));
   }
   function trackHead() {
-    const pr = prog();
+    const ps = pstate();
     return `<div class="trk-row" role="tablist" aria-label="مسارات الفوكاليز">${Object.entries(TRACKS).map(([k, T]) => {
-      const n = T.ids.length, p = Math.min(pr[k], n), cur = p < n ? EX[T.ids[p]] : null;
+      const n = T.ids.length, p = T.ids.filter((id) => ps.passed.includes(id)).length, sk = T.ids.filter((id) => ps.skipped.includes(id)).length;
+      const cid = currentOf(k), cur = cid ? EX[cid] : null;
       return `<button type="button" class="trk" role="tab" data-track="${k}" aria-selected="${k === st.track}">
           <span class="trk-i" aria-hidden="true">${T.icon}</span>
-          <span class="trk-t"><b>${esc(T.name)}</b><small>${cur ? `المستوى ${p + 1} من ${n} · ${esc(cur.title)}` : "اكتمل المسار ✓"}</small></span>
+          <span class="trk-t"><b>${esc(T.name)}</b><small>${cur ? `المستوى ${levelOf(cur) + 1} من ${n} · ${esc(cur.title)}` : sk ? `${p} معتمدة · ${sk} تخطّيتها` : "اكتمل المسار ✓"}${cur && sk ? ` · تخطّيت ${sk}` : ""}</small></span>
           <span class="trk-bar" aria-label="${p} من ${n} مستويات معتمدة"><i style="width:${p / n * 100}%"></i></span>
         </button>`;
     }).join("")}</div>
@@ -600,7 +614,8 @@
       <details class="coach"><summary>💡 كيف تتدرّب بهذه المسارات</summary>
         <ul>
           <li>كل حصّة: مسار «الإحماء» أوّلاً، ثم <b>المستوى الحالي في كل مسار من الثلاثة</b>. هكذا تتقدّم على كل صوتك معاً: القرار والوسط والطبقات العالية.</li>
-          <li>المستوى يُعتمد إذا غنّيته حتى آخره والميكروفون مفعّل، بالدقّة المطلوبة، وبلا علامات ضغط. عندها يُفتح المستوى التالي.</li>
+          <li>المستوى يُعتمد إذا غنّيته حتى آخره والميكروفون مفعّل، بالدقّة المطلوبة، وبلا علامات ضغط. عندها ينتقل «المستوى الحالي» إلى التالي.</li>
+          <li>علقت في مستوى؟ اضغط «تخطَّ هذا المستوى» وعُد إليه لاحقاً. يمكنك أيضاً فتح أيّ مستوى وتجربته في أيّ وقت: الترتيب نصيحة، لا قفل.</li>
           <li>كل تمرين يمرّ على كل نغمات منطقته، نصف درجة بنصف درجة، ويتكيّف مع مداك («صوتك والمُدوزِن»).</li>
           <li>لا تعمل الطبقات العالية يومين متتاليين. ألم أو بحّة؟ توقّف اليوم، فالصوت يتقدّم بالراحة أيضاً.</li>
         </ul>
@@ -608,12 +623,13 @@
       </details>`;
   }
   function renderStages() {
+    if ($("np-home") && $("now-play").parentElement !== $("np-home")) $("np-home").appendChild($("now-play"));
     const stages = viewStages(), list = viewList();
     const mins = list.reduce((a, x) => a + durMin(x), 0);
     document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-selected", b.dataset.view === st.view));
     $("path-bar").hidden = st.view !== "path";
     $("path").value = st.path;
-    if (openId === undefined && st.view === "voc") { const c = list.find((x) => status(x) === "current"); openId = c ? c.id : null; }
+    if (openId === undefined && st.view === "voc") openId = currentOf(st.track);
     if (st.view === "path") {
       const P = PATHS[st.path], z = zone();
       $("path-head").innerHTML = `<div class="ph-top"><span class="ph-icon" aria-hidden="true">${P.icon}</span><div><b>${esc(P.name)}</b><p>${esc(P.goal)}</p></div></div>
@@ -637,28 +653,30 @@
       if (c) c.classList.add("playing");
       if (b) b.textContent = "■ إيقاف";
     }
+    if (demo) { const db = document.querySelector(`[data-demo="${demo}"]`), c = $("ex-" + demo); if (db) db.textContent = "■ إيقاف المثال"; if (c) c.classList.add("demoing"); }
+    dockPanel();
     updateDone();
   }
   function levelBox(ex) {
-    const stt = status(ex), T = TRACKS[ex.track], i = levelOf(ex), pass = ex.pass || 70;
+    const stt = status(ex), pass = ex.pass || 70, cid = currentOf(ex.track);
+    const crit = `<ul><li>دقّة ${pass}% على الأقل</li><li>بلا علامات ضغط</li><li>التمرين حتى آخره، والميكروفون مفعّل</li></ul>`;
+    const self = store.get("vfull-" + ex.id, false) && stt !== "passed" ? `<p>أنجزت التمرين كاملاً بدون ميكروفون. إذا غنّيته بلا ضغط ولا ألم، والنغمات صحيحة، يمكنك اعتماده بنفسك:</p>
+        <button type="button" class="btn btn-link" data-selfpass="${ex.id}">✓ أنجزته جيداً، اعتمده</button>` : "";
     if (stt === "passed") return `<p class="lvl ok">✓ مستوى معتمد${BEST[ex.id] ? ` · أفضل نتيجة ${BEST[ex.id].score}%` : ""}. أعده متى شئت للمراجعة.</p>`;
-    if (stt === "locked") return `<p class="lvl lock">🔒 يُفتح بعد اعتماد «${esc(EX[T.ids[i - 1]].title)}». يمكنك قراءة التمرين والاستماع إلى المثال من الآن.</p>`;
-    const self = store.get("vfull-" + ex.id, false);
-    return `<div class="lvl cur"><b>لاعتماد هذا المستوى</b>
-        <ul><li>دقّة ${pass}% على الأقل</li><li>بلا علامات ضغط</li><li>التمرين حتى آخره، والميكروفون مفعّل</li></ul>
-        ${self ? `<p>أنجزت التمرين كاملاً بدون ميكروفون. إذا غنّيته بلا ضغط ولا ألم، والنغمات صحيحة، يمكنك اعتماده بنفسك:</p>
-        <button type="button" class="btn btn-link" data-selfpass="${ex.id}">✓ أنجزته جيداً، افتح المستوى التالي</button>` : ""}
-      </div>`;
+    if (stt === "skipped") return `<div class="lvl skip"><b>⏭ تخطّيت هذا المستوى</b><p>عُد إليه متى شئت: إذا نجحت فيه يُعتمد تلقائياً.</p>${crit}${self}</div>`;
+    if (stt === "upcoming") return `<div class="lvl next"><b>مستوى لاحق</b><p>الترتيب المنصوح به يمرّ أوّلاً بـ«${esc(EX[cid].title)}»، لكن يمكنك تجربة هذا المستوى الآن. إذا نجحت فيه يُعتمد.</p>${self}</div>`;
+    return `<div class="lvl cur"><b>لاعتماد هذا المستوى</b>${crit}${self}
+        <button type="button" class="btn btn-link skip-btn" data-skip="${ex.id}">⏭ تخطَّ هذا المستوى الآن</button></div>`;
   }
   function exCard(ex, num) {
-    const stt = status(ex), isDone = done.has(ex.id), locked = stt === "locked";
+    const stt = status(ex), isDone = done.has(ex.id);
     const open = openId === ex.id;
     const lbl = ex.kind === "timer" ? "▶ المؤقّت" : ex.kind === "breath" ? "▶ مرشد التنفّس" : "▶ ابدأ التمرين";
     const dl = "🎧 استمع إلى المثال";
     const cap = ex.demo ? "مثال قصير بالصوت قبل أن تبدأ." : "صوت نموذجي يغنّي التمرين كما يجب أن تفعل.";
-    const badge = stt === "passed" ? "✓" : locked ? "🔒" : num;
+    const badge = stt === "passed" ? "✓" : stt === "skipped" ? "⏭" : num;
     const chip = stt === "passed" ? `<span class="st-chip ok">معتمد</span>` : stt === "current" ? `<span class="st-chip cur">المستوى الحالي</span>`
-      : locked ? `<span class="st-chip lock">مقفل</span>` : isDone ? `<span class="st-chip ok">تمّ اليوم</span>` : "";
+      : stt === "skipped" ? `<span class="st-chip skip">تمّ تخطّيه</span>` : stt === "upcoming" ? `<span class="st-chip lock">لاحقاً</span>` : isDone ? `<span class="st-chip ok">تمّ اليوم</span>` : "";
     const best = BEST[ex.id] ? `<span class="st-chip score ${scoreCls(BEST[ex.id].score)}">🏆 ${BEST[ex.id].score}%</span>` : "";
     const c = exSet(ex);
     return `<article class="ex card glass ${stt}${isDone ? " done" : ""}${open ? " open" : ""}" id="ex-${ex.id}">
@@ -672,7 +690,7 @@
         <p class="ex-why"><b>لماذا؟</b> ${esc(ex.why)}</p>
         ${rangeText(ex)}
         <div class="ex-cta">
-          <button type="button" class="btn btn-solid" data-play="${ex.id}" data-lbl="${lbl}"${locked ? " disabled" : ""}>${lbl}</button>
+          <button type="button" class="btn btn-solid" data-play="${ex.id}" data-lbl="${lbl}">${lbl}</button>
           <button type="button" class="btn btn-link demo-btn" data-demo="${ex.id}" data-lbl="${dl}">${dl}</button>
           <span class="demo-cap" id="demo-cap-${ex.id}" aria-live="polite" data-def="${cap}">${cap}</span>
         </div>
@@ -729,15 +747,22 @@
     document.querySelectorAll("[data-play], [data-demo]").forEach((b) => { b.textContent = b.dataset.lbl; });
     document.querySelectorAll(".ex.demoing").forEach((e) => e.classList.remove("demoing"));
     document.querySelectorAll(".demo-cap").forEach((c) => { c.textContent = c.dataset.def; });
-    demo = null;
+    demo = null; demoSegs = null;
     running = null; target = null; rep = null; tl = null;
     $("now-play").hidden = true;
+    dockPanel();
     $("target").textContent = "–";
     document.querySelectorAll(".ex.playing").forEach((e) => e.classList.remove("playing"));
     const br = $("breath"); if (br) br.hidden = true;
     document.querySelectorAll(".timer").forEach((t) => { t.hidden = true; });
   }
   $("np-stop").addEventListener("click", () => abortSession());
+  // Le panneau « en direct » se place dans la carte de l'exercice (ou de l'exemple) en cours
+  function dockPanel() {
+    const np = $("now-play"), id = running || demo, body = id && $("exb-" + id);
+    if (body && !body.hidden) { const cta = body.querySelector(".ex-cta"); if (cta && cta.nextSibling !== np) cta.after(np); }
+    else if (np.parentElement !== $("np-home")) $("np-home").appendChild(np);
+  }
 
   function showNow(lbl, m, info) {
     $("now-play").hidden = false;
@@ -783,7 +808,8 @@
     // Planification « à la volée » : les positions sont en temps (battements), converties
     // en secondes juste avant de jouer, pour qu'un changement de vitesse s'applique tout de suite.
     const acts = [];
-    const snd = (p, e, label, info, setT, more) => acts.push(Object.assign({ p, e, label, info, setT }, more));
+    // kind : « model » (modèle à écouter), « turn » (à toi de chanter), « along » (on chante ensemble)
+    const snd = (p, e, label, info, setT, more) => acts.push(Object.assign({ p, e, label, info, setT, kind: label === "استمع" ? "model" : label === "دورك!" ? "turn" : "along" }, more));
     const at = (p, fn) => acts.push({ p, fn });
     let p = sec(.25);
     r.forEach(({ base, ev }, i) => {
@@ -810,6 +836,7 @@
     acts.sort((a, b) => a.p - b.p);
     const my = tl = { acts, i: 0, t0: ctx.currentTime, p0: 0, beat: beat0, sent: [] };
     const timeOf = (q) => my.t0 + (q - my.p0) * my.beat;
+    my.timeOf = timeOf;
     const tick = () => {
       if (tl !== my) return; // exercice arrêté ou relancé
       const now = ctx.currentTime;
@@ -817,6 +844,7 @@
         const a = acts[my.i++], when = Math.max(now, timeOf(a.p)), ms = (when - now) * 1000;
         if (a.fn) { later(ms, a.fn); continue; }
         const e = Object.assign({}, a.e, { d: a.e.d * (a.cue ? beat0 : my.beat) });
+        a.at = when; a.dur = e.d; // moment et durée réels : la courbe de référence suit exactement le son
         if (!a.silent) {
           if (a.cue && curInst === "voice") { Inst.init(ctx, master); Inst.note("oud", e.m, when, e.d); } // top départ : un petit son pincé
           else playEv(e, when);
@@ -828,6 +856,7 @@
       if (tl === my && my.i < acts.length) setTimeout(tick, 25);
     };
     tick();
+    ensureLoop();
     setLiveInst(exSet(ex).inst); // si l'instrument a changé pendant le chargement du piano
   }
   // Changement d'instrument pendant l'exercice : on coupe les notes déjà programmées et on
@@ -862,7 +891,13 @@
     const btn = document.querySelector(`[data-demo="${ex.id}"]`), cap = $("demo-cap-" + ex.id), card = $("ex-" + ex.id);
     if (btn) btn.textContent = "■ إيقاف المثال";
     if (card) card.classList.add("demoing");
-    const t0 = ctx.currentTime + .15, say = (t, txt) => later(Math.max(0, (t - ctx.currentTime) * 1000), () => { if (demo === ex.id && cap) cap.textContent = txt; });
+    // Le graphe montre l'exemple : mêmes notes, mêmes instants, mêmes glissés et vibrato que ce qu'on entend
+    demoSegs = [];
+    $("np-lbl").textContent = "مثال"; $("np-note").textContent = "–"; $("np-you").textContent = "–"; $("np-info").textContent = ex.title;
+    $("np-fb").textContent = ""; $("np-fb").className = "np-fb"; $("np-reps").innerHTML = "";
+    $("now-play").hidden = false; dockPanel(); ensureLoop();
+    const t0 = ctx.currentTime + .15, say = (t, txt) => later(Math.max(0, (t - ctx.currentTime) * 1000), () => { if (demo === ex.id) { if (cap) cap.textContent = txt; $("np-fb").textContent = txt; } });
+    const sing = (e, at) => { Voice.sing(e, at); demoSegs.push(seg(at, e.d, e, "model", e.vib || null)); };
     let end = t0;
     if (ex.demo === "breath") {
       // 4-7-10 en accéléré : inspiration, blocage, « sss »
@@ -874,7 +909,7 @@
       // Le soupir-bâillement « haaa » du haut vers le bas
       [0, 3.2].forEach((dt, i) => {
         say(t0 + dt, `تثاؤب وتنهيدة «هااا» من الأعلى إلى الأسفل (${i + 1}/2)…`);
-        Voice.sing({ m: st.high - 2, m2: st.low, d: 2.6, v: "a", fx: "breathy", dyn: [[0, .9], [1, .3]] }, t0 + dt);
+        sing({ m: st.high - 2, m2: st.low, glide: true, d: 2.6, v: "a", fx: "breathy", dyn: [[0, .9], [1, .3]] }, t0 + dt);
       });
       end = t0 + 6;
     } else {
@@ -886,7 +921,7 @@
         say(t, `المثال: التكرار ${i + 1}، من ${name(evLow(r.ev))}${evTop(r.ev) !== evLow(r.ev) ? ` إلى ${name(evTop(r.ev))}` : ""}…`);
         r.ev.forEach((e) => {
           const ee = Object.assign({}, ex.voice, e, { d: e.d * beat });
-          Voice.sing(ee, t + e.t * beat);
+          sing(ee, t + e.t * beat);
           (e.hints || []).forEach(([u, h]) => say(t + (e.t + u * e.d) * beat, "المثال: " + h));
         });
         t += (evLen(r.ev) + .8) * beat;
@@ -896,7 +931,8 @@
     say(end, "انتهى المثال. دورك: اضغط «ابدأ التمرين».");
     later((end - ctx.currentTime) * 1000 + 300, () => {
       if (demo !== ex.id) return;
-      demo = null;
+      demo = null; demoSegs = null;
+      $("now-play").hidden = true;
       if (btn) btn.textContent = btn.dataset.lbl;
       if (card) card.classList.remove("demoing");
     });
@@ -907,7 +943,7 @@
     stopAll();
     done.add(ex.id); store.set("done-" + today(), [...done]);
     // Exercice de parcours fait jusqu'au bout sans micro : l'élève pourra le valider lui-même
-    if (ex.track && status(ex) === "current" && !mic) store.set("vfull-" + ex.id, true);
+    if (ex.track && status(ex) !== "passed" && !mic) store.set("vfull-" + ex.id, true);
     if (s0 && s0.ex === ex) closeSession(s0);
     renderStages();
     updateDone();
@@ -987,18 +1023,20 @@
     if (db) { playDemo(EX[db.dataset.demo]); return; }
     const ob = e.target.closest("[data-open]");
     if (ob) { const id = ob.dataset.open; openId = openId === id ? null : id; renderStages(); if (openId) $("ex-" + id).scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+    const sk = e.target.closest("[data-skip]");
+    if (sk) { const nx = skipLevel(EX[sk.dataset.skip]); renderStages(); if (nx) $("ex-" + nx.id).scrollIntoView({ block: "center", behavior: "smooth" }); return; }
     const sp = e.target.closest("[data-selfpass]");
     if (sp) { const nx = passLevel(EX[sp.dataset.selfpass]); renderStages(); if (nx) $("ex-" + nx.id).scrollIntoView({ block: "center", behavior: "smooth" }); return; }
     let b = e.target.closest("[data-play]");
     if (!b) return;
     const id = b.dataset.play, ex = ALL.find((x) => x.id === id);
     if (running === id) { abortSession(); return; }
-    if (status(ex) === "locked") return;
     abortSession();
     if (openId !== id) { openId = id; renderStages(); b = document.querySelector(`[data-play="${id}"]`); }
     running = id;
     b.textContent = "■ إيقاف";
     $("ex-" + id).classList.add("playing");
+    dockPanel();
     if (ex.kind === "timer") runTimer(ex);
     else if (ex.kind === "breath") runBreath(ex);
     else runExercise(ex);
@@ -1020,14 +1058,17 @@
     listening = false;
     rep = { i, base, ex, top: top === undefined ? base + topOf(ex) : top, frames: 0, voiced: 0, inTune: 0, sharp: 0, flat: 0, cracks: 0, prev: null, dbs: [], silentSince: performance.now() };
   }
-  function trackFrame(m, db, now) {
-    if (!rep || !target || now > targetEnd + 150) return;
+  // Une trame d'analyse pendant ton tour : comparée à la note exacte jouée à cet instant
+  function trackFrame(m, db, now, ref) {
+    if (!rep || !ref) return;
     rep.frames++;
     if (m === null) { if (rep.prev !== null) rep.silentSince = now; rep.prev = null; return; }
-    const dev = fold((m - targetMidi(now)) * 100);
+    const dev = fold((m - ref.m) * 100);
     rep.voiced++;
     rep.dbs.push(db);
-    if (Math.abs(dev) < (target.tol || 35)) rep.inTune++; // tol : marge plus large pour le vibrato else if (dev > 0) rep.sharp++; else rep.flat++;
+    if (Math.abs(dev) < ref.tol) rep.inTune++; // tol : marge plus large pour le vibrato
+    else if (dev > 0) rep.sharp++;
+    else rep.flat++;
     if (rep.prev !== null && Math.abs(rep.prev) < 60 && Math.abs(dev) > 250) rep.cracks++;
     rep.prev = dev;
     rep.lastDev = dev; rep.lastDb = db;
@@ -1076,32 +1117,25 @@
     sess.strainRun = strain ? sess.strainRun + 1 : 0;
     if (sess.strainRun >= 2) $("np-fb").textContent += " · علامات ضغط متكرّرة: خفّف الحجم كثيراً في التكرارات القادمة.";
   }
-  function liveFeedback(sm, voiced, db, now) {
+  function liveFeedback(v, voiced, db, now, ref) {
     if (!sess) return;
-    const ok = target && now < targetEnd && rep;
-    const needle = $("np-needle");
-    if (listening && !rep) { $("np-you").textContent = "–"; needle.style.opacity = .25; return; }
-    if (!voiced || sm === null) {
-      $("np-you").textContent = "–"; needle.style.opacity = .25;
+    const ok = ref && rep;
+    if (!voiced || v === null) {
+      $("np-you").textContent = "–"; gauge("np-needle", "np-cents", null);
       if (ok && now - rep.silentSince > 700 && rep.voiced === 0) { $("np-fb").textContent = "لا أسمعك: غنِّ الآن"; $("np-fb").className = "np-fb mid"; }
       return;
     }
-    $("np-you").textContent = name(sm);
-    if (!ok) return;
-    const c = Math.max(-100, Math.min(100, fold((sm - targetMidi(now)) * 100)));
-    needle.style.opacity = 1;
-    needle.style.left = (50 + c / 2) + "%";
-    const tol = target.tol || 35;
-    needle.classList.toggle("ok", Math.abs(c) < tol);
+    $("np-you").textContent = name(v);
+    if (!ok) { gauge("np-needle", "np-cents", null); return; }
+    $("np-note").textContent = name(ref.m);
+    const c = fold((v - ref.m) * 100), tol = ref.tol;
+    gauge("np-needle", "np-cents", c, tol);
     const high = rep.base >= st.low + (st.high - st.low) * .45;
     let msg = Math.abs(c) < tol ? "صحيح ✓ حافظ عليها" : c < 0 ? "↑ ارفع قليلاً" : "↓ اخفض قليلاً";
     let cls = Math.abs(c) < tol ? "good" : "mid";
     // Consigne du moment (voyelle, nuance, vibrato) affichée avec la justesse
-    if (target.hints) {
-      const u = 1 - Math.max(0, Math.min(1, (targetEnd - now) / (target.d * 1000)));
-      let h = ""; target.hints.forEach(([x, t]) => { if (u >= x) h = t; });
-      if (h) msg = h + " · " + msg;
-    }
+    const hints = ref.g.ev.hints;
+    if (hints) { let h = ""; hints.forEach(([x, t]) => { if (ref.u >= x) h = t; }); if (h) msg = h + " · " + msg; }
     if (!rep.ex.dynCheck && high && sess.base !== null && db > sess.base + 8) { msg = "خفّف! لا تدفع الصوت"; cls = "strain"; }
     $("np-fb").textContent = msg; $("np-fb").className = "np-fb " + cls;
   }
@@ -1169,7 +1203,7 @@
     const blob = await stopRec(se);
     const prev = (await J.all()).find((e) => e.exId === se.ex.id) || null;
     const rp = buildReport(se, prev);
-    if (!rp) { if (se.results.length) { $("report").hidden = false; $("report").innerHTML = `<p class="hint">لم أسمع صوتاً كافياً لتقييم هذا التمرين. تأكّد من تفعيل الميكروفون ومن الغناء في «دورك!».</p>${se.ex.track && status(se.ex) === "current" ? `<div class="lvl-banner"><b>لم يُعتمد المستوى بعد</b><p>لم يُسمع صوتك بما يكفي. اقترب من الميكروفون وأعد التمرين.</p></div>` : ""}`; } return; }
+    if (!rp) { if (se.results.length) { $("report").hidden = false; $("report").innerHTML = `<p class="hint">لم أسمع صوتاً كافياً لتقييم هذا التمرين. تأكّد من تفعيل الميكروفون ومن الغناء في «دورك!».</p>${se.ex.track && status(se.ex) !== "passed" ? `<div class="lvl-banner"><b>لم يُعتمد المستوى بعد</b><p>لم يُسمع صوتك بما يكفي. اقترب من الميكروفون وأعد التمرين.</p></div>` : ""}`; } return; }
     const d = new Date();
     const entry = { ts: d.getTime(), date: `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
       exId: se.ex.id, exTitle: se.ex.title, low: st.low, high: st.high, stretch: st.stretch, ...rp, audio: blob };
@@ -1204,21 +1238,33 @@
   }
   // Validation d'un niveau : le suivant s'ouvre
   function passLevel(ex) {
-    if (!ex || status(ex) !== "current") return null;
-    const p = prog(); p[ex.track] = levelOf(ex) + 1; store.set("vprog", p);
-    store.set("vfull-" + ex.id, false);
-    const nx = EX[TRACKS[ex.track].ids[p[ex.track]]] || null;
-    openId = nx ? nx.id : null;
-    return nx;
+    if (!ex || !ex.track) return null;
+    const ps = pstate();
+    if (!ps.passed.includes(ex.id)) ps.passed.push(ex.id);
+    ps.skipped = ps.skipped.filter((x) => x !== ex.id);
+    saveP(ps); store.set("vfull-" + ex.id, false);
+    const nx = currentOf(ex.track);
+    openId = nx;
+    return nx ? EX[nx] : null;
+  }
+  // Passer un niveau (on bloque dessus) : il reste ouvert et pourra être validé plus tard
+  function skipLevel(ex) {
+    if (!ex || !ex.track) return null;
+    const ps = pstate();
+    if (!ps.skipped.includes(ex.id) && !ps.passed.includes(ex.id)) ps.skipped.push(ex.id);
+    saveP(ps);
+    const nx = currentOf(ex.track);
+    openId = nx;
+    return nx ? EX[nx] : null;
   }
   function levelVerdict(se, rp) {
     const ex = se.ex;
-    if (!ex.track || status(ex) !== "current") return;
+    if (!ex.track || status(ex) === "passed") return;
     const pass = ex.pass || 70, full = rp.reps.length >= Math.ceil(se.n * .8);
     let html;
     if (rp.score >= pass && !rp.strain && full) {
       const nx = passLevel(ex);
-      html = `<div class="lvl-banner ok"><b>🎉 تمّ اعتماد المستوى: «${esc(ex.title)}»</b><p>${nx ? `فُتح المستوى التالي: <b>${esc(nx.title)}</b>. خذ دقيقة راحة واشرب الماء قبل أن تبدأه.` : `أكملت مسار «${esc(TRACKS[ex.track].name)}» كلّه. استمرّ في مراجعة المستويات الأخيرة.`}</p></div>`;
+      html = `<div class="lvl-banner ok"><b>🎉 تمّ اعتماد المستوى: «${esc(ex.title)}»</b><p>${nx ? `المستوى الحالي الآن: <b>${esc(nx.title)}</b>. خذ دقيقة راحة واشرب الماء قبل أن تبدأه.` : `أكملت مسار «${esc(TRACKS[ex.track].name)}» كلّه. استمرّ في مراجعة المستويات الأخيرة.`}</p></div>`;
     } else {
       const why = [];
       if (rp.score < pass) why.push(`الدقّة ${rp.score}% والمطلوب ${pass}%`);
@@ -1338,36 +1384,85 @@
     renderStages();
   });
 
-  // ---------- كشف الطبقة (YIN، كما في «نبرة») ----------
-  let target = null, targetEnd = 0;
-  function setTargetNote(e) { target = e; targetEnd = performance.now() + e.d * 1000; $("target").textContent = name(endNote(e)); }
-  function yin(buf, sr) {
-    const N = buf.length;
-    let rms = 0; for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
-    if (Math.sqrt(rms / N) < .01) return null;
-    const minTau = Math.max(2, Math.floor(sr / 1100)), maxTau = Math.min(Math.floor(sr / 65), Math.floor(N / 2) - 1);
-    const diff = new Float32Array(maxTau + 1);
-    for (let tau = minTau; tau <= maxTau; tau++) {
-      let d = 0; for (let i = 0; i < N - maxTau; i++) { const v = buf[i] - buf[i + tau]; d += v * v; }
+  // ---------- كشف الطبقة والعرض المباشر ----------
+  // Tout est daté sur l'horloge audio (ctx.currentTime) : la référence suit exactement les notes jouées
+  // (heure réelle de chaque note, glissés, vibrato de la voix modèle, changement de vitesse en direct),
+  // et la voix est datée au centre de la fenêtre d'analyse du micro.
+  let target = null;
+  function setTargetNote(e) { target = e; $("target").textContent = name(endNote(e)); }
+  let demoSegs = null; // notes de l'exemple en cours (mêmes informations que pendant l'exercice)
+  const VIB_HZ = 5.6;  // fréquence du vibrato de la voix modèle (voice-synth.js)
+  const outLat = () => (ctx ? (ctx.outputLatency || 0) + (ctx.baseLatency || 0) : 0);
+  const micLat = () => (an ? an.fftSize / 2 / ctx.sampleRate : 0) + .01;
+  const clamp01 = (u) => Math.max(0, Math.min(1, u));
+  function curveAt(pts, u) {
+    if (!pts || !pts.length) return 0;
+    if (u <= pts[0][0]) return pts[0][1];
+    for (let k = 1; k < pts.length; k++) if (u <= pts[k][0]) { const [a, va] = pts[k - 1], [b, vb] = pts[k]; return b === a ? vb : va + (vb - va) * (u - a) / (b - a); }
+    return pts[pts.length - 1][1];
+  }
+  // Une note de référence : début/fin en temps entendu (sortie audio comprise), hauteur de départ/arrivée, vibrato
+  const seg = (s, d, e, kind, vib) => ({ s: s + outLat(), e: s + d + outLat(), m: e.m, m2: e.glide && e.m2 !== undefined ? e.m2 : e.m, vib, tol: e.tol || 35, ev: e, kind });
+  function refSegs(t0, t1) {
+    const out = [];
+    if (tl && tl.acts) {
+      const voiceVib = curInst === "voice";
+      for (const a of tl.acts) {
+        if (!a.e || a.cue) continue;
+        const s = a.at !== undefined ? a.at : tl.timeOf(a.p), d = a.dur !== undefined ? a.dur : a.e.d * tl.beat;
+        if (s + outLat() > t1 || s + d + outLat() < t0) continue;
+        out.push(seg(s, d, a.e, a.kind, voiceVib ? (a.e.vib || curVoice.vib || null) : null));
+      }
+    } else if (demoSegs) demoSegs.forEach((g) => { if (g.s < t1 && g.e > t0) out.push(g); });
+    return out;
+  }
+  // Hauteur exacte d'une note de référence à l'instant t (glissé linéaire en demi-tons, vibrato sinusoïdal)
+  function segPitch(g, t, vib) {
+    const u = clamp01((t - g.s) / Math.max(.001, g.e - g.s));
+    let m = g.m + (g.m2 - g.m) * u;
+    if (vib && g.vib) m += curveAt(g.vib, u) / 100 * Math.sin(2 * Math.PI * VIB_HZ * (t - g.s));
+    return m;
+  }
+  // La note que l'élève doit chanter à l'instant t (son tour, ou « chanter avec ») ; 0,15 s de marge en fin de note
+  function refAt(t) {
+    let best = null;
+    for (const g of refSegs(t - 1, t + 1)) {
+      if (g.kind === "model" || t < g.s || t > g.e + .15) continue;
+      if (!best || g.s > best.s) best = g;
+    }
+    return best ? { m: segPitch(best, Math.min(t, best.e), false), tol: best.tol, g: best, u: clamp01((t - best.s) / (best.e - best.s)) } : null;
+  }
+
+  // YIN (comme « Nabra »), limité à la tessiture : plus rapide, donc analysé plus souvent
+  function yin(b, sr, fmin, fmax) {
+    const N = b.length;
+    let rms = 0; for (let i = 0; i < N; i++) rms += b[i] * b[i];
+    if (Math.sqrt(rms / N) < .008) return null;
+    const minTau = Math.max(2, Math.floor(sr / fmax)), maxTau = Math.min(Math.ceil(sr / fmin), Math.floor(N / 2) - 1);
+    const W = N - maxTau - 2, diff = new Float32Array(maxTau + 2);
+    for (let tau = minTau; tau <= maxTau + 1; tau++) {
+      let d = 0; for (let i = 0; i < W; i++) { const v = b[i] - b[i + tau]; d += v * v; }
       diff[tau] = d;
     }
-    const cm = new Float32Array(maxTau + 1);
+    const cm = new Float32Array(maxTau + 2);
     let cum = 0, best = 0;
-    for (let tau = minTau; tau <= maxTau; tau++) { cum += diff[tau]; cm[tau] = diff[tau] * tau / Math.max(cum, 1e-12); }
+    for (let tau = minTau; tau <= maxTau + 1; tau++) { cum += diff[tau]; cm[tau] = diff[tau] * (tau - minTau + 1) / Math.max(cum, 1e-12); }
     for (let tau = minTau + 1; tau <= maxTau; tau++) {
-      if (cm[tau] < .12) { while (tau + 1 <= maxTau && cm[tau + 1] < cm[tau]) tau++; best = tau; break; }
+      if (cm[tau] < .1) { while (tau + 1 <= maxTau && cm[tau + 1] < cm[tau]) tau++; best = tau; break; }
     }
-    if (!best) { let v = 1; for (let tau = minTau; tau <= maxTau; tau++) if (cm[tau] < v) { v = cm[tau]; best = tau; } if (v > .18) return null; }
+    if (!best) { let v = 1; for (let tau = minTau + 1; tau <= maxTau; tau++) if (cm[tau] < v) { v = cm[tau]; best = tau; } if (v > .2) return null; }
+    // Interpolation parabolique sur la différence brute : précision bien en dessous du cent
     let tau = best;
-    if (best > minTau && best < maxTau) {
-      const a = cm[best - 1], b = cm[best], c = cm[best + 1], den = a + c - 2 * b;
+    if (best > minTau && best < maxTau + 1) {
+      const a = diff[best - 1], c0 = diff[best], c = diff[best + 1], den = a + c - 2 * c0;
       if (den > 0) tau = best + (a - c) / (2 * den);
     }
     const f = sr / tau;
-    return f >= 65 && f <= 1100 ? midiOf(f) : null;
+    return f >= fmin && f <= fmax ? midiOf(f) : null;
   }
 
-  let mic = null, an = null, buf = null, hist = [], recent = [], frames = null;
+  let mic = null, an = null, buf = null, recent = [], frames = null;
+  let vhist = []; // voix : [{ t (horloge audio), m (lissée), raw }]
   async function startMic() {
     if (mic) return true;
     try {
@@ -1380,7 +1475,7 @@
       $("mic").textContent = "إيقاف الميكروفون";
       $("take-low").disabled = $("take-high").disabled = false;
       $("tuner-msg").textContent = "غنِّ «آ» ممدودة…";
-      loop();
+      ensureLoop();
       return true;
     } catch (err) {
       mic = null;
@@ -1390,83 +1485,184 @@
     }
   }
   $("mic").addEventListener("click", () => {
-    if (mic) { mic.getTracks().forEach((t) => t.stop()); mic = null; $("mic").textContent = "تفعيل الميكروفون"; $("take-low").disabled = $("take-high").disabled = true; $("tuner-msg").textContent = "الميكروفون متوقّف."; return; }
+    if (mic) { mic.getTracks().forEach((t) => t.stop()); mic = null; an = null; $("mic").textContent = "تفعيل الميكروفون"; $("take-low").disabled = $("take-high").disabled = true; $("tuner-msg").textContent = "الميكروفون متوقّف."; return; }
     startMic();
   });
 
-  let lastT = 0;
-  function loop() {
-    if (!mic) return;
-    const now = performance.now();
-    if (now - lastT > 50) {
-      lastT = now;
-      an.getFloatTimeDomainData(buf);
-      let e2 = 0; for (let i = 0; i < buf.length; i++) e2 += buf[i] * buf[i];
-      const db = 20 * Math.log10(Math.sqrt(e2 / buf.length) + 1e-9);
-      const m = yin(buf, ctx.sampleRate);
-      trackFrame(m, db, now);
-      if (frames) frames.push(m);
-      if (m !== null) recent.push([now, m]);
-      recent = recent.filter((p) => now - p[0] < 1600);
-      const last5 = recent.slice(-5).map((p) => p[1]).sort((a, b) => a - b);
-      const sm = last5.length >= 3 ? last5[Math.floor(last5.length / 2)] : null;
-      hist.push([now, m === null ? null : sm, target && now < targetEnd ? targetMidi(now) : null]);
-      hist = hist.filter((p) => now - p[0] < 8000);
-      showYou(sm, m !== null);
-      liveFeedback(sm, m !== null, db, now);
-      drawTrace(now);
-      if (!$("now-play").hidden) drawTrace(now, "np-trace");
-    }
-    requestAnimationFrame(loop);
+  // Lissage léger, fidèle : médiane de 3 + filtre rapide ; un saut de plus d'un demi-ton est suivi dès qu'il est confirmé,
+  // une erreur d'octave isolée est ignorée, un trou de moins de 60 ms est comblé.
+  let sm = null, pendM = null, gap = 0, last3 = [];
+  function smooth(m) {
+    if (m === null) { if (++gap > 3) { sm = null; last3 = []; } return sm; }
+    gap = 0;
+    last3.push(m); if (last3.length > 3) last3.shift();
+    const md = last3.length === 3 ? [...last3].sort((a, b) => a - b)[1] : m;
+    if (sm === null) { sm = md; return sm; }
+    const d = md - sm;
+    if (Math.abs(Math.abs(d) - 12) < .7 && Math.abs(m - sm) > 6) return sm;
+    if (Math.abs(d) > 1) { if (pendM !== null && Math.abs(md - pendM) < .6) { sm = md; pendM = null; } else pendM = md; return sm; }
+    pendM = null;
+    sm += d * .6;
+    return sm;
   }
-  function targetMidi(now) {
-    if (!target) return null;
-    if (target.m2 === undefined) return target.m;
-    const p = 1 - Math.max(0, Math.min(1, (targetEnd - now) / (target.d * 1000)));
-    return target.m + (target.m2 - target.m) * p;
+
+  let lastT = 0, frameReq = 0;
+  function ensureLoop() { if (!frameReq) frameReq = requestAnimationFrame(frame); }
+  function frame() {
+    frameReq = 0;
+    const now = performance.now();
+    if (mic && an && now - lastT >= 16) { lastT = now; detect(now); }
+    if (demoSegs && ctx) { // pendant l'exemple : la note entendue s'affiche comme « الهدف »
+      const T = ctx.currentTime, g = demoSegs.find((d) => T >= d.s && T <= d.e);
+      const txt = g ? name(segPitch(g, T, false)) : "–";
+      if ($("np-note").textContent !== txt) $("np-note").textContent = txt;
+    }
+    drawRoll($("np-trace"), true);
+    drawRoll($("trace"), false);
+    if (mic || tl || demoSegs) ensureLoop();
+  }
+  function detect(now) {
+    an.getFloatTimeDomainData(buf);
+    let e2 = 0; for (let i = 0; i < buf.length; i++) e2 += buf[i] * buf[i];
+    const db = 20 * Math.log10(Math.sqrt(e2 / buf.length) + 1e-9);
+    const fmin = Math.max(50, hz(Math.min(st.low, 48) - 10)), fmax = Math.min(1500, hz(Math.max(st.high, 67) + 15));
+    const m = yin(buf, ctx.sampleRate, fmin, fmax);
+    const T = ctx.currentTime - micLat();
+    const ref = refAt(T);
+    trackFrame(m, db, now, ref);
+    if (frames) frames.push(m);
+    if (m !== null) recent.push([now, m]);
+    recent = recent.filter((p) => now - p[0] < 1600);
+    const v = smooth(m);
+    vhist.push({ t: T, m: m === null && gap > 3 ? null : v });
+    while (vhist.length && vhist[0].t < T - 12) vhist.shift();
+    showYou(v, ref);
+    liveFeedback(v, m !== null, db, now, ref);
+  }
+
+  // Aiguille et écart en cents (± 50 cents sur toute la largeur : un cent se voit)
+  function gauge(needleId, centsId, c, tol) {
+    const nd = $(needleId);
+    if (c === null) { nd.style.opacity = .25; if (centsId) { $(centsId).textContent = "–"; $(centsId).className = "cents-v"; } return; }
+    const cc = Math.max(-50, Math.min(50, c));
+    nd.style.opacity = 1;
+    nd.style.left = (50 + cc) + "%";
+    const cls = Math.abs(c) < tol ? "ok" : Math.abs(c) < tol * 2 ? "near" : "off";
+    nd.className = "needle " + cls;
+    if (centsId) { $(centsId).textContent = `${c > 0 ? "+" : c < 0 ? "−" : ""}${Math.abs(Math.round(c))}`; $(centsId).className = "cents-v " + cls; }
   }
   let holdMsg = 0;
   function say(t) { $("tuner-msg").textContent = t; holdMsg = performance.now() + 3000; }
-  function showYou(m, voiced) {
-    const needle = $("needle");
-    if (!voiced || m === null) { $("you").textContent = "–"; needle.style.opacity = .25; return; }
+  function showYou(m, ref) {
+    if (m === null) { $("you").textContent = "–"; gauge("needle", "t-cents", null); return; }
     $("you").textContent = name(m);
-    const now = performance.now();
-    const ref = target && now < targetEnd ? targetMidi(now) : Math.round(m);
-    let c = (m - ref) * 100; c = Math.max(-100, Math.min(100, c));
-    needle.style.opacity = 1;
-    needle.style.left = (50 + c / 2) + "%";
-    needle.classList.toggle("ok", Math.abs(c) < 25);
-    if (now < holdMsg) return;
-    if (target && now < targetEnd) $("tuner-msg").textContent = Math.abs(c) < 25 ? "صحيح ✓" : c > 0 ? "أعلى من المطلوب قليلاً" : "أخفض من المطلوب قليلاً";
+    const r = ref ? ref.m : Math.round(m), c = fold((m - r) * 100), tol = ref ? ref.tol : 25;
+    gauge("needle", "t-cents", c, tol);
+    if (performance.now() < holdMsg) return;
+    if (ref) { $("target").textContent = name(ref.m); $("tuner-msg").textContent = Math.abs(c) < tol ? "صحيح ✓" : c > 0 ? "أعلى من المطلوب قليلاً" : "أخفض من المطلوب قليلاً"; }
     else $("tuner-msg").textContent = `${name(m)}  ${c > 0 ? "+" : ""}${Math.round(c)} سنت`;
   }
-  function drawTrace(now, id) {
-    const cv = $(id || "trace"), W = cv.clientWidth, H = cv.clientHeight;
-    if (!W) return;
-    if (cv.width !== W * 2) { cv.width = W * 2; cv.height = H * 2; }
+
+  // ---------- Le graphe : partition défilante (style « piano roll ») ----------
+  // Passé à gauche, à venir à droite, trait vertical = maintenant. Bandes = notes à chanter (épaisseur = marge de justesse),
+  // bleu = modèle à écouter, or = à toi de chanter. Ta voix : verte si juste, orange si proche, rouge si loin.
+  const views = new WeakMap();
+  if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+  const COL = { bg0: "#141826", bg1: "#1C2236", rowB: "rgba(255,255,255,.035)", rowW: "rgba(255,255,255,.065)", grid: "rgba(255,255,255,.07)", gridC: "rgba(255,255,255,.2)",
+    label: "rgba(235,238,255,.55)", now: "#F7C948", model: [120, 170, 255], turn: [247, 201, 72], ok: "#38D98A", near: "#FFC24B", off: "#FF5C61", free: "#5CC8FF" };
+  function drawRoll(cv, main) {
+    if (!cv) return;
+    const W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H || cv.offsetParent === null) return;
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const g = cv.getContext("2d");
-    g.setTransform(2, 0, 0, 2, 0, 0);
-    g.clearRect(0, 0, W, H);
-    const lo = st.low - 3, hi = st.high + 3;
-    const y = (m) => H - 8 - (m - lo) / (hi - lo) * (H - 16);
-    const x = (t) => 54 + (W - 54) * (1 - (now - t) / 8000);
-    g.font = "600 11px Cairo, sans-serif"; g.fillStyle = "#5C4630";
-    g.direction = "ltr"; g.textAlign = "left";
-    for (let m = Math.ceil(lo); m <= hi; m++) {
-      const pc = ((m % 12) + 12) % 12;
-      if (pc !== 0 && pc !== 7) continue;
-      g.strokeStyle = "rgba(43,27,14,.15)"; g.beginPath(); g.moveTo(54, y(m)); g.lineTo(W, y(m)); g.stroke();
-      g.fillText(name(m), 2, y(m) + 4);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const T = ctx ? ctx.currentTime - (an ? micLat() : 0) : 0;
+    const GUT = 66, PAST = 3, FUT = main ? 4.5 : 1.5, px = GUT + (W - GUT) * (PAST / (PAST + FUT));
+    const x = (t) => px + (t - T) * (W - GUT) / (PAST + FUT);
+    const segs = ctx ? refSegs(T - PAST, T + FUT) : [];
+    const pts = vhist.filter((p) => p.t >= T - PAST - .1);
+    // Échelle verticale : cadrée sur les notes visibles et la voix, au moins 7 demi-tons, glisse en douceur
+    let lo = Infinity, hi = -Infinity;
+    segs.forEach((s) => { lo = Math.min(lo, s.m, s.m2); hi = Math.max(hi, s.m, s.m2); });
+    // la voix élargit le cadre seulement si elle reste proche des notes (un bruit lointain ne doit pas écraser l'échelle)
+    const sLo = lo, sHi = hi;
+    pts.forEach((p) => { if (p.m !== null && (sLo === Infinity || (p.m > sLo - 5 && p.m < sHi + 5))) { lo = Math.min(lo, p.m); hi = Math.max(hi, p.m); } });
+    if (lo === Infinity) { lo = (st.low + st.high) / 2 - 3; hi = lo + 6; }
+    lo -= 1.6; hi += 1.6;
+    if (hi - lo < 7) { const c = (lo + hi) / 2; lo = c - 3.5; hi = c + 3.5; }
+    let v = views.get(cv);
+    if (!v) { v = { lo, hi }; views.set(cv, v); }
+    v.lo += (lo - v.lo) * .12; v.hi += (hi - v.hi) * .12;
+    const y = (m) => H - 6 - (m - v.lo) / (v.hi - v.lo) * (H - 12), rowH = (H - 12) / (v.hi - v.lo);
+    // Fond et lignes de notes (touches noires plus sombres, do renforcé)
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, COL.bg1); bg.addColorStop(1, COL.bg0);
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.font = `600 ${Math.max(10, Math.min(12, rowH * .6))}px Cairo, sans-serif`; g.textBaseline = "middle"; g.direction = "ltr"; g.textAlign = "left";
+    const cur = refAt(T);
+    for (let m = Math.floor(v.lo); m <= Math.ceil(v.hi); m++) {
+      const pc = ((m % 12) + 12) % 12, black = [1, 3, 6, 8, 10].includes(pc);
+      g.fillStyle = black ? COL.rowB : COL.rowW;
+      g.fillRect(GUT, y(m + .5), W - GUT, rowH);
+      g.strokeStyle = pc === 0 ? COL.gridC : COL.grid; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(GUT, y(m + .5)); g.lineTo(W, y(m + .5)); g.stroke();
+      const isT = (cur && Math.round(cur.m) === m) || (!cur && demoSegs && segs.some((d) => T >= d.s && T <= d.e && Math.round(segPitch(d, T, false)) === m));
+      // étiquettes : toutes si la place le permet, sinon touches blanches, sinon les do seulement (+ la note visée)
+      if (isT || (rowH >= 15) || (rowH >= 9 && !black) || pc === 0) {
+        if (isT) { g.fillStyle = COL.now; g.beginPath(); g.roundRect(3, y(m) - 9, GUT - 6, 18, 9); g.fill(); }
+        g.fillStyle = isT ? "#1A1A1A" : black ? "rgba(235,238,255,.35)" : COL.label;
+        g.fillText(name(m), 7, y(m) + 1, GUT - 12);
+      }
     }
-    const line = (idx, color, w) => {
-      g.strokeStyle = color; g.lineWidth = w; g.lineCap = "round"; g.beginPath();
-      let pen = false;
-      hist.forEach((p) => { const v = p[idx]; if (v === null) { pen = false; return; } if (!pen) { g.moveTo(x(p[0]), y(v)); pen = true; } else g.lineTo(x(p[0]), y(v)); });
-      g.stroke();
-    };
-    line(2, "rgba(247,201,72,.9)", 8);
-    line(1, "#E63946", 3);
+    // Notes de référence : bande = marge de justesse, trait central = hauteur exacte (glissés et vibrato compris)
+    g.lineCap = "round"; g.lineJoin = "round";
+    segs.forEach((s) => {
+      const c = s.kind === "model" ? COL.model : COL.turn, active = T >= s.s && T <= s.e, past = s.e < T;
+      const a = past ? .45 : 1;
+      const path = () => {
+        g.beginPath();
+        const t0 = Math.max(s.s, T - PAST - .2), t1 = Math.min(s.e, T + FUT + .2), n = s.m === s.m2 && !s.vib ? 1 : Math.max(2, Math.ceil((t1 - t0) / .012));
+        for (let k = 0; k <= n; k++) { const t = t0 + (t1 - t0) * k / n, yy = y(segPitch(s, t, true)); if (k) g.lineTo(x(t), yy); else g.moveTo(x(t), yy); }
+      };
+      path(); g.strokeStyle = `rgba(${c},${(active ? .42 : .26) * a})`; g.lineWidth = Math.max(6, rowH * s.tol / 50); g.stroke();
+      path(); g.strokeStyle = `rgba(${c},${(active ? 1 : .8) * a})`; g.lineWidth = active ? 2.5 : 1.8; g.stroke();
+    });
+    // Voix : couleur selon l'écart à la note à chanter à cet instant
+    g.lineWidth = 3.2;
+    let prev = null;
+    pts.forEach((p) => {
+      if (p.m === null || !prev || prev.m === null || p.t - prev.t > .12) { prev = p; return; }
+      const r = refAt(p.t), dev = r ? Math.abs(fold((p.m - r.m) * 100)) : null;
+      g.strokeStyle = dev === null ? COL.free : dev < r.tol ? COL.ok : dev < r.tol * 2 ? COL.near : COL.off;
+      g.beginPath(); g.moveTo(x(prev.t), y(prev.m)); g.lineTo(x(p.t), y(p.m)); g.stroke();
+      prev = p;
+    });
+    // Ligne « maintenant », point de la voix et écart en cents
+    g.strokeStyle = "rgba(247,201,72,.85)"; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(px, 0); g.lineTo(px, H); g.stroke();
+    g.fillStyle = COL.now; g.beginPath(); g.moveTo(px - 5, 0); g.lineTo(px + 5, 0); g.lineTo(px, 6); g.fill();
+    const lp = pts.length ? pts[pts.length - 1] : null;
+    if (lp && lp.m !== null && T - lp.t < .15 && (lp.m > v.hi || lp.m < v.lo)) {
+      // voix hors cadre : flèche au bord (trop haut / trop bas)
+      const up = lp.m > v.hi, yy = up ? 4 : H - 4, d = up ? 1 : -1;
+      g.fillStyle = COL.off; g.beginPath(); g.moveTo(px - 8, yy + 12 * d); g.lineTo(px + 8, yy + 12 * d); g.lineTo(px, yy); g.fill();
+      g.font = "800 12px Cairo, sans-serif"; g.textAlign = "left"; g.fillText(name(lp.m), px + 12, yy + 8 * d);
+    } else if (lp && lp.m !== null && T - lp.t < .15) {
+      const r = refAt(lp.t), dev = r ? fold((lp.m - r.m) * 100) : null, col = dev === null ? COL.free : Math.abs(dev) < r.tol ? COL.ok : Math.abs(dev) < r.tol * 2 ? COL.near : COL.off;
+      g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 12;
+      g.beginPath(); g.arc(x(lp.t), y(lp.m), 5.5, 0, 7); g.fill(); g.shadowBlur = 0;
+      if (dev !== null) {
+        const txt = `${dev > 0 ? "+" : dev < 0 ? "−" : ""}${Math.abs(Math.round(dev))}¢`;
+        g.font = "800 13px Cairo, sans-serif"; g.textAlign = "left";
+        g.fillStyle = "rgba(20,24,38,.85)"; g.beginPath(); g.roundRect(x(lp.t) + 9, y(lp.m) - 11, g.measureText(txt).width + 12, 22, 6); g.fill();
+        g.fillStyle = col; g.fillText(txt, x(lp.t) + 15, y(lp.m) + 1);
+      }
+    }
+    if (main && !segs.length && !pts.length) {
+      g.fillStyle = COL.label; g.textAlign = "center"; g.font = "600 13px Cairo, sans-serif";
+      g.fillText("تظهر هنا النغمات المطلوبة وصوتك", (GUT + W) / 2, H / 2);
+    }
   }
   function stableNote() {
     const vals = recent.filter((p) => performance.now() - p[0] < 1500).map((p) => p[1]).sort((a, b) => a - b);
@@ -1637,6 +1833,6 @@
   renderStages();
   showVT();
   renderJournal();
-  window.addEventListener("resize", () => { if (!mic) drawTrace(performance.now()); });
-  drawTrace(performance.now());
+  window.addEventListener("resize", () => ensureLoop());
+  ensureLoop();
 })();
