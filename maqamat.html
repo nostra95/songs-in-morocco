@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les maqamat – Songs in Morocco By Anas</title>
+<meta name="description" content="Les 19 maqamat du site : notes sur un piano avec les quarts de ton, écoute en entier, ajnas, définition, origine du nom et chansons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;500;600;700;800&family=Oswald:wght@400;500;700&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="maqam-page mqx-page">
+<div class="sky" aria-hidden="true"><span class="sun"></span><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+<div class="sea" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="topbar">
+  <a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/><path d="M17 4 L20 17 L17 30 L14 17Z" fill="#E63946" stroke="#2B1B0E" stroke-width="1.5"/><path d="M4 17 L17 14 L30 17 L17 20Z" fill="#F7C948" stroke="#2B1B0E" stroke-width="1.5"/><circle cx="17" cy="17" r="2.5" fill="#2B1B0E"/></svg><b>Songs in Morocco</b></a>
+  <nav class="nav" aria-label="Pages"><a href="./">Songbook</a><a href="detect.html">Song Detect</a><a href="maqam.html" aria-current="page">Maqam</a><a href="voix.html">Voix</a><a href="oreille.html">Oreille</a></nav>
+  <label class="switch"><input type="checkbox" id="notation" checked> Do Ré Mi</label>
+</header>
+
+<nav class="mq-subnav" aria-label="Partie Maqam">
+  <a href="maqam.html">Guitare &amp; piano</a>
+  <a href="maqamat.html" aria-current="page">Les 19 maqamat</a>
+</nav>
+
+<section class="hero hero-sm">
+  <p class="kicker">Encyclopédie</p>
+  <h1 class="glow">Les maqamat</h1>
+  <p class="sub">Les 19 maqamat du site : leurs notes au piano (quarts de ton compris), leurs ajnas, leur histoire et des chansons pour les entendre</p>
+</section>
+
+<section class="panel paper mqx-bar" aria-label="Réglages et index">
+  <div class="mqx-ctl">
+    <label class="field">Son <select id="inst">
+      <option value="piano">Piano</option><option value="oud">Oud</option><option value="qanun">Qanoun</option><option value="guitar">Guitare</option>
+    </select></label>
+    <label class="field">Vitesse <span class="out-v" id="tempo-v">100</span>
+      <input type="range" id="tempo" min="50" max="180" step="5" value="100">
+    </label>
+    <label class="switch mqx-all"><input type="checkbox" id="all-keys"> Activer toutes les touches</label>
+  </div>
+  <div class="mqx-index" id="index"></div>
+  <p class="hint">Les touches <b>en couleur</b> sont les notes du maqam : touche-les pour les entendre. Les <b>pastilles jaunes ↑</b> sont les quarts de ton : ils tombent entre deux touches du piano, le site les joue à leur hauteur exacte.</p>
+</section>
+
+<main id="cards"></main>
+
+<section class="panel paper" aria-labelledby="t-lex">
+  <h2 class="step-title" id="t-lex"><span>?</span>Petit lexique</h2>
+  <ul class="rules plain">
+    <li><b>Maqam</b> : un mode mélodique arabe. Plus qu'une gamme, c'est un chemin (le <i>sayr</i>) : par où la mélodie commence, où elle s'appuie, où elle se pose.</li>
+    <li><b>Jins</b> (pluriel <b>ajnas</b>) : un petit groupe de 3 à 5 notes, la brique du maqam. Un maqam empile un jins du bas (sur le qarar) et un jins du haut.</li>
+    <li><b>Qarar</b> : la note de repos, la tonique, là où la mélodie finit.</li>
+    <li><b>Ghammaz</b> : la note d'appui où commence le jins du haut (souvent la 4te ou la 5te) ; la mélodie s'y arrête volontiers avant de redescendre.</li>
+    <li><b>Quart de ton (½♭)</b> : une note entre deux touches du piano, par exemple mi½♭ entre mi♭ et mi. C'est la couleur de Rast, Bayati, Sikah et Saba.</li>
+  </ul>
+</section>
+
+<footer class="foot paper">
+  <p><strong>Sources :</strong> les définitions, ajnas et exemples suivent <a href="https://www.maqamworld.com/en/maqam.php" target="_blank" rel="noopener">MaqamWorld</a> (Johnny Farraj), lien sur chaque fiche ; les chansons marquées « quiz » viennent des sources citées dans la page Oreille. Les noms des notes suivent le système arabe (½♭ = demi-bémol).</p>
+  <p><strong>Accordage :</strong> les quarts de ton sont joués au quart de ton exact (50 cents). Dans la pratique, chaque école les joue un peu plus haut ou plus bas : écoute toujours les maîtres.</p>
+</footer>
+
+<script src="detect-core.js"></script>
+<script src="instruments.js"></script>
+<script src="maqamat.js"></script>
+</body>
+</html>

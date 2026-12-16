@@ -107,11 +107,7 @@
   const mqLabel = (k) => `${MQ[k][1]} · ${MQ[k][0]}`;
   // Noms des notes d'un maqam posé sur un qarar donné (orthographe arabe : une lettre par degré)
   function mqNotes(k, tonic) {
-    let L = 0;
-    const letters = [["C", 0], ["D", 200], ["E", 400], ["F", 500], ["G", 700], ["A", 900], ["B", 1100]];
-    let best = 1e9;
-    letters.forEach(([, c], i) => { const d = Math.abs(((tonic - c + 600) % 1200 + 1200) % 1200 - 600); if (d < best) { best = d; L = i; } });
-    return MQ[k][2].map((c, i) => { const n = SD.spelled(tonic + c, L + i); return st.fr ? n.fr : n.west; });
+    return SD.spellScale(tonic, MQ[k][2]).map((n) => (st.fr ? n.fr : n.west));
   }
 
   // Phrase mélodique idiomatique (degrés : -1 = sous le qarar, 7 = octave)
@@ -166,12 +162,9 @@
     { id: "bahlam", t: "Bahlam Bik", ar: "بحلم بيك", a: "Abdel Halim Hafez", g: "eg", mq: "hijaz", yt: "zvSVQzCl8ec",
       why: "Le Hijaz s'entend dès que la mélodie monte du qarar : petite seconde, puis un grand saut d'un ton et demi (ré – mi♭ – fa♯ sur Ré). Ce saut, typique des musiques orientales, donne la tension douce-amère de la chanson.",
       src: [SRC.noon] },
-    { id: "msaharni", t: "Ya Msaharni", ar: "يا مسهرني", a: "Oum Kalthoum", g: "eg", mq: "rast", yt: "_0JgmVgSa94",
-      why: "Chanson en Rast : la 3e degré est un demi-bémol (mi½♭ sur Do), ni majeure ni mineure. Compare avec un piano : aucune touche ne joue cette tierce, elle tombe exactement entre les deux. La mélodie s'appuie ensuite sur la quinte, l'autre pôle du Rast.",
-      src: [SRC.noon] },
-    { id: "ghannili", t: "Ghannili Shwaya Shwaya", ar: "غنيلي شوي شوي", a: "Oum Kalthoum", g: "eg", mq: "rast", yt: "Ik9I7OZr5x8",
-      why: "Un des Rast que tout musicien arabe connaît : tierce demi-bémol, appui sur la quinte, et la mélodie qui retombe sur le qarar par la tierce « entre deux ». L'analyse de maqamlessons la cite parmi les chansons de référence du Rast.",
-      src: [SRC.ml("rast.html", "maqamlessons.com : page Rast (« Ghannili Shwayya »)")] },
+    { id: "ghannili", t: "Ghannili Shwaya Shwaya", ar: "غنيلي شوي شوي", a: "Oum Kalthoum (musique : Zakariya Ahmad)", g: "eg", mq: "suznak", yt: "Ik9I7OZr5x8",
+      why: "Famille Rast : le bas est un Rast (tierce demi-bémol, mi½♭ sur Do), mais quand la mélodie monte au-dessus de la quinte, elle prend un Hijaz (la♭ puis si♮ sur Do) au lieu du Rast supérieur. C'est ce Hijaz sur la quinte qui fait le Suznak. MaqamWorld la donne comme exemple de Suznak (1945) ; maqamlessons la range parmi les chansons de la famille Rast.",
+      src: [["MaqamWorld, page Suznak (exemple : « Ghannili Shwayy », 1945)", "https://www.maqamworld.com/en/maqam/suznak.php"], SRC.ml("rast.html", "maqamlessons.com : page Rast (« Ghannili Shwayya »)")], avoid: ["rast", "mahur"] },
     { id: "lissa", t: "Lessa Faker", ar: "لسه فاكر", a: "Oum Kalthoum", g: "eg", mq: "ajam", yt: "Zp9g7sZ6guY",
       why: "Le début et la fin sont en Ajam (gamme majeure). Au milieu, la mélodie voyage : Hijaz et Bayati sur la quinte, un passage en Saba, puis le retour à l'Ajam, souvent annoncé par une 6te haussée. Le maqam principal est celui où la chanson commence et se termine : l'Ajam.",
       src: [SRC.ml("lissafakir.html")] },
@@ -202,9 +195,9 @@
     { id: "jadaka", t: "Jadaka El Ghaith", ar: "جادك الغيث", a: "Sabah Fakhri", g: "sy", mq: "huzam", yt: "MWyo0R88Oug",
       why: "Famille Sikah : le qarar lui-même est un quart de ton (mi½♭). Écoute le grand saut d'un ton et demi juste au-dessus de la 3e (un jins Hijaz posé sur la 3e) : c'est ce Hijaz qui fait du Sikah un Huzam. La fin de chaque couplet revient se poser sur le qarar « entre deux ».",
       src: [SRC.yt("79_uX5-Hjvg", "MuSikah (fiche du muwashshah) : « Maqam Huzam (famille Sikah) »"), SRC.ml("sikah.html", "maqamlessons.com : analyse Sikah 1 / Hijaz 3")], avoid: ["sikah"] },
-    { id: "yamurru", t: "Yamurru Ujban", ar: "يمر عجبا", a: "Sabah Fakhri", g: "sy", mq: "hijazkar_kurd", yt: "DLYHDzaWU_E",
-      why: "Famille Kurd : en bas, un Kurd (demi-ton au-dessus du qarar) ; en haut, un Hijaz sur la quinte, avec la sensible (7e majeure) qui mène à l'octave. C'est cette montée brillante après un début sombre qui signe le Hijazkar Kurd.",
-      src: [SRC.yt("c5pi-SOlXQc", "MuSikah (fiche du muwashshah) : « Maqam Hijaz-Kar Kurd (famille Kurd) »"), SRC.mw], avoid: ["kurd", "hijazkar"] },
+    { id: "yamurru", t: "Yamurru Ujban", ar: "يمر عجبا", a: "Sabah Fakhri", g: "sy", mq: "kurd", yt: "DLYHDzaWU_E",
+      why: "Kurd : un demi-ton juste au-dessus du qarar, aucune note « entre deux », et un Nahawand sur la quarte. Les phrases redescendent se poser sur le qarar par ce demi-ton. MaqamWorld et Mawdoo3 la classent en Kurd ; la fiche MuSikah parle de Hijazkar Kurd, la variante ancienne du Kurd avec une sensible vers l'octave.",
+      src: [["MaqamWorld, page Kurd (exemple : « Yamurru 'Ujuban »)", "https://www.maqamworld.com/en/maqam/kurd.php"], SRC.mw, SRC.yt("c5pi-SOlXQc", "MuSikah (fiche du muwashshah) : « Maqam Hijaz-Kar Kurd (famille Kurd) »")], avoid: ["hijazkar_kurd"] },
     { id: "yalli", t: "Yalli Ta'abna Snin Fi Hawah", ar: "يلي تعبنا سنين في هواه", a: "George Wassouf", g: "sy", mq: "sikah", yt: "dCaditHErFw",
       why: "Sikah : la note de repos est elle-même un quart de ton. La voix de Wassouf finit ses phrases sur une note qui semble légèrement « fausse » au piano : c'est le qarar du Sikah, entre mi♭ et mi.",
       src: [SRC.noon] },
@@ -381,6 +374,9 @@
   // ---------- Affichage ----------
   function renderTabs() {
     document.querySelectorAll(".ear-tabs [data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === st.tab)));
+    const lab = st.tab === "lab";
+    document.querySelector(".ear-setup").hidden = lab; $("quiz").hidden = lab; $("ear-how").hidden = lab; $("labo").hidden = !lab;
+    if (lab) return;
     $("modes").innerHTML = `<div class="seg">${MODES[st.tab].map(([k, t]) => `<button type="button" data-mode="${k}" aria-pressed="${k === curMode()}">${t}</button>`).join("")}</div>`;
     const mode = curMode(), lv = LEVELS[mode];
     $("levels").hidden = mode === "songs";
@@ -456,6 +452,7 @@
   }
   function startSeries(autoplay) {
     stopSound();
+    if (st.tab === "lab") return;
     songQueue = [];
     const total = curMode() === "songs" ? Math.min(SERIES, SONGS.filter((s) => st.genre === "all" || s.g === st.genre).length) : SERIES;
     series = { key: keyOf(), list: [], total };
@@ -561,6 +558,7 @@
   // ---------- Événements ----------
   document.querySelector(".ear-tabs").addEventListener("click", (e) => {
     const b = e.target.closest("[data-tab]"); if (!b || b.dataset.tab === st.tab) return;
+    if (st.tab === "lab" && window.Labo) window.Labo.stop();
     st.tab = b.dataset.tab; save(); renderTabs(); startSeries();
   });
   $("modes").addEventListener("click", (e) => {
@@ -616,7 +614,7 @@
     if (e.target.closest("[data-up]")) { st.level[curMode()] = curLevel() + 1; save(); renderTabs(); startSeries(); }
   });
   document.addEventListener("keydown", (e) => {
-    if (e.target.closest("input, select, textarea, iframe") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest("input, select, textarea, iframe") || e.ctrlKey || e.metaKey || e.altKey || st.tab === "lab") return;
     if (/^[1-4]$/.test(e.key) && q && !q.done) { const b = document.querySelectorAll("#choices .ch")[+e.key - 1]; if (b) { e.preventDefault(); answer(b.dataset.ans); } }
     else if (e.key === " " && q && q.mode !== "songs" && !e.target.closest("button, a")) { e.preventDefault(); playQuestion(); }
     else if (e.key === "Enter" && q && q.done && !$("q-next").hidden && !e.target.closest("button, a")) { e.preventDefault(); nextQuestion(); }

@@ -84,6 +84,16 @@
     return { ar: ar + ACC[a][0], west: w + ACC[a][1], fr: fr + ACC[a][2], cents: mod(Math.round(cents / 50) * 50, 1200) };
   }
 
+  // Gamme écrite note par note (une lettre par degré) : la lettre du qarar est choisie pour éviter les doubles altérations
+  function spellScale(tonic, degs) {
+    const order = [];
+    for (const a of PREF) for (let i = 0; i < 7; i++) if (accOf(tonic, LETTERS[i][3]) === a) order.push(i);
+    for (const L of order) {
+      if (degs.every((d, k) => accOf(tonic + d, LETTERS[mod(L + k, 7)][3]) in ACC)) return degs.map((d, k) => spelled(tonic + d, L + k));
+    }
+    return degs.map((d, k) => spelled(tonic + d, (order[0] || 0) + k));
+  }
+
   // ---------- Maqamat (degrés ascendants en cents depuis le qarar) ----------
   const MAQAMAT = {
     rast: ["راست", "Rast", [0, 200, 350, 500, 700, 900, 1050]],
@@ -97,7 +107,7 @@
     nahawand: ["نهاوند", "Nahawand", [0, 200, 300, 500, 700, 800, 1000]],
     nahawand_h: ["نهاوند (الحساس)", "Nahawand (sensible)", [0, 200, 300, 500, 700, 800, 1100]],
     kurd: ["كرد", "Kurd", [0, 100, 300, 500, 700, 800, 1000]],
-    saba: ["صبا", "Saba", [0, 150, 300, 400, 600, 800, 1000]],
+    saba: ["صبا", "Saba", [0, 150, 300, 400, 700, 800, 1000]],
     sikah: ["سيكاه", "Sikah", [0, 150, 350, 550, 700, 850, 1050]],
     huzam: ["هزام", "Huzam", [0, 150, 350, 450, 750, 850, 1050]],
     ajam: ["عجم", "Ajam", [0, 200, 400, 500, 700, 900, 1100]],
@@ -507,6 +517,8 @@
         degrees: measured, candidates: best.map((b) => ({ key: b.key, ar: b.ar, lat: b.lat, tonic: noteName(b.tonic), score: +b.score.toFixed(3) })),
         fromMelody: hasMel,
       },
+      // Courbe de la mélodie dominante (cents, La4 = 6900, accordage du morceau retiré ; null = pas de mélodie)
+      melody: { fps, t0: N / 2 / SR, c: Array.from(mel, (v) => (isFinite(v) ? Math.round(v) : null)) },
       root: Object.assign(noteName(top.tonic), { finalNote: final !== null ? noteName(final) : null }),
       bass: Object.assign(noteName(bq * 100), { share: +(bass12[bq] / bassSum).toFixed(2), top: bassOrder, sameAsRoot: circ(bq * 100, top.tonic) <= 50 }),
       chords: { segments: chordSegs.map((s) => ({ t0: +s.t0.toFixed(2), t1: +s.t1.toFixed(2), label: s.label, root: s.root, q: s.q })), summary, loop },
@@ -514,7 +526,7 @@
     };
   }
 
-  const api = { SR, analyze, resample, noteName, spelled, MAQAMAT, PCN };
+  const api = { SR, analyze, resample, noteName, spelled, spellScale, MAQAMAT, PCN };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.SongDetect = api;
 })(typeof self !== "undefined" ? self : this);

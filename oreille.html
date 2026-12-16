@@ -28,6 +28,7 @@
 <div class="ear-tabs" role="tablist" aria-label="Volets">
   <button type="button" role="tab" id="tab-nc" data-tab="nc" aria-selected="true">♪ Notes &amp; accords</button>
   <button type="button" role="tab" id="tab-mq" data-tab="mq" aria-selected="false">۞ Maqamat</button>
+  <button type="button" role="tab" id="tab-lab" data-tab="lab" aria-selected="false">🎙 Labo</button>
 </div>
 
 <!-- Réglages du quiz (changent selon le volet) -->
@@ -78,7 +79,81 @@
   <div class="q-end" id="q-end" hidden></div>
 </section>
 
-<section class="panel paper" aria-labelledby="t-how">
+
+<!-- Labo : analyser une chanson et la travailler partie par partie -->
+<div id="labo" hidden>
+<section class="panel paper lab-src" aria-labelledby="lab-t">
+  <h2 class="step-title" id="lab-t"><span>🎙</span>Labo de chant</h2>
+  <p class="lab-intro">Donne une chanson : le Labo trouve son maqam, suit la mélodie note par note, repère les quarts de ton, les 3orab, les vibratos et les sauts, puis la découpe en parties. Tu travailles chaque partie en boucle, au ralenti, avec un guide, et tu chantes au micro pour mesurer ta justesse.</p>
+  <div class="seg lab-src-tabs" role="group" aria-label="Source">
+    <button type="button" data-src="file" aria-pressed="true">📁 Un fichier de mon ordinateur</button>
+    <button type="button" data-src="yt" aria-pressed="false">▶ Une vidéo YouTube</button>
+  </div>
+  <div id="lab-file-box">
+    <label class="lab-drop" id="lab-drop">
+      <input type="file" id="lab-file" accept="audio/*,video/mp4,video/webm,.mp3,.m4a,.wav,.ogg,.flac,.aac">
+      <b>Choisis un fichier</b> ou dépose-le ici
+      <span>MP3, M4A, WAV, OGG… L'analyse se fait dans ton navigateur : le fichier ne quitte pas ton ordinateur.</span>
+    </label>
+  </div>
+  <div id="lab-yt-box" hidden>
+    <div class="lab-yt-row">
+      <input type="url" id="lab-yt-url" placeholder="https://www.youtube.com/watch?v=…" aria-label="Lien YouTube">
+      <button type="button" class="btn btn-solid" id="lab-yt-go">Charger</button>
+    </div>
+    <div class="yt-box lab-yt-frame" id="lab-yt-frame"></div>
+    <div id="lab-yt-cap" hidden>
+      <div class="lab-cap-btns" id="lab-cap-btns">
+        <button type="button" class="btn btn-solid" id="lab-cap-tab">🎧 Capter le son de cet onglet</button>
+        <button type="button" class="btn btn-link" id="lab-cap-mic">🎤 Capter par le micro</button>
+      </div>
+      <div class="lab-rec" id="lab-rec" hidden><i class="lab-dot"></i> Capture <span id="lab-rec-t">0:00</span>
+        <button type="button" class="btn btn-solid" id="lab-rec-stop">■ Arrêter et analyser</button></div>
+      <p class="hint">Rien n'est téléchargé depuis YouTube : la vidéo joue dans son lecteur, et le Labo écoute son son dans ton navigateur, comme une oreille (6 min au plus). Sur ordinateur, avec Chrome ou Edge, choisis <b>cet onglet</b> et coche <b>« Partager aussi l'audio »</b>. Sinon, capte par le micro (sans casque, à volume moyen).</p>
+    </div>
+    <p class="lab-warn" id="lab-yt-msg" aria-live="polite"></p>
+  </div>
+  <div class="lab-prog" id="lab-prog" hidden><div class="lab-prog-bar"><i id="lab-prog-bar"></i></div><span id="lab-prog-m"></span></div>
+  <p class="lab-warn" id="lab-err" hidden></p>
+  <audio id="lab-audio" preload="auto"></audio>
+</section>
+
+<div id="lab-out" hidden>
+  <section class="panel paper lab-sum" id="lab-sum" aria-label="Résumé de l'analyse"></section>
+  <section class="panel paper" aria-labelledby="lab-parts-t">
+    <h2 class="step-title" id="lab-parts-t"><span>⌁</span>Les parties</h2>
+    <canvas class="lab-ov" id="lab-ov" aria-label="Mélodie de toute la chanson, parties et 3orab (violet). Touche pour aller à un moment."></canvas>
+    <div class="lab-secs" id="lab-secs"></div>
+  </section>
+  <section class="panel paper lab-study" aria-labelledby="lab-sec-t">
+    <h2 class="lab-sec-t" id="lab-sec-t"></h2>
+    <canvas class="lab-roll" id="lab-roll" aria-label="Mélodie de la partie sur la grille des notes du maqam"></canvas>
+    <p class="lab-legend"><i class="lg-mel"></i> mélodie <i class="lg-note"></i> note tenue <i class="lg-qt"></i> quart de ton <i class="lg-orab"></i> 3orab <i class="lg-vib"></i> vibrato <i class="lg-you"></i> ta voix</p>
+    <div class="lab-transport">
+      <button type="button" class="btn btn-solid" id="lab-play">▶ Écouter la partie</button>
+      <div class="seg" id="lab-speed" role="group" aria-label="Vitesse"><button type="button" data-speed="0.5">0,5×</button><button type="button" data-speed="0.75">0,75×</button><button type="button" data-speed="1">1×</button></div>
+      <label class="switch"><input type="checkbox" id="lab-loop"> Boucle</label>
+      <label class="switch"><input type="checkbox" id="lab-orig" checked> Voix originale</label>
+      <label class="switch"><input type="checkbox" id="lab-guide"> Guide mélodique</label>
+      <label class="switch"><input type="checkbox" id="lab-drone"> Bourdon (qarar)</label>
+      <button type="button" class="btn btn-link" id="lab-sing">🎤 Chanter avec</button>
+    </div>
+    <div id="lab-score" aria-live="polite"></div>
+    <div id="lab-sec-info"></div>
+  </section>
+  <section class="panel paper" aria-labelledby="lab-how">
+    <h2 class="step-title" id="lab-how"><span>?</span>La méthode</h2>
+    <ol class="rules">
+      <li><b>Écoute</b> la partie en boucle à 1×, puis à 0,75×. Repère où se posent les phrases.</li>
+      <li><b>Les notes</b> : coupe la voix originale, garde le guide et le bourdon, chante lentement à 0,5×. Les quarts de ton (jaune) d'abord.</li>
+      <li><b>Les ornements</b> : isole chaque 3orab (violet) à 0,5×, note par note, puis accélère. Le vibrato vient en dernier, sur les notes déjà justes.</li>
+      <li><b>Chante avec</b> la voix originale à 1× et vise 80 % avant de passer à la partie suivante.</li>
+    </ol>
+  </section>
+</div>
+</div>
+
+<section class="panel paper" id="ear-how" aria-labelledby="t-how">
   <h2 class="step-title" id="t-how"><span>?</span>Comment s'entraîner</h2>
   <ol class="rules">
     <li><b>Écoute avant de choisir</b> : réécoute autant de fois que tu veux, c'est l'écoute qui entraîne, pas la vitesse.</li>
@@ -97,5 +172,6 @@
 <script src="detect-core.js"></script>
 <script src="instruments.js"></script>
 <script src="oreille.js"></script>
+<script src="labo.js"></script>
 </body>
 </html>
