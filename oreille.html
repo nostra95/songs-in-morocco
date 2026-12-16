@@ -40,6 +40,11 @@
     <label class="field" id="genre-f" hidden>Style <select id="genre"></select></label>
     <p class="ear-desc" id="lvl-desc"></p>
   </div>
+  <details class="mq-lib" id="mq-lib" hidden>
+    <summary>🎧 Écouter les 19 maqamat du site, par famille</summary>
+    <div id="lib-list"></div>
+    <p class="lib-info" id="lib-info">Touche un maqam pour entendre sa gamme sur son qarar traditionnel.</p>
+  </details>
 </section>
 
 <!-- La question -->
@@ -55,6 +60,15 @@
     <button type="button" class="btn btn-solid q-big" id="q-play">▶ Écouter</button>
     <button type="button" class="btn btn-link" id="q-ref" hidden>♩ Référence</button>
     <button type="button" class="btn btn-link" id="q-slow" hidden>🐢 Plus lent</button>
+  </div>
+  <div class="ear-keys" id="keys" hidden>
+    <div class="kb-head">
+      <b>Toutes les notes</b>
+      <button type="button" class="btn btn-link" id="kb-chrom">▶ Les 12 notes</button>
+      <button type="button" class="btn btn-link" id="kb-nat">▶ Gamme de Do</button>
+      <span class="kb-hint">Touche une note pour l'écouter et la comparer.</span>
+    </div>
+    <div class="kb" id="kb" dir="ltr"></div>
   </div>
   <div class="q-choices" id="choices" role="group" aria-label="Réponses"></div>
   <div class="q-reveal" id="reveal" hidden></div>

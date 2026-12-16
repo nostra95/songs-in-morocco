@@ -77,7 +77,6 @@
   // ---------- Maqamat ----------
   const MQ = SD.MAQAMAT; // clé → [arabe, latin, degrés en cents]
   const MAIN8 = ["rast", "bayati", "hijaz", "nahawand", "kurd", "saba", "sikah", "ajam"];
-  const WEST4 = ["ajam", "nahawand", "kurd", "hijaz"];
   const ALL = Object.keys(MQ);
   const FAMILY = { rast: "rast", mahur: "rast", suznak: "rast", bayati: "bayati", bayati_shuri: "bayati", hijaz: "hijaz", hijazkar: "hijaz", hijazkar_kurd: "kurd",
     nahawand: "nahawand", nahawand_h: "nahawand", kurd: "kurd", saba: "saba", sikah: "sikah", huzam: "sikah", ajam: "ajam", jiharkah: "ajam", nikriz: "nikriz", nawa_athar: "nikriz", athar_kurd: "nikriz" };
@@ -260,10 +259,10 @@
       { n: 4, t: "En La mineur", d: "L'accord Am de référence, puis un accord de la tonalité : Am, Dm, E, E7, G, F ou C (les grilles de ta setlist)." },
     ],
     gen: [
-      { n: 1, t: "4 maqamat « occidentaux »", d: "Une gamme montante et descendante : Ajam, Nahawand, Kurd ou Hijaz (sans quart de ton)." },
-      { n: 2, t: "Les 8 principaux", d: "La gamme des 8 grands maqamat, avec les quarts de ton : Rast, Bayati, Sikah, Saba…" },
-      { n: 3, t: "Phrases", d: "Une courte phrase mélodique, comme une taqsima, sur l'un des 8 grands maqamat, avec un qarar qui change." },
-      { n: 4, t: "Toutes les branches", d: "Phrases sur les 19 maqamat du site, avec des choix de la même famille : le niveau expert." },
+      { n: 1, t: "Gammes · 8 grands", d: "La gamme montante et descendante des 8 grands maqamat : Rast, Bayati, Sikah, Saba, Hijaz, Nahawand, Kurd, Ajam (quarts de ton compris)." },
+      { n: 2, t: "Phrases · 8 grands", d: "Une courte phrase mélodique, comme une taqsima, sur l'un des 8 grands maqamat, avec un qarar qui change." },
+      { n: 3, t: "Gammes · les 19", d: "Les gammes des 19 maqamat du site : les 8 grands et leurs branches (Mahur, Suznak, Bayati Shuri, Hijazkar, Huzam, Nikriz…)." },
+      { n: 4, t: "Phrases · les 19", d: "Phrases sur les 19 maqamat, avec des choix de la même famille : le niveau expert." },
     ],
     songs: [{ n: 1, t: "Chansons", d: "Écoute le début du chant et la fin des phrases, là où la mélodie se pose sur le qarar, puis choisis le maqam." }],
   };
@@ -303,7 +302,7 @@
       return { mode, ans: qq, opts: choicesFrom(qq, pool, lv === 1 ? 3 : 4), root, label: (x) => Q[x].fr };
     }
     if (mode === "gen") {
-      const pool = lv === 1 ? WEST4 : lv <= 3 ? MAIN8 : ALL;
+      const pool = lv <= 2 ? MAIN8 : ALL;
       const k = pick(pool);
       let opts;
       if (lv === 4) {
@@ -311,8 +310,8 @@
         const near = shuffle(fam).slice(0, 2);
         opts = shuffle([k, ...near, ...shuffle(ALL.filter((x) => x !== k && !near.includes(x))).slice(0, 3 - near.length)]);
       } else opts = choicesFrom(k, pool, 4);
-      const tonic = lv >= 3 ? pick([0, 200, 500, 700, 900, 1000].concat([HOME[k]])) : HOME[k];
-      const kind = lv <= 2 ? "scale" : "phrase";
+      const kind = lv === 1 || lv === 3 ? "scale" : "phrase";
+      const tonic = kind === "phrase" ? pick([0, 200, 500, 700, 900, 1000].concat([HOME[k]])) : HOME[k];
       const beat = kind === "scale" ? .42 : .3;
       // degrés où la bonne réponse diffère d'au moins un autre choix
       const need = [1, 2, 3, 4, 5, 6].filter((d) => opts.some((o) => o !== k && MQ[o][2][d] !== MQ[k][2][d]));
@@ -401,6 +400,50 @@
       return `<option value="${k}">${v} (${n})</option>`;
     }).join("");
     $("genre").value = st.genre;
+    $("mq-lib").hidden = st.tab !== "mq";
+    $("keys").hidden = mode !== "notes";
+    renderLib(); renderKeys();
+  }
+
+  // ---------- Bibliothèque des maqamat (écoute libre) ----------
+  const FAM_ORDER = [["rast", "Rast"], ["bayati", "Bayati"], ["sikah", "Sikah"], ["saba", "Saba"], ["hijaz", "Hijaz"], ["nahawand", "Nahawand"], ["kurd", "Kurd"], ["ajam", "Ajam"], ["nikriz", "Nikriz"]];
+  let libOn = null;
+  function renderLib() {
+    $("lib-list").innerHTML = FAM_ORDER.map(([f, t]) => `<div class="lib-fam"><span class="lib-ft">${t}</span>${ALL.filter((k) => FAMILY[k] === f).sort((x, y) => (y === f) - (x === f))
+      .map((k) => `<button type="button" class="chip lib-b" data-lib="${k}" aria-pressed="${libOn === k}">${esc(MQ[k][1])} <span lang="ar">${esc(MQ[k][0])}</span></button>`).join("")}</div>`).join("");
+  }
+  async function playLib(k) {
+    const inst = st.inst.gen || "oud";
+    libOn = k; renderLib();
+    const notes = mqNotes(k, HOME[k]);
+    $("lib-info").innerHTML = `<b>${esc(MQ[k][1])}</b> <span class="ar-t" lang="ar">${esc(MQ[k][0])}</span> sur ${esc(notes[0])} : ${notes.map((n, i) => `<span class="${MQ[k][2][i] % 100 ? "qt" : ""}">${esc(n)}</span>`).join(" ")}<br>${esc(SIG[k])}`;
+    stopSound(); const id = playId;
+    await audio(inst); if (id !== playId) return;
+    const mel = mqEvents(k, "scale", HOME[k], .36), t0 = ctx.currentTime + .06;
+    Inst.note(inst, mel.m0 - 12, t0, 2.4, .45);
+    mel.ev.forEach((e) => Inst.note(inst, e.m, t0 + e.t, e.d + .15, e.v));
+  }
+
+  // ---------- Clavier de toutes les notes (Do4 → Do5) ----------
+  const kbTimers = [];
+  function renderKeys() {
+    const whites = [0, 2, 4, 5, 7, 9, 11, 12], blacks = [[1, 1], [3, 2], [6, 4], [8, 5], [10, 6]];
+    $("kb").innerHTML = whites.map((pc) => `<button type="button" class="kw" data-key="${pc}"><span>${esc(pcName(pc))}</span></button>`).join("")
+      + blacks.map(([pc, pos]) => `<button type="button" class="kbk" data-key="${pc}" style="left:calc(${pos} * 100% / 8 - 100% / 32)"><span>${esc(pcName(pc))}</span></button>`).join("");
+  }
+  function flashKey(pc, at) {
+    kbTimers.push(setTimeout(() => {
+      const b = document.querySelector(`#kb [data-key="${pc}"]`); if (!b) return;
+      b.classList.add("on"); setTimeout(() => b.classList.remove("on"), 380);
+    }, Math.max(0, (at - ctx.currentTime) * 1000)));
+  }
+  async function playKeys(list, step) {
+    const inst = instOf();
+    stopSound(); kbTimers.splice(0).forEach(clearTimeout);
+    const id = playId;
+    await audio(inst); if (id !== playId) return;
+    const t0 = ctx.currentTime + .05;
+    list.forEach((pc, i) => { Inst.note(inst, 60 + pc, t0 + i * step, step + .5, .9); flashKey(pc, t0 + i * step); });
   }
   function renderScore() {
     const s = series || { list: [] };
@@ -532,7 +575,7 @@
   $("genre").addEventListener("change", (e) => { st.genre = e.target.value; save(); startSeries(); });
   $("notation").checked = st.fr;
   $("notation").addEventListener("change", (e) => {
-    st.fr = e.target.checked; save();
+    st.fr = e.target.checked; save(); renderKeys();
     if (!q) return;
     document.querySelectorAll("#choices .ch span").forEach((s, i) => { s.textContent = q.label(q.opts[i]); });
     if (q.done) showReveal(String(q.picked) === String(q.ans), q.picked);
@@ -541,6 +584,10 @@
   $("q-ref").addEventListener("click", () => playQuestion({ refOnly: true }));
   $("q-slow").addEventListener("click", () => playQuestion(q && q.mode === "chords" ? { arp: true, noRef: true } : { slow: true }));
   $("q-next").addEventListener("click", () => nextQuestion());
+  $("kb").addEventListener("click", (e) => { const b = e.target.closest("[data-key]"); if (b) playKeys([+b.dataset.key], .9); });
+  $("kb-chrom").addEventListener("click", () => playKeys([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], .45));
+  $("kb-nat").addEventListener("click", () => playKeys([0, 2, 4, 5, 7, 9, 11, 12], .5));
+  $("lib-list").addEventListener("click", (e) => { const b = e.target.closest("[data-lib]"); if (b) playLib(b.dataset.lib); });
   $("choices").addEventListener("click", (e) => { const b = e.target.closest("[data-ans]"); if (b) answer(b.dataset.ans); });
   $("q-media").addEventListener("click", (e) => {
     const b = e.target.closest("[data-yt]"); if (!b) return;

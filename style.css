@@ -986,3 +986,29 @@ svg.pchord { cursor: pointer; }
   .nav a { font-size: 16px; padding: 6px 6px; }
 }
 @media (max-width: 600px) { .ar .nav a { font-size: 15px; padding: 6px 4px; } .ar .nav a[aria-current] { padding: 6px 8px; } }
+/* Oreille : clavier de toutes les notes et bibliothèque des maqamat */
+.ear-keys { margin: 0 0 16px; padding: 12px; border-radius: 14px; border: 2px solid var(--ink); background: rgba(255,255,255,.6); }
+.ear-keys[hidden], .mq-lib[hidden] { display: none; }
+.kb-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.kb-head .btn { padding: 6px 12px; min-height: 38px; font-size: 15px; }
+.kb-hint { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+.kb { position: relative; display: flex; height: 150px; max-width: 560px; }
+.kw { flex: 1; position: relative; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; cursor: pointer;
+  border: 2px solid var(--ink); border-radius: 0 0 10px 10px; background: #FFFDF7; color: var(--ink); font: 700 13px Barlow, sans-serif; }
+.kw + .kw { margin-left: -2px; }
+.kbk { position: absolute; top: 0; width: calc(100% / 16); height: 60%; z-index: 2; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; cursor: pointer;
+  border: 2px solid var(--ink); border-radius: 0 0 7px 7px; background: var(--ink); color: #F3E1BC; font: 700 10px/1.1 Barlow, sans-serif; }
+.kbk span { font-size: 10px; letter-spacing: -.3px; }
+.kw.on, .kw:active { background: var(--gold); }
+.kbk.on, .kbk:active { background: var(--red); color: #fff; }
+.mq-lib { border: 2px solid var(--ink); border-radius: 14px; background: rgba(255,255,255,.55); padding: 4px 12px; }
+.mq-lib summary { cursor: pointer; padding: 8px 0; font-weight: 800; }
+.lib-fam { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 5px 0; border-top: 1px dashed var(--line); }
+.lib-ft { min-width: 80px; font: 700 13px Oswald, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-2); }
+.lib-b { cursor: pointer; font-size: 14px; }
+.lib-b span { font-family: Cairo, sans-serif; }
+.lib-info { margin: 8px 0 10px; font-size: 14px; line-height: 1.7; }
+.lib-info span { padding: 1px 7px; border-radius: 999px; border: 1px solid var(--ink); background: var(--paper-2); font-weight: 700; }
+.lib-info span.qt { background: var(--gold); }
+.lib-info span.ar-t { border: 0; background: none; padding: 0; }
+@media (max-width: 600px) { .kb { height: 130px; } .kw { font-size: 11px; } }
