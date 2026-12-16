@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oreille – Songs in Morocco By Anas</title>
+<meta name="description" content="Entraînement de l'oreille : reconnaître les notes et les accords à la guitare, au piano, à l'oud et au qanoun, puis les maqamat arabes sur des extraits générés et sur des chansons connues.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;500;600;700;800&family=Oswald:wght@400;500;700&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ear-page">
+<div class="sky" aria-hidden="true"><span class="sun"></span><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+<div class="sea" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="topbar">
+  <a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/><path d="M17 4 L20 17 L17 30 L14 17Z" fill="#E63946" stroke="#2B1B0E" stroke-width="1.5"/><path d="M4 17 L17 14 L30 17 L17 20Z" fill="#F7C948" stroke="#2B1B0E" stroke-width="1.5"/><circle cx="17" cy="17" r="2.5" fill="#2B1B0E"/></svg><b>Songs in Morocco</b></a>
+  <nav class="nav" aria-label="Pages"><a href="./">Songbook</a><a href="detect.html">Song Detect</a><a href="maqam.html">Maqam</a><a href="voix.html">Voix</a><a href="oreille.html" aria-current="page">Oreille</a></nav>
+  <label class="switch"><input type="checkbox" id="notation"> Do Ré Mi</label>
+</header>
+
+<section class="hero hero-sm">
+  <p class="kicker">Entraînement de l'oreille</p>
+  <h1 class="glow">Oreille</h1>
+  <p class="sub">Reconnaître les notes, les accords et les maqamat, en quelques secondes et sans partition</p>
+</section>
+
+<div class="ear-tabs" role="tablist" aria-label="Volets">
+  <button type="button" role="tab" id="tab-nc" data-tab="nc" aria-selected="true">♪ Notes &amp; accords</button>
+  <button type="button" role="tab" id="tab-mq" data-tab="mq" aria-selected="false">۞ Maqamat</button>
+</div>
+
+<!-- Réglages du quiz (changent selon le volet) -->
+<section class="panel paper ear-setup" aria-labelledby="setup-t">
+  <h2 class="sr-only" id="setup-t">Réglages</h2>
+  <div class="ear-modes" id="modes" role="group" aria-label="Exercice"></div>
+  <div class="ear-levels" id="levels" role="group" aria-label="Niveau"></div>
+  <div class="ear-opts">
+    <label class="field" id="inst-f">Son <select id="inst"></select></label>
+    <label class="field" id="genre-f" hidden>Style <select id="genre"></select></label>
+    <p class="ear-desc" id="lvl-desc"></p>
+  </div>
+</section>
+
+<!-- La question -->
+<section class="panel paper ear-q" id="quiz" aria-live="polite">
+  <div class="q-top">
+    <div class="q-dots" id="dots" aria-label="Progression de la série"></div>
+    <div class="q-score"><span id="sc-ok">0</span>/<span id="sc-n">0</span> · série <b id="sc-streak">0</b> · record <b id="sc-best">0</b></div>
+  </div>
+  <h2 class="q-title" id="q-title">Prêt ?</h2>
+  <p class="q-sub" id="q-sub"></p>
+  <div class="q-media" id="q-media"></div>
+  <div class="q-play">
+    <button type="button" class="btn btn-solid q-big" id="q-play">▶ Écouter</button>
+    <button type="button" class="btn btn-link" id="q-ref" hidden>♩ Référence</button>
+    <button type="button" class="btn btn-link" id="q-slow" hidden>🐢 Plus lent</button>
+  </div>
+  <div class="q-choices" id="choices" role="group" aria-label="Réponses"></div>
+  <div class="q-reveal" id="reveal" hidden></div>
+  <div class="q-next">
+    <button type="button" class="btn btn-solid" id="q-next" hidden>Question suivante →</button>
+  </div>
+  <div class="q-end" id="q-end" hidden></div>
+</section>
+
+<section class="panel paper" aria-labelledby="t-how">
+  <h2 class="step-title" id="t-how"><span>?</span>Comment s'entraîner</h2>
+  <ol class="rules">
+    <li><b>Écoute avant de choisir</b> : réécoute autant de fois que tu veux, c'est l'écoute qui entraîne, pas la vitesse.</li>
+    <li><b>Après chaque réponse</b>, compare la bonne réponse avec ton choix (bouton « Écouter ») : c'est là que l'oreille apprend la différence.</li>
+    <li><b>Une série = 10 questions.</b> Passe au niveau suivant quand tu fais 8/10 deux fois de suite.</li>
+    <li><b>Maqamat</b> : commence par les extraits générés (gamme, puis phrases), puis passe aux chansons. Écoute d'abord le début du chant et la fin des phrases : c'est là que le maqam se pose sur son qarar.</li>
+    <li><b>Quelques minutes par jour</b> valent mieux qu'une heure une fois par semaine.</li>
+  </ol>
+</section>
+
+<footer class="foot paper">
+  <p><strong>Sons :</strong> piano échantillonné (Salamander Grand Piano, CC-BY 3.0) ; guitare, oud et qanoun synthétisés (cordes pincées), avec les quarts de ton exacts pour les maqamat.</p>
+  <p><strong>Chansons :</strong> les vidéos restent sur YouTube (lecteur intégré ou lien), rien n'est téléchargé. Le maqam de chaque chanson vient d'une source citée sous la réponse (analyses publiées, partitions note par note, articles). Une chanson longue peut moduler : la réponse indique le maqam principal, et l'explication dit où l'entendre.</p>
+</footer>
+
+<script src="detect-core.js"></script>
+<script src="instruments.js"></script>
+<script src="oreille.js"></script>
+</body>
+</html>

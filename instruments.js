@@ -1,7 +1,7 @@
 /* Instruments de la page Voix — les mêmes sons que « Nabra » (coach vocal) :
    - Piano : vrais enregistrements (Salamander Grand Piano, Alexander Holm, CC-BY 3.0), transposés
      depuis la note enregistrée la plus proche (sounds/piano/<midi>.mp3, une note sur trois).
-   - Oud / Qanun : modèle physique de cordes pincées (Karplus–Strong, accord fin par passe-tout,
+   - Oud / Qanun / Guitare : modèle physique de cordes pincées (Karplus–Strong, accord fin par passe-tout,
      chœurs de cordes doublées / triplées, résonance de caisse). Fréquences exactes.
    Ajouts pour les exercices : notes programmées dans le temps, notes tenues (cordes repincées)
    et glissés (sirène, « ng », « ou ») par variation de vitesse de lecture. */
@@ -9,7 +9,7 @@
   "use strict";
   const ROOTS = [45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84];
   const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  const NAMES = { piano: "بيانو", oud: "عود", qanun: "قانون" };
+  const NAMES = { piano: "بيانو", oud: "عود", qanun: "قانون", guitar: "قيتارة" };
 
   const MODELS = {
     oud: {
@@ -19,6 +19,15 @@
       brightness: 0.42, pluckPosition: 0.14, pick: 0.10,
       body: [["peaking", 105, 1.1, 5], ["peaking", 270, 1.3, 3.5], ["peaking", 1150, 1.6, 2], ["lowpass", 3900, 0.7, 0]],
       gain: 0.72,
+    },
+    // Guitare folk (cordes acier) : une seule corde par note, attaque nette, caisse ronde
+    guitar: {
+      length: 3.0,
+      courses: [[0, 0.9, 0]],
+      t60: (f) => Math.min(3.2, Math.max(0.9, 2.6 * Math.pow(196 / f, 0.4))),
+      brightness: 0.6, pluckPosition: 0.19, pick: 0.12,
+      body: [["peaking", 98, 1.0, 4], ["peaking", 210, 1.4, 3], ["peaking", 2600, 1.1, 1.5], ["lowpass", 5200, 0.7, 0]],
+      gain: 0.75,
     },
     qanun: {
       length: 3.2,
