@@ -1151,3 +1151,12 @@ svg.pchord { cursor: pointer; }
 .lab-res { margin-top: 12px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 12px; background: #EAF7EC; }
 .lab-res p { margin: 4px 0; }
 .ear-tabs [data-tab="lab"] { white-space: nowrap; }
+/* Fiches des maqamat en arabe */
+.mqx-body[dir="rtl"] { font-family: Cairo, Barlow, system-ui, sans-serif; line-height: 1.75; }
+.mqx-body[dir="rtl"] h3 { font-family: Cairo, sans-serif; font-weight: 800; font-size: 17px; letter-spacing: 0; text-transform: none; }
+.mqx-body[dir="rtl"] .btn { font-family: Lalezar, Bangers, sans-serif; letter-spacing: 0; font-weight: 400; }
+.mqx-body[dir="rtl"] .mqx-ajnas { padding: 0 18px 0 0; }
+.mqx-body[dir="rtl"] .btn.mini { margin: 0 6px 0 0; }
+.mqx-body[dir="rtl"] .mqx-def { font-size: 18px; }
+.mqx-fam[dir="rtl"] { font-family: Cairo, sans-serif; font-size: 14px; }
+.mqx-songs[dir="ltr"] { font-family: Barlow, sans-serif; text-align: left; }

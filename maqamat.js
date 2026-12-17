@@ -30,138 +30,138 @@
   ];
   // ajnas : [nom du jins, degré de départ (0 = qarar), nombre de notes]
   const INFO = {
-    rast: { fam: "Principal maqam de la famille Rast",
-      def: "L'un des maqamat les plus joués du répertoire arabe, et la base de toute sa famille. Sa tierce et sa septième sont des demi-bémols : ni majeur ni mineur.",
-      ajnas: [["Rast", 0, 5], ["Rast supérieur (en montant) ou Nahawand (en descendant)", 4, 4]], gh: 4,
-      sayr: "La mélodie s'installe sur le jins Rast du qarar, monte s'appuyer sur la quinte (ghammaz), puis redescend. En descente, la 7e devient souvent un vrai si♭ (jins Nahawand sur la quinte).",
-      origin: "Du persan « rāst » : droit, juste. C'est le maqam de référence, celui d'où l'on part.",
-      mood: "Noble, chaleureux, majestueux.",
+    rast: { fam: "المقام الرئيسي في عائلة الراست",
+      def: "من أكثر المقامات استعمالاً في الموسيقى العربية، وهو أساس عائلته كلها. درجتاه الثالثة والسابعة نصف بيمول: فلا هو كبير (ماجور) ولا صغير (مينور).",
+      ajnas: [["راست", 0, 5], ["راست صعوداً أو نهاوند هبوطاً", 4, 4]], gh: 4,
+      sayr: "يستقرّ اللحن على جنس الراست في القرار، ثم يصعد ليرتكز على الدرجة الخامسة (الغمّاز) قبل أن يهبط. في الهبوط تصبح السابعة غالباً سي بيمول (جنس نهاوند على الخامسة).",
+      origin: "من الفارسية «راست»: أي المستقيم أو الصحيح. هو المقام المرجع الذي يُنطلق منه.",
+      mood: "نبيل، دافئ، مهيب.",
       songs: ["Ya Mal El Sham – Sabah Fakhri (quiz)", "Muwashshah Ya Shadi al-Alhan – Sabah Fakhri, musique de Sayed Darwish", "Waqtach Tghanni Ya Qalbi – Mohamed El Hayani (quiz)", "Ma Ana Illa Bashar – Abdelwahab Doukkali (quiz)"] },
-    mahur: { fam: "Famille Rast",
-      def: "Un Rast dont le haut est en Ajam : la 7e devient une vraie septième majeure (si♮ sur Do).",
-      ajnas: [["Rast", 0, 5], ["Ajam supérieur", 4, 4]], gh: 4,
-      sayr: "Même départ que le Rast ; en montant vers l'octave, la sensible si♮ éclaire tout le haut du maqam.",
-      origin: "Porte le nom d'un mode (dastgah) de la musique persane, Mâhur.",
-      mood: "Brillant, festif.",
+    mahur: { fam: "عائلة الراست",
+      def: "راست يعلوه جنس عجم: تصبح السابعة سابعة كبيرة (سي طبيعية على دو).",
+      ajnas: [["راست", 0, 5], ["عجم (أعلى)", 4, 4]], gh: 4,
+      sayr: "يبدأ كالراست، وعند الصعود نحو الجواب تضيء الحسّاسة (سي طبيعية) الجزء الأعلى من المقام.",
+      origin: "يحمل اسم أحد أنماط (دستگاه) الموسيقى الفارسية: ماهور.",
+      mood: "مشرق، احتفالي.",
       songs: ["Muwashshah Hayyar al-Afkar Badri – Cheikh Sayyed al-Safti", "Muwashshah Bi Sifatin Ja'alatni – Charbel Rouhana"] },
-    suznak: { fam: "Famille Rast",
-      def: "La modulation la plus courante du Rast : un Hijaz sur la quinte, presque obligatoire dans un taqsim ou un mawwal qui commence en Rast.",
-      ajnas: [["Rast", 0, 5], ["Hijaz", 4, 4]], gh: 4,
-      sayr: "Le bas est un Rast ; en montant, la-bémol puis si♮ créent la seconde augmentée du Hijaz sur la quinte.",
-      origin: "Du persan : « sūz » évoque la brûlure, l'ardeur.",
-      mood: "Chaleureux en bas, oriental et intense en haut.",
+    suznak: { fam: "عائلة الراست",
+      def: "أشهر تحويل للراست: جنس حجاز على الدرجة الخامسة، يكاد يكون لازماً في التقاسيم والمواويل التي تبدأ بالراست.",
+      ajnas: [["راست", 0, 5], ["حجاز", 4, 4]], gh: 4,
+      sayr: "الجزء الأسفل راست؛ وعند الصعود تصنع لا بيمول ثم سي طبيعية البُعدَ الزائد (تون ونصف) لجنس الحجاز على الخامسة.",
+      origin: "من الفارسية: «سوز» تعني الحُرقة واللوعة.",
+      mood: "دافئ في الأسفل، شرقي وحادّ في الأعلى.",
       songs: ["Ghannili Shwaya Shwaya – Oum Kalthoum (quiz)", "Qadd Malik Ya Hilwa – Muhammad Khayri", "Dawr Asl il-Gharam – Nour el-Hoda"] },
-    bayati: { fam: "Principal maqam de la famille Bayati",
-      def: "L'un des maqamat les plus populaires du monde arabe. Sa 2de, un ¾ de ton au-dessus du qarar, lui donne sa couleur douce et orientale.",
-      ajnas: [["Bayati", 0, 4], ["Nahawand ou Rast", 3, 5]], gh: 3,
-      sayr: "La mélodie tourne autour du qarar, puis s'appuie sur la quarte (ghammaz). Le Muhayyar est un Bayati qui commence par l'octave et redescend.",
-      origin: "Son nom est généralement rattaché aux Bayat, une tribu turkmène.",
-      mood: "Tendre, populaire, terrien.",
+    bayati: { fam: "المقام الرئيسي في عائلة البياتي",
+      def: "من أكثر المقامات شعبية في العالم العربي. درجته الثانية، على بُعد ثلاثة أرباع التون من القرار، تمنحه لونه الشرقي الرقيق.",
+      ajnas: [["بياتي", 0, 4], ["نهاوند أو راست", 3, 5]], gh: 3,
+      sayr: "يدور اللحن حول القرار ثم يرتكز على الدرجة الرابعة (الغمّاز). ومقام المحيَّر بياتيٌّ يبدأ من الجواب ثم يهبط.",
+      origin: "يُنسب اسمه عادةً إلى قبيلة «بيات» التركمانية.",
+      mood: "حنون، شعبي، قريب من الأرض.",
       songs: ["Noura Ya Noura – Farid El Atrache (quiz)", "Ba'id Annak – Oum Kalthoum (quiz)", "Marsoul El Hob – Abdelwahab Doukkali (quiz)", "Sallimli Alayh – Fairouz (quiz)", "Waed Menni – Rahma Riad (quiz)"] },
-    bayati_shuri: { fam: "Famille Bayati",
-      def: "Un Bayati dont la quinte est abaissée : un Hijaz se pose sur la quarte. Un maqam à part entière, très aimé dans les muwashshahat et les adwar.",
-      ajnas: [["Bayati", 0, 4], ["Hijaz", 3, 4]], gh: 3,
-      sayr: "Départ en Bayati ; au-dessus de la quarte, le Hijaz (sol, la♭, si, do sur Ré) apporte une tension très expressive.",
-      origin: "« Shuri » rappelle le Shur, mode de la musique persane.",
-      mood: "Émouvant, plaintif.",
+    bayati_shuri: { fam: "عائلة البياتي",
+      def: "بياتي خُفِّضت درجته الخامسة: جنس حجاز على الرابعة. مقام قائم بذاته، محبوب جداً في الموشحات والأدوار.",
+      ajnas: [["بياتي", 0, 4], ["حجاز", 3, 4]], gh: 3,
+      sayr: "يبدأ بياتياً؛ وفوق الرابعة يضيف الحجاز (صول، لا بيمول، سي، دو على ري) توتّراً معبّراً جداً.",
+      origin: "«شوري» تحيل إلى «شور»، أحد أنماط الموسيقى الفارسية.",
+      mood: "مؤثّر، شاكٍ.",
       songs: ["Muwashshah Hibbi Da'ani lil-Wisal – Sabah Fakhri, musique de Sayed Darwish", "Muwashshah Talaffata al-Dhabiyu – Sabah Fakhri"] },
-    sikah: { fam: "Famille Sikah",
-      def: "Le qarar lui-même est un quart de ton (mi½♭). Le Sikah « pur » est assez rare : dans sa famille, c'est le Huzam qui domine.",
-      ajnas: [["Sikah", 0, 3], ["Rast supérieur", 2, 4], ["Rast", 5, 3]], gh: 2,
-      sayr: "La mélodie se pose sur un qarar « entre deux », monte vers un Rast sur la 3e, puis un autre Rast sur la 6e.",
-      origin: "Du persan « segâh », troisième position : son qarar est le 3e degré du Rast (mi½♭).",
-      mood: "Mystique, méditatif ; très présent dans les chants religieux.",
+    sikah: { fam: "عائلة السيكاه",
+      def: "قراره نفسه ربع تون (مي نصف بيمول). السيكاه «الصافي» نادر نسبياً، والغالب في عائلته هو الهزام.",
+      ajnas: [["سيكاه", 0, 3], ["راست (أعلى)", 2, 4], ["راست", 5, 3]], gh: 2,
+      sayr: "يستقرّ اللحن على قرار «بين بين»، ثم يصعد إلى جنس راست على الثالثة، ثم إلى راست آخر على السادسة.",
+      origin: "من الفارسية «سه‌گاه»: الموضع الثالث، فقراره هو الدرجة الثالثة من الراست (مي نصف بيمول).",
+      mood: "صوفي، تأمّلي؛ حاضر بقوة في الإنشاد الديني.",
       songs: ["Yalli Ta'abna Snin Fi Hawah – George Wassouf (quiz)", "Inti Fakrani – Oum Kalthoum, musique d'al-Qasabgi", "El-Ward Gamil – Oum Kalthoum"] },
-    huzam: { fam: "Famille Sikah (le plus courant)",
-      def: "Le maqam le plus courant de la famille Sikah, sur mi½♭ : un Sikah, puis un Hijaz sur la 3e. Transposé sur si½♭, il s'appelle Rahat al-Arwah, avec le même sayr.",
-      ajnas: [["Sikah", 0, 3], ["Hijaz", 2, 4], ["Rast", 5, 3]], gh: 2,
-      sayr: "Le qarar en quart de ton, puis tout de suite la seconde augmentée du Hijaz : le Huzam réunit les deux couleurs orientales.",
-      origin: "Branche du Sikah ; Rahat al-Arwah signifie « le repos des âmes ».",
-      mood: "Coloré, intense, très tarab.",
+    huzam: { fam: "عائلة السيكاه (الأكثر شيوعاً)",
+      def: "أكثر مقامات عائلة السيكاه شيوعاً، على مي نصف بيمول: سيكاه ثم حجاز على الثالثة. إذا نُقل إلى سي نصف بيمول سُمّي «راحة الأرواح»، بالسَّير نفسه.",
+      ajnas: [["سيكاه", 0, 3], ["حجاز", 2, 4], ["راست", 5, 3]], gh: 2,
+      sayr: "قرار بربع تون، ثم مباشرةً البُعد الزائد لجنس الحجاز: يجمع الهزام اللونين الشرقيين.",
+      origin: "فرع من السيكاه؛ و«راحة الأرواح» اسم صيغته المنقولة.",
+      mood: "ملوّن، حادّ، طربي جداً.",
       songs: ["Jadaka El Ghaith – Sabah Fakhri (quiz)", "Muwashshah Ayyuha al-Saqi – Sabah Fakhri", "Marmar Zamani – Fairouz"] },
-    hijaz: { fam: "Principal maqam de la famille Hijaz",
-      def: "Le maqam oriental le plus reconnaissable : le saut d'un ton et demi entre la 2e et la 3e note (ré, mi♭, fa♯ sur Ré).",
-      ajnas: [["Hijaz", 0, 4], ["Nahawand ou Rast", 3, 5]], gh: 3,
-      sayr: "La mélodie joue avec la tension du Hijaz près du qarar (elle aime la note juste en dessous), puis s'appuie sur la quarte.",
-      origin: "Le Hijaz est la région de l'ouest de l'Arabie (La Mecque, Médine). On l'entend très souvent dans l'appel à la prière.",
-      mood: "Nostalgique, solennel, désertique.",
+    hijaz: { fam: "المقام الرئيسي في عائلة الحجاز",
+      def: "أشهر المقامات الشرقية وأسهلها تمييزاً: قفزة تون ونصف بين الدرجتين الثانية والثالثة (ري، مي بيمول، فا دييز على ري).",
+      ajnas: [["حجاز", 0, 4], ["نهاوند أو راست", 3, 5]], gh: 3,
+      sayr: "يلعب اللحن بتوتّر الحجاز قرب القرار (ويحبّ النغمة التي تحته مباشرة)، ثم يرتكز على الرابعة.",
+      origin: "الحجاز منطقة في غرب الجزيرة العربية (مكة والمدينة)، ويُسمع هذا المقام كثيراً في الأذان.",
+      mood: "حنين، وقار، صحراء.",
       songs: ["Bahlam Bik – Abdel Halim Hafez (quiz)", "Mabrouk – Balqees (quiz)", "Muwashshah Ma Ahtiyali – Al Turath Ensemble"] },
-    hijazkar: { fam: "Famille Hijaz",
-      def: "La variante la plus courante du Hijaz : un Hijaz en bas, un Nikriz sur la quarte et un Hijazkar à l'octave. Sur Sol grave, il s'appelle Shadd 'Araban ; sur La grave, Suzidil ; sur Ré, Shahnaz.",
-      ajnas: [["Hijaz", 0, 4], ["Hijaz (Hijazkar à l'octave)", 4, 4]], gh: 4,
-      sayr: "Deux secondes augmentées, en bas et en haut : la couleur « double harmonique », très orientale du début à la fin.",
-      origin: "Nom formé sur Hijaz.",
-      mood: "Dramatique, flamboyant.",
+    hijazkar: { fam: "عائلة الحجاز",
+      def: "أكثر صيغ الحجاز شيوعاً: حجاز في الأسفل، ونكريز على الرابعة، وحجازكار على الجواب. على صول القرار يسمّى «شدّ عربان»، وعلى لا القرار «سوزدل»، وعلى ري «شهناز».",
+      ajnas: [["حجاز", 0, 4], ["حجاز (حجازكار على الجواب)", 4, 4]], gh: 4,
+      sayr: "بُعدان زائدان، في الأسفل وفي الأعلى: لون شرقي «مزدوج» من أول المقام إلى آخره.",
+      origin: "اسم مركّب من «حجاز».",
+      mood: "درامي، متوهّج.",
       songs: ["Harramt Ahebbak – Warda (quiz)"] },
-    nahawand: { fam: "Principal maqam de la famille Nahawand",
-      def: "La couleur mineure du monde arabe. Sur la quinte, le haut est un Hijaz (en montant, avec la sensible) ou un Kurd (en descendant). Transposé sur Sol, il s'appelle Farahfaza.",
-      ajnas: [["Nahawand", 0, 5], ["Kurd (descente) ou Hijaz (montée)", 4, 4]], gh: 4,
-      sayr: "La mélodie monte souvent avec la 7e haussée (si♮ sur Do), puis redescend avec si♭ et la♭.",
-      origin: "Nahavand est une ville de l'ouest de l'Iran.",
-      mood: "Romantique, lyrique ; proche du mineur occidental.",
+    nahawand: { fam: "المقام الرئيسي في عائلة النهاوند",
+      def: "اللون «الصغير» (المينور) في الموسيقى العربية. على الخامسة: حجاز في الصعود (مع الحسّاسة) أو كرد في الهبوط. إذا نُقل إلى صول سُمّي «فرحفزا».",
+      ajnas: [["نهاوند", 0, 5], ["كرد هبوطاً أو حجاز صعوداً", 4, 4]], gh: 4,
+      sayr: "يصعد اللحن غالباً بسابعة مرفوعة (سي طبيعية على دو)، ثم يهبط بسي بيمول ولا بيمول.",
+      origin: "نهاوند مدينة في غرب إيران.",
+      mood: "رومانسي، غنائي؛ قريب من المينور الغربي.",
       songs: ["Lamma Bada Yatathanna – Sabah Fakhri (quiz)", "Zidini Ishqan – Kadim Al Sahir (quiz)", "Alf Leila wa Leila – Oum Kalthoum, musique de Baligh Hamdi"] },
-    nahawand_h: { fam: "Famille Nahawand (version du site)",
-      def: "Sur ce site, le Nahawand « avec sensible » : un Hijaz sur la quinte, gardé en montant et en descendant. C'est la gamme mineure harmonique, très présente dans le raï et les grilles Am – Dm – E.",
-      ajnas: [["Nahawand", 0, 5], ["Hijaz", 4, 4]], gh: 4,
-      sayr: "La sensible (si♮ sur Do) tire la mélodie vers le qarar ; entre la♭ et si♮, le saut d'un ton et demi donne la couleur orientale.",
-      origin: "Une manière de jouer le Nahawand, que le site garde à part pour la guitare et le piano.",
-      mood: "Tendu, oriental, dramatique.",
+    nahawand_h: { fam: "عائلة النهاوند (صيغة خاصة بالموقع)",
+      def: "في هذا الموقع: النهاوند «بالحسّاسة»، مع حجاز على الخامسة صعوداً وهبوطاً. هو السلّم الصغير الهارموني، الحاضر بقوة في الراي وفي تسلسلات Am – Dm – E.",
+      ajnas: [["نهاوند", 0, 5], ["حجاز", 4, 4]], gh: 4,
+      sayr: "تشدّ الحسّاسة (سي طبيعية على دو) اللحنَ نحو القرار؛ وبين لا بيمول وسي طبيعية تمنح قفزةُ التون ونصف اللونَ الشرقي.",
+      origin: "طريقة في أداء النهاوند يُفردها الموقع للغيتار والبيانو.",
+      mood: "متوتّر، شرقي، درامي.",
       songs: ["Les grilles Am – Dm – E du Songbook"] },
-    kurd: { fam: "Principal maqam de la famille Kurd",
-      def: "Un mineur sombre sans quart de ton, avec un demi-ton juste au-dessus du qarar. Le maqam dominant de la variété arabe moderne.",
-      ajnas: [["Kurd", 0, 4], ["Nahawand", 3, 5]], gh: 3,
-      sayr: "La mélodie retombe sur le qarar par le demi-ton, ce qui lui donne sa douceur ; elle s'appuie sur la quarte.",
-      origin: "Porte le nom des Kurdes.",
-      mood: "Tendre, intime, mélancolique.",
+    kurd: { fam: "المقام الرئيسي في عائلة الكرد",
+      def: "مينور قاتم بلا ربع تون، مع نصف تون فوق القرار مباشرة. المقام الغالب في الأغنية العربية الحديثة.",
+      ajnas: [["كرد", 0, 4], ["نهاوند", 3, 5]], gh: 3,
+      sayr: "يعود اللحن إلى القرار عبر نصف التون، وهذا ما يمنحه رقّته؛ ويرتكز على الرابعة.",
+      origin: "يحمل اسم الأكراد.",
+      mood: "حنون، حميم، حزين.",
       songs: ["Enta Omri – Oum Kalthoum (quiz)", "El Nahr El Khaled – Mohamed Abdel Wahab (quiz)", "Awwedt Einy – Oum Kalthoum", "Nassam Alayna El Hawa – Fairouz (quiz)", "Yamurru Ujban – Sabah Fakhri (quiz)", "Ana La Habibi (quiz)"] },
-    hijazkar_kurd: { fam: "Famille Kurd",
-      def: "Une version ancienne du Kurd, avec un Hijazkar à l'octave : Kurd sur le qarar, Nahawand sur la quarte, et une sensible qui mène à l'octave.",
-      ajnas: [["Kurd", 0, 4], ["Hijaz (vers l'octave)", 4, 4]], gh: 3,
-      sayr: "Sombre en bas comme le Kurd, puis une montée brillante (la♭, si♮, do sur Do) vers l'octave.",
-      origin: "Nom formé sur Hijazkar et Kurd.",
-      mood: "Sombre puis éclatant.",
+    hijazkar_kurd: { fam: "عائلة الكرد",
+      def: "صيغة قديمة من الكرد مع حجازكار على الجواب: كرد على القرار، ونهاوند على الرابعة، وحسّاسة تقود إلى الجواب.",
+      ajnas: [["كرد", 0, 4], ["حجاز (نحو الجواب)", 4, 4]], gh: 3,
+      sayr: "قاتم في الأسفل كالكرد، ثم صعود لامع (لا بيمول، سي، دو على دو) نحو الجواب.",
+      origin: "اسم مركّب من «حجازكار» و«كرد».",
+      mood: "قاتم ثم مشرق.",
       songs: ["Muwashshah Tif Ya Durri – chorale de l'université de Kaslik", "Yamurru Ujban – Sabah Fakhri (MuSikah le classe en Hijazkar Kurd, MaqamWorld en Kurd)"] },
-    ajam: { fam: "Principal maqam de la famille Ajam",
-      def: "Aussi appelé Ajam égyptien : la gamme majeure. En haut, un Ajam supérieur ou un Nahawand sur la quinte.",
-      ajnas: [["Ajam", 0, 5], ["Ajam supérieur ou Nahawand", 4, 4]], gh: 4,
-      sayr: "Une mélodie claire, souvent festive, qui s'appuie sur la quinte et se pose franchement sur le qarar.",
-      origin: "« Ajam » désigne en arabe les non-Arabes, en particulier les Persans.",
-      mood: "Lumineux, joyeux.",
+    ajam: { fam: "المقام الرئيسي في عائلة العجم",
+      def: "ويسمّى أيضاً «العجم المصري»: هو السلّم الكبير (الماجور). في الأعلى عجم أو نهاوند على الخامسة.",
+      ajnas: [["عجم", 0, 5], ["عجم (أعلى) أو نهاوند", 4, 4]], gh: 4,
+      sayr: "لحن صافٍ، احتفالي غالباً، يرتكز على الخامسة ويستقرّ بوضوح على القرار.",
+      origin: "«العجم» في العربية هم غير العرب، والفُرس خاصة.",
+      mood: "مضيء، فَرِح.",
       songs: ["Lessa Faker – Oum Kalthoum (quiz)", "Ya Tayr – Fairouz (quiz)", "3 Daqat – Abu ft. Yousra (quiz)", "Zuruni Kull Sana Marra – Sayed Darwish"] },
-    jiharkah: { fam: "Sans famille (sur ce site, rangé près de l'Ajam)",
-      def: "Un maqam assez rare sur Fa : un jins Jiharkah (majeur avec une 7e demi-bémol) sur le qarar, puis un Rast supérieur sur la quinte.",
-      ajnas: [["Jiharkah", 0, 5], ["Rast supérieur", 4, 4]], gh: 4,
-      sayr: "Comme un majeur, mais la 7e en quart de ton voile le haut du maqam.",
-      origin: "Du persan « chahârgâh », quatrième position : son qarar est le 4e degré du Rast (Fa).",
-      mood: "Majeur « oriental », un peu voilé.",
+    jiharkah: { fam: "بلا عائلة (في هذا الموقع، قرب العجم)",
+      def: "مقام نادر نسبياً على فا: جنس جهاركاه (ماجور بسابعة نصف بيمول) على القرار، ثم راست على الخامسة.",
+      ajnas: [["جهاركاه", 0, 5], ["راست (أعلى)", 4, 4]], gh: 4,
+      sayr: "كالماجور، لكن السابعة بربع تون تُلقي غلالة رقيقة على أعلى المقام.",
+      origin: "من الفارسية «چهارگاه»: الموضع الرابع، فقراره هو الدرجة الرابعة من الراست (فا).",
+      mood: "ماجور «شرقي»، مغلَّف قليلاً.",
       songs: ["Muwashshah Kallili Ya Suhbu – ensemble Abdel Halim Noueira", "Al-Rozana – Sabah Fakhri"] },
-    nikriz: { fam: "Principal maqam de la famille Nikriz",
-      def: "Un jins Nikriz sur le qarar (do, ré, mi♭, fa♯, sol) : la seconde augmentée tombe entre la 3e et la 4te. En haut, un Nahawand sur la quinte.",
-      ajnas: [["Nikriz", 0, 5], ["Nahawand", 4, 4]], gh: 4,
-      sayr: "Le fa♯ (sur Do) tire vers la quinte ; le jins Nikriz sert aussi souvent de passage dans d'autres maqamat.",
-      origin: "Nom d'origine persane.",
-      mood: "Populaire, dansant, un peu sombre.",
+    nikriz: { fam: "المقام الرئيسي في عائلة النكريز",
+      def: "جنس نكريز على القرار (دو، ري، مي بيمول، فا دييز، صول): يقع البُعد الزائد بين الثالثة والرابعة. وفي الأعلى نهاوند على الخامسة.",
+      ajnas: [["نكريز", 0, 5], ["نهاوند", 4, 4]], gh: 4,
+      sayr: "تشدّ فا دييز (على دو) اللحنَ نحو الخامسة؛ ويُستعمل جنس النكريز كثيراً أيضاً كممرّ في مقامات أخرى.",
+      origin: "اسم فارسي الأصل.",
+      mood: "شعبي، راقص، قاتم قليلاً.",
       songs: ["Dawr il-Alb Yama Intazar – Mohamed Abdel Wahab"] },
-    nawa_athar: { fam: "Famille Nikriz",
-      def: "Un maqam populaire de la famille Nikriz : Nikriz sur le qarar, puis un Hijazkar centré sur la quinte.",
-      ajnas: [["Nikriz", 0, 5], ["Hijaz", 4, 4]], gh: 4,
-      sayr: "Deux secondes augmentées (mi♭–fa♯ et la♭–si sur Do) : un maqam très dramatique.",
-      origin: "« Nawa » est le nom arabe ancien de la note Sol.",
-      mood: "Dramatique, intense.",
+    nawa_athar: { fam: "عائلة النكريز",
+      def: "مقام شائع في عائلة النكريز: نكريز على القرار، ثم حجازكار حول الخامسة.",
+      ajnas: [["نكريز", 0, 5], ["حجاز", 4, 4]], gh: 4,
+      sayr: "بُعدان زائدان (مي بيمول – فا دييز، ولا بيمول – سي على دو): مقام درامي جداً.",
+      origin: "«نوى» هو الاسم العربي القديم للنغمة صول.",
+      mood: "درامي، حادّ.",
       songs: ["Gamil Gamal – Farid El Atrache", "Fakkaruni – Oum Kalthoum", "Ruba'iyyat al-Khayyam – Oum Kalthoum"] },
-    athar_kurd: { fam: "Famille Nikriz",
-      def: "Un maqam très rare, apparemment développé au XXe siècle : un jins Athar Kurd sur le qarar puis un Hijazkar autour de la quinte. C'est un hybride entre Nawa Athar et Kurd, d'où son nom.",
-      ajnas: [["Athar Kurd", 0, 5], ["Hijaz", 4, 4]], gh: 4,
-      sayr: "La 2de mineure du Kurd et la 4te augmentée du Nawa Athar se suivent : sombre puis très tendu.",
-      origin: "Nom formé sur Nawa Athar et Kurd.",
-      mood: "Sombre, tendu, rare.",
+    athar_kurd: { fam: "عائلة النكريز",
+      def: "مقام نادر جداً، يبدو أنه تطوّر في القرن العشرين: جنس أثر كرد على القرار، ثم حجازكار حول الخامسة. هو هجين بين نوى أثر والكرد، ومن هنا اسمه.",
+      ajnas: [["أثر كرد", 0, 5], ["حجاز", 4, 4]], gh: 4,
+      sayr: "الثانية الصغيرة للكرد والرابعة الزائدة لنوى أثر تتتابعان: قاتم ثم متوتّر جداً.",
+      origin: "اسم مركّب من «نوى أثر» و«كرد».",
+      mood: "قاتم، متوتّر، نادر.",
       songs: ["Ya Msafir w Albi Ma'ak – Leila Mourad", "El-Hobb Kida – Oum Kalthoum"] },
-    saba: { fam: "Sans famille",
-      def: "Un maqam très populaire et très expressif : sa quarte est abaissée (sol♭ sur Ré). Un Hijaz chevauche le Saba sur la 3e, puis un Ajam ou un Nikriz se pose sur la 6e.",
-      ajnas: [["Saba", 0, 4], ["Hijaz", 2, 4]], gh: 2,
-      sayr: "La mélodie reste près du qarar et monte peu : la quarte basse la fait « retomber » au moment de s'élever. Au-dessus, l'octave est souvent abaissée elle aussi (ré♭ sur Ré), ce qui empêche de se poser sur l'octave.",
-      origin: "En arabe, « ṣabā » est le vent d'est, la brise du matin.",
-      mood: "Le plus triste des maqamat : plainte, deuil, nostalgie.",
+    saba: { fam: "بلا عائلة",
+      def: "مقام شعبي جداً وشديد التعبير: رابعته منخفضة (صول بيمول على ري). جنس حجاز يتداخل مع الصبا على الثالثة، ثم عجم أو نكريز على السادسة.",
+      ajnas: [["صبا", 0, 4], ["حجاز", 2, 4]], gh: 2,
+      sayr: "يبقى اللحن قريباً من القرار ولا يصعد كثيراً: الرابعة المنخفضة تجعله «يسقط» لحظة يهمّ بالصعود. وفوق ذلك يُخفَّض الجواب غالباً هو أيضاً (ري بيمول على ري)، فلا يستقرّ اللحن على الجواب.",
+      origin: "«الصَّبا» في العربية ريح الشرق، نسيم الصباح.",
+      mood: "أحزن المقامات: شكوى، حداد، حنين.",
       songs: ["Al Amaken – Mohammed Abdu (quiz)", "Huwa Sahih il-Hawa Ghallab – Oum Kalthoum", "Qadd Ya m-As'ad el-Sabahiyya – Sabah Fakhri"] },
   };
 
@@ -188,7 +188,8 @@
   const m0Of = (k) => 60 + HOME[k] / 100; // qarar entre Do4 et Si♭4 : l'octave tient sur le clavier
   function degs(k) { return MQ[k][2].concat([1200]); } // 8 degrés, octave comprise
   function noteNames(k) { return SD.spellScale(HOME[k], degs(k)).map((n) => (st.fr ? n.fr : n.west)); }
-  const ORD = ["Qarar", "2e", "3e", "4te", "5te", "6te", "7e", "Octave"];
+  const ORD = ["القرار", "الدرجة الثانية", "الدرجة الثالثة", "الدرجة الرابعة", "الدرجة الخامسة", "الدرجة السادسة", "الدرجة السابعة", "الجواب"];
+  const arNames = (k) => SD.spellScale(HOME[k], degs(k)).map((n) => n.ar); // noms arabes, pour le texte des fiches
 
   // ---------- Piano (Do4 → Do6) ----------
   const LO = 60, HI = 84;
@@ -215,32 +216,33 @@
 
   // ---------- Fiches ----------
   function card(k) {
-    const I = INFO[k], ds = degs(k), notes = noteNames(k), [ar, lat] = MQ[k];
-    const jins = I.ajnas.map(([name, d, n]) => `<li><b>${esc(name)}</b> sur ${esc(notes[d])} (${ORD[d]}) : ${notes.slice(d, Math.min(8, d + n)).map(esc).join(" – ")}
-      <button type="button" class="btn btn-link mini" data-play="${k}" data-from="${d}" data-n="${n}" data-label="▶ Écouter">▶ Écouter</button></li>`).join("");
+    const I = INFO[k], ds = degs(k), notes = noteNames(k), arn = arNames(k), [ar, lat] = MQ[k];
+    const where = (d) => (d === 0 ? "القرار" : ORD[d]);
+    const jins = I.ajnas.map(([name, d, n]) => `<li><b>${esc(name)}</b> على ${esc(arn[d])} (${where(d)}): ${arn.slice(d, Math.min(8, d + n)).map(esc).join(" – ")}
+      <button type="button" class="btn btn-link mini" data-play="${k}" data-from="${d}" data-n="${n}" data-label="▶ استمع">▶ استمع</button></li>`).join("");
     const steps = ds.slice(1).map((c, i) => c - ds[i]);
     const stepTxt = steps.map((s) => (s === 100 ? "½" : s === 150 ? "¾" : s === 200 ? "1" : s === 250 ? "1¼" : s === 300 ? "1½" : (s / 200).toString())).join(" · ");
     return `<details class="panel paper mqx-card" id="mq-${k}" data-k="${k}" ${st.open === k ? "open" : ""}>
-      <summary><span class="mqx-name">${esc(lat)} <span class="ar-t" lang="ar">${esc(ar)}</span></span><span class="mqx-fam">${esc(I.fam)}</span>
+      <summary><span class="mqx-name">${esc(lat)} <span class="ar-t" lang="ar">${esc(ar)}</span></span><span class="mqx-fam" lang="ar" dir="rtl">${esc(I.fam)}</span>
         <span class="mqx-notes">${notes.slice(0, 7).map((n, i) => `<i class="${(HOME[k] + ds[i]) % 100 ? "qt" : ""}">${esc(n)}</i>`).join("")}</span></summary>
-      <div class="mqx-body">
+      <div class="mqx-body" lang="ar" dir="rtl">
         <p class="mqx-def">${esc(I.def)}</p>
         <div class="mqx-play">
-          <button type="button" class="btn btn-solid" data-play="${k}" data-label="▶ Jouer le maqam">▶ Jouer le maqam</button>
-          <span class="hint">Montée puis descente, sur son qarar traditionnel (${esc(notes[0])}). Les notes s'allument pendant qu'elles sonnent.</span>
+          <button type="button" class="btn btn-solid" data-play="${k}" data-label="▶ اعزف المقام">▶ اعزف المقام</button>
+          <span class="hint">صعوداً ثم هبوطاً، على قراره التقليدي (${esc(arn[0])}). تضيء النغمات على البيانو وهي تُعزف.</span>
         </div>
         ${piano(k)}
-        <p class="mqx-steps"><b>Écarts</b> (en tons) : ${stepTxt}</p>
+        <p class="mqx-steps"><b>الأبعاد</b> (بالتون): <bdi dir="ltr">${stepTxt}</bdi></p>
         <div class="mqx-grid">
-          <div><h3>Ajnas</h3><ul class="mqx-ajnas">${jins}</ul>
-            <p><b>Qarar</b> : ${esc(notes[0])} · <b>Ghammaz</b> : ${esc(notes[I.gh])} (${ORD[I.gh]})</p></div>
-          <div><h3>Le chemin (sayr)</h3><p>${esc(I.sayr)}</p>
-            <h3>Origine du nom</h3><p>${esc(I.origin)}</p>
-            <h3>Couleur</h3><p>${esc(I.mood)}</p></div>
+          <div><h3>الأجناس</h3><ul class="mqx-ajnas">${jins}</ul>
+            <p><b>القرار</b>: ${esc(arn[0])} · <b>الغمّاز</b>: ${esc(arn[I.gh])} (${ORD[I.gh]})</p></div>
+          <div><h3>السَّير</h3><p>${esc(I.sayr)}</p>
+            <h3>أصل الاسم</h3><p>${esc(I.origin)}</p>
+            <h3>اللون والإحساس</h3><p>${esc(I.mood)}</p></div>
         </div>
-        <h3>Pour l'entendre</h3><ul class="mqx-songs">${I.songs.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
-        <p class="mqx-links"><a href="${MW(k === "nahawand_h" ? "nahawand" : k)}" target="_blank" rel="noopener">Fiche MaqamWorld ↗</a>
-          <a href="maqam.html">Le jouer à la guitare ou au piano →</a> <a href="oreille.html">S'entraîner à le reconnaître →</a></p>
+        <h3>للاستماع</h3><ul class="mqx-songs" lang="fr" dir="ltr">${I.songs.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+        <p class="mqx-links"><a href="${MW(k === "nahawand_h" ? "nahawand" : k)}" target="_blank" rel="noopener">صفحة المقام على MaqamWorld ↗</a>
+          <a href="maqam.html">اعزفه على الغيتار أو البيانو ←</a> <a href="oreille.html">تدرّب على التعرّف عليه ←</a></p>
       </div>
     </details>`;
   }
