@@ -13,6 +13,15 @@ dans DATA_DIR, pour qu'ils restent quand l'adresse du tunnel change ou qu'on cha
   DELETE /api/voix/sessions/<id>
   POST   /api/voix/login                 <- {"code": "..."} -> cookie de session
 
+Séparation voix / musique du Labo (calculée par le conteneur « stems », voir stems/worker.py) :
+
+  GET    /api/stems                      -> {"ok": true, "songs": [...]}
+  POST   /api/stems?q=fast|fine&name=... <- octets de la chanson -> {"ok": true, "song": {...}}
+  GET    /api/stems/<id>                 -> état et avancement
+  GET    /api/stems/<id>/voice|music     -> piste (avec Range)
+  GET    /api/stems/<id>/notes           -> notes chantées, au quart de ton
+  DELETE /api/stems/<id>
+
 Code d'accès : variable VOIX_CODE (fichier deploy/.env, jamais dans Git). Vide = pas de code.
 Après 8 codes faux en 15 minutes depuis la même adresse, les essais sont bloqués 15 minutes.
 """
@@ -21,16 +30,23 @@ import hmac
 import json
 import os
 import re
+import secrets
+import shutil
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
 
 DATA = os.environ.get("DATA_DIR", "/data")
 SESS = os.path.join(DATA, "sessions")
 AUD = os.path.join(DATA, "audio")
 STATE = os.path.join(DATA, "state.json")
+STEMS = os.path.join(DATA, "stems")
 MAX_JSON = 1 << 20          # 1 Mo
 MAX_AUDIO = 40 << 20        # 40 Mo
+MAX_SONG = 90 << 20         # 90 Mo (Cloudflare refuse au-delà de 100)
+MAX_QUEUE = 6               # chansons en attente
+MIN_FREE = 2 << 30          # garder 2 Go libres sur le disque
 LOCK = threading.Lock()
 AUDIO_TYPES = re.compile(r"^audio/[a-z0-9.+-]+(;\s*codecs=[a-z0-9.,\" -]+)?$", re.I)
 
@@ -41,6 +57,7 @@ FAILS = {}  # ip -> [horodatages des essais ratés]
 
 os.makedirs(SESS, exist_ok=True)
 os.makedirs(AUD, exist_ok=True)
+os.makedirs(STEMS, exist_ok=True)
 
 
 def write_atomic(path, data):
@@ -63,6 +80,16 @@ def read_json(path, default):
 def next_id():
     ids = [int(n[:-5]) for n in os.listdir(SESS) if n.endswith(".json") and n[:-5].isdigit()]
     return max(ids, default=0) + 1
+
+
+def songs():
+    out = []
+    for n in os.listdir(STEMS):
+        if re.fullmatch(r"[0-9a-f]{24}", n):
+            m = read_json(os.path.join(STEMS, n, "meta.json"), None)
+            if isinstance(m, dict):
+                out.append(m)
+    return sorted(out, key=lambda m: m.get("ts", 0), reverse=True)
 
 
 class H(BaseHTTPRequestHandler):
@@ -156,6 +183,11 @@ class H(BaseHTTPRequestHandler):
             return ("sessions", None)
         if p == "/api/voix/login":
             return ("login", None)
+        if p == "/api/stems":
+            return ("stems", None)
+        m = re.fullmatch(r"/api/stems/([0-9a-f]{24})(?:/(voice|music|notes))?", p)
+        if m:
+            return ("stem-" + (m.group(2) or "meta"), m.group(1))
         m = re.fullmatch(r"/api/voix/sessions/(\d{1,9})(/audio)?", p)
         if m:
             return ("audio" if m.group(2) else "session", int(m.group(1)))
@@ -179,14 +211,71 @@ class H(BaseHTTPRequestHandler):
             out.sort(key=lambda e: e.get("ts", 0), reverse=True)
             return self.send_json({"ok": True, "sessions": out})
         if r == "audio":
-            return self.send_audio(sid)
+            meta = read_json(os.path.join(SESS, "%d.json" % sid), None)
+            path = os.path.join(AUD, "%d.bin" % sid)
+            if not meta or not os.path.exists(path):
+                return self.fail(404, "pas d'enregistrement")
+            return self.send_file(path, meta.get("audioType") or "application/octet-stream")
+        if r == "stems":
+            return self.send_json({"ok": True, "songs": songs()})
+        if r and r.startswith("stem-"):
+            m = read_json(os.path.join(STEMS, sid, "meta.json"), None)
+            if not isinstance(m, dict):
+                return self.fail(404, "introuvable")
+            if r == "stem-meta":
+                return self.send_json({"ok": True, "song": m})
+            if m.get("state") != "done":
+                return self.fail(409, "pas encore prêt")
+            if r == "stem-notes":
+                return self.send_json({"ok": True, "notes": read_json(os.path.join(STEMS, sid, "notes.json"), None)})
+            return self.send_file(os.path.join(STEMS, sid, r[5:] + ".mp3"), "audio/mpeg")
         self.fail(404, "introuvable")
 
-    def send_audio(self, sid):
-        meta = read_json(os.path.join(SESS, "%d.json" % sid), None)
-        path = os.path.join(AUD, "%d.bin" % sid)
-        if not meta or not os.path.exists(path):
-            return self.fail(404, "pas d'enregistrement")
+    def add_song(self):
+        """Reçoit une chanson par morceaux (jamais entière en mémoire) et la met en attente."""
+        try:
+            n = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            n = 0
+        if n <= 0 or n > MAX_SONG:
+            return self.fail(413, "chanson vide ou trop grosse")
+        if shutil.disk_usage(STEMS).free < MIN_FREE + n:
+            return self.fail(507, "disque plein")
+        if sum(m.get("state") in ("queued", "running") for m in songs()) >= MAX_QUEUE:
+            return self.fail(429, "file pleine")
+        qs = parse_qs(urlsplit(self.path).query)
+        q = "fine" if qs.get("q", [""])[0] == "fine" else "fast"
+        name = re.sub(r"[\x00-\x1f]", " ", qs.get("name", [""])[0]).strip()[:120]
+        tmp = os.path.join(STEMS, "envoi-" + secrets.token_hex(8))
+        h, left = hashlib.sha256(q.encode()), n
+        try:
+            with open(tmp, "wb") as f:
+                while left > 0:
+                    chunk = self.rfile.read(min(1 << 18, left))
+                    if not chunk:
+                        return self.fail(400, "envoi interrompu")
+                    f.write(chunk)
+                    h.update(chunk)
+                    left -= len(chunk)
+            sid = h.hexdigest()[:24]      # même chanson et même qualité : même identifiant, rien n'est recalculé
+            d = os.path.join(STEMS, sid)
+            with LOCK:
+                m = read_json(os.path.join(d, "meta.json"), None)
+                if not isinstance(m, dict) or m.get("state") == "error":
+                    os.makedirs(d, exist_ok=True)
+                    os.replace(tmp, os.path.join(d, "source.bin"))
+                    m = {"id": sid, "name": name, "q": q, "ts": int(time.time() * 1000), "state": "queued", "p": 0}
+                    write_atomic(os.path.join(d, "meta.json"), json.dumps(m, ensure_ascii=False).encode())
+            return self.send_json({"ok": True, "song": m})
+        finally:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+
+    def send_file(self, path, ctype):
+        if not os.path.exists(path):
+            return self.fail(404, "introuvable")
         size = os.path.getsize(path)
         start, end = 0, size - 1
         rng = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", "") or "")
@@ -205,7 +294,7 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, size))
         else:
             self.send_response(200)
-        self.send_header("Content-Type", meta.get("audioType") or "application/octet-stream")
+        self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(end - start + 1))
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Cache-Control", "private, max-age=86400")
@@ -256,6 +345,8 @@ class H(BaseHTTPRequestHandler):
             return self.login()
         if not self.guard():
             return
+        if r == "stems":
+            return self.add_song()
         if r != "sessions":
             return self.fail(404, "introuvable")
         v = self.json_body()
@@ -272,6 +363,10 @@ class H(BaseHTTPRequestHandler):
         r, sid = self.route()
         if not self.guard():
             return
+        if r == "stem-meta":
+            with LOCK:
+                shutil.rmtree(os.path.join(STEMS, sid), ignore_errors=True)
+            return self.send_json({"ok": True})
         if r != "session":
             return self.fail(404, "introuvable")
         with LOCK:

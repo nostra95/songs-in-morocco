@@ -40,7 +40,7 @@
     keys.filter((k) => k.b).forEach((k) => (s += keyRect(k)));
     // repère : le Do central
     const c4 = keys.find((k) => k.m === 60);
-    if (c4 && o.c4) s += `<text x="${c4.x + ww / 2}" y="${y0 + wh + 11}" text-anchor="middle" font-size="9" fill="#5C4630">Do 4</text>`;
+    if (c4 && o.c4) s += `<text x="${c4.x + ww / 2}" y="${y0 + wh + 11}" text-anchor="middle" font-size="9" fill="#5C4630">دو 4</text>`;
     keys.forEach((k) => {
       const mk = marks.get(k.m);
       if (!mk) return;
@@ -72,20 +72,21 @@
     return { lh: r, rh: iv.map((i) => r + 12 + i), iv };
   }
   // Orthographe des notes de l'accord à partir du nom de la fondamentale (B -> D#, pas Eb)
-  const LET_EN = ["C", "D", "E", "F", "G", "A", "B"], LET_FR = ["Do", "Ré", "Mi", "Fa", "Sol", "La", "Si"];
+  const LET_EN = ["C", "D", "E", "F", "G", "A", "B"], LET_FR = ["Do", "Ré", "Mi", "Fa", "Sol", "La", "Si"], LET_AR = ["دو", "ري", "مي", "فا", "صول", "لا", "سي"];
   const NAT = [0, 2, 4, 5, 7, 9, 11];
   const LETSTEP = { 0: 0, 3: 2, 4: 2, 6: 4, 7: 4, 10: 6 };
   function spell(rootName, rootPc, semis) {
-    const fr = /^(Do|Ré|Re|Mi|Fa|Sol|La|Si)/.exec(rootName);
+    const ar = /^(دو|ري|مي|فا|صول|لا|سي)/.exec(rootName);
+    const fr = !ar && /^(Do|Ré|Re|Mi|Fa|Sol|La|Si)/.exec(rootName);
     const en = /^[A-G]/.exec(rootName);
-    if (!fr && !en) return null;
-    const li = fr ? LET_FR.indexOf(fr[1] === "Re" ? "Ré" : fr[1]) : LET_EN.indexOf(en[0]);
+    if (!ar && !fr && !en) return null;
+    const li = ar ? LET_AR.indexOf(ar[1]) : fr ? LET_FR.indexOf(fr[1] === "Re" ? "Ré" : fr[1]) : LET_EN.indexOf(en[0]);
     const tl = (li + LETSTEP[semis]) % 7;
     const diff = mod(rootPc + semis - NAT[tl] + 6, 12) - 6;
     if (Math.abs(diff) > 2) return null;
     const uni = /[♭♯]/.test(rootName) || spell.uni;
     const acc = diff > 0 ? (uni ? "♯" : "#").repeat(diff) : (uni ? "♭" : "b").repeat(-diff);
-    return (fr ? LET_FR : LET_EN)[tl] + acc;
+    return (ar ? LET_AR : fr ? LET_FR : LET_EN)[tl] + acc;
   }
   function chord(pc, q, o) {
     o = o || {};
@@ -104,7 +105,7 @@
     const off = (W - kb.width) / 2;
     const H = y0 + wh + (o.sub ? 44 : 32);
     const all = [lh].concat(rh).join(" ");
-    let s = `<svg class="pchord" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Accord ${esc(o.label || "")} au piano" data-pm="${all}" data-arp="1">`;
+    let s = `<svg class="pchord" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="أكورد ${esc(o.label || "")} على البيانو" data-pm="${all}" data-arp="1">`;
     s += `<text x="${W / 2}" y="15" text-anchor="middle" font-size="14" font-weight="700" fill="#2B1B0E">${esc(o.label || name(pc))}</text>`;
     s += `<g transform="translate(${off} 0)">${kb.svg}</g>`;
     const rn = name(pc);
@@ -137,7 +138,7 @@
     }
     const kb = keyboard({ from, to, ww, wh, marks, box: o.box, y0, c4: true });
     const W = kb.width, H = y0 + wh + 16;
-    return `<svg class="pscale" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gamme sur le clavier">${kb.svg}</svg>`;
+    return `<svg class="pscale" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="السلّم على لوحة المفاتيح">${kb.svg}</svg>`;
   }
 
   // ---------- Son de piano (synthèse simple) ----------
@@ -199,8 +200,8 @@
     const g = document.createElement("div");
     g.className = "seg inst";
     g.setAttribute("role", "group");
-    g.setAttribute("aria-label", "Instrument");
-    g.innerHTML = `<button type="button" data-inst="guitar">🎸 Guitare</button><button type="button" data-inst="piano">🎹 Piano</button>`;
+    g.setAttribute("aria-label", "الآلة");
+    g.innerHTML = `<button type="button" data-inst="guitar">🎸 غيتار</button><button type="button" data-inst="piano">🎹 بيانو</button>`;
     bar.insertBefore(g, bar.querySelector(".switch"));
     g.addEventListener("click", (e) => { const b = e.target.closest("[data-inst]"); if (b) set(b.dataset.inst); });
     apply();

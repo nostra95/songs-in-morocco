@@ -8,6 +8,8 @@ echo "Site à jour : $(git log -1 --format='%h %s')"
 cd deploy
 mkdir -p "${SONGS_DATA:-../../songs-data}"
 docker compose up -d api >/dev/null
+# Séparation voix / musique du Labo (la première construction télécharge environ 400 Mo)
+docker compose up -d --build stems >/dev/null
 docker compose restart api >/dev/null
 # redémarrer songs-web relit nginx.conf (un simple reload garde l'ancien fichier après un git pull)
 docker restart songs-web >/dev/null && echo "Sauvegarde Voix : OK"

@@ -26,6 +26,27 @@ services:
       - ./api.py:/app/api.py:ro
       - ${SONGS_DATA:-../../songs-data}:/data
 
+  # Labo : séparation voix / musique et notes chantées (voir stems/). Pas de réseau : il lit et écrit dans songs-data/stems
+  stems:
+    build: ./stems
+    image: songs-stems
+    container_name: songs-stems
+    restart: unless-stopped
+    user: "1000:1000"
+    network_mode: none
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 3                            # garde un cœur pour le reste du serveur
+    cpu_shares: 256                    # et cède la place dès qu'un autre service travaille
+    mem_limit: 3g
+    environment:
+      - DATA_DIR=/data
+      - THREADS=3
+    volumes:
+      - ${SONGS_DATA:-../../songs-data}:/data
+
   # Tunnel rapide : adresse https://xxxx.trycloudflare.com (change à chaque redémarrage du conteneur)
   tunnel:
     image: cloudflare/cloudflared:latest

@@ -45,20 +45,21 @@
   drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
   async function loadFile(f) {
     try {
-      progress(.02, "Lecture du fichier…");
+      progress(.02, "قراءة الملف…");
+      if (window.Stems) window.Stems.offer(f, f.name.replace(/\.[^.]+$/, ""));
       await audio();
       const buf = await ctx.decodeAudioData(await f.arrayBuffer());
       await analyzeBuffer(buf, f.name.replace(/\.[^.]+$/, ""), URL.createObjectURL(f), f.name + ":" + f.size);
-    } catch (err) { fail("Impossible de lire ce fichier (" + (err && err.message ? err.message : err) + "). Essaie un MP3, M4A, WAV ou OGG."); }
+    } catch (err) { fail("تعذّرت قراءة هذا الملف (" + (err && err.message ? err.message : err) + "). جرّب ملف MP3 أو M4A أو WAV أو OGG."); }
   }
 
   // ---------- YouTube : lecteur intégré + capture du son dans le navigateur ----------
   const ytId = (u) => { const m = String(u).trim().match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/) || String(u).trim().match(/^([\w-]{11})$/); return m ? m[1] : null; };
   $("lab-yt-go").addEventListener("click", () => {
     const id = ytId($("lab-yt-url").value);
-    if (!id) { $("lab-yt-msg").textContent = "Lien YouTube non reconnu. Colle l'adresse de la vidéo (youtube.com/watch?v=… ou youtu.be/…)."; return; }
+    if (!id) { $("lab-yt-msg").textContent = "رابط يوتيوب غير معروف. الصق عنوان الفيديو (youtube.com/watch?v=… أو youtu.be/…)."; return; }
     $("lab-yt-msg").textContent = "";
-    $("lab-yt-frame").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="Vidéo YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    $("lab-yt-frame").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="فيديو يوتيوب" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
     $("lab-yt-cap").hidden = false;
     $("lab-yt-cap").dataset.id = id;
   });
@@ -69,13 +70,13 @@
     let stream;
     try {
       if (kind === "tab") {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) throw new Error("ce navigateur ne sait pas capter le son d'un onglet (utilise Chrome ou Edge sur ordinateur, ou le micro)");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) throw new Error("هذا المتصفّح لا يستطيع التقاط صوت تبويب (استعمل Chrome أو Edge على الحاسوب، أو الميكروفون)");
         stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, preferCurrentTab: true, selfBrowserSurface: "include", systemAudio: "include" });
-        if (!stream.getAudioTracks().length) { stream.getTracks().forEach((t) => t.stop()); throw new Error("aucun son partagé : dans la fenêtre de partage, choisis cet onglet et coche « Partager aussi l'audio de l'onglet »"); }
+        if (!stream.getAudioTracks().length) { stream.getTracks().forEach((t) => t.stop()); throw new Error("لم تتمّ مشاركة أيّ صوت: في نافذة المشاركة، اختر هذا التبويب وفعّل «مشاركة صوت التبويب أيضاً»"); }
       } else {
         stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       }
-    } catch (err) { $("lab-yt-msg").textContent = "Capture impossible : " + (err && err.message ? err.message : err); return; }
+    } catch (err) { $("lab-yt-msg").textContent = "تعذّر الالتقاط: " + (err && err.message ? err.message : err); return; }
     const src = ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks()));
     const sp = ctx.createScriptProcessor(4096, 1, 1), mute = ctx.createGain(); mute.gain.value = 0;
     const chunks = []; let n = 0;
@@ -89,7 +90,7 @@
     rec = { stream, src, sp, chunks, kind, id: $("lab-yt-cap").dataset.id };
     stream.getTracks().forEach((t) => t.addEventListener("ended", () => stopCapture()));
     $("lab-rec").hidden = false; $("lab-cap-btns").hidden = true;
-    $("lab-yt-msg").textContent = kind === "tab" ? "Capture en cours : lance la vidéo (au début de la partie à travailler). Arrête quand tu as ce qu'il te faut." : "Le micro écoute : lance la vidéo, le son des haut-parleurs est capté.";
+    $("lab-yt-msg").textContent = kind === "tab" ? "الالتقاط جارٍ: شغّل الفيديو (من بداية الجزء الذي تريد التمرّن عليه)، وأوقف حين تحصل على ما تحتاجه." : "الميكروفون يستمع: شغّل الفيديو، وسيُلتقط صوت مكبّرات الصوت.";
   }
   function stopCapture() {
     if (!rec) return;
@@ -98,11 +99,13 @@
     r.stream.getTracks().forEach((t) => t.stop());
     $("lab-rec").hidden = true; $("lab-cap-btns").hidden = false;
     const n = r.chunks.reduce((s, c) => s + c.length, 0);
-    if (n < ctx.sampleRate * 4) { $("lab-yt-msg").textContent = "Capture trop courte (moins de 4 s) : recommence en laissant jouer la vidéo."; return; }
+    if (n < ctx.sampleRate * 4) { $("lab-yt-msg").textContent = "الالتقاط قصير جداً (أقل من 4 ثوانٍ): أعد المحاولة واترك الفيديو يعمل."; return; }
     const buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
     let o = 0; for (const c of r.chunks) { d.set(c, o); o += c.length; }
     $("lab-yt-msg").textContent = "";
-    analyzeBuffer(buf, "YouTube " + (r.id || ""), URL.createObjectURL(wavBlob(d, ctx.sampleRate)), "yt:" + (r.id || "") + ":" + Math.round(n / ctx.sampleRate));
+    const wav = wavBlob(d, ctx.sampleRate);
+    if (window.Stems) window.Stems.offer(wav, "يوتيوب " + (r.id || ""));
+    analyzeBuffer(buf, "يوتيوب " + (r.id || ""), URL.createObjectURL(wav), "yt:" + (r.id || "") + ":" + Math.round(n / ctx.sampleRate));
   }
   $("lab-cap-tab").addEventListener("click", () => startCapture("tab"));
   $("lab-cap-mic").addEventListener("click", () => startCapture("mic"));
@@ -134,17 +137,17 @@
     $("lab-err").hidden = true; $("lab-out").hidden = true;
     const n = buf.length, ch = buf.numberOfChannels, pcm = new Float32Array(n);
     for (let c = 0; c < ch; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) pcm[i] += d[i] / ch; }
-    if (n / buf.sampleRate < 4) { fail("Morceau trop court : il faut au moins 4 secondes."); return; }
-    progress(.08, "Analyse du maqam et de la mélodie…");
+    if (n / buf.sampleRate < 4) { fail("المقطع قصير جداً: يلزم 4 ثوانٍ على الأقل."); return; }
+    progress(.08, "تحليل المقام واللحن…");
     let r;
-    try { r = await runWorker(pcm, buf.sampleRate); } catch (err) { fail("L'analyse a échoué : " + (err && err.message ? err.message : err)); return; }
-    progress(.94, "Découpage en parties et repérage des ornements…");
+    try { r = await runWorker(pcm, buf.sampleRate); } catch (err) { fail("فشل التحليل: " + (err && err.message ? err.message : err)); return; }
+    progress(.94, "التقسيم إلى أجزاء وتحديد الزخارف…");
     if (song && song.url && song.url !== url) URL.revokeObjectURL(song.url);
     song = build(r, name, url, id, buf.duration);
     audioEl.src = url;
     cur = 0;
     $("lab-prog").hidden = true;
-    if (!song.secs.length) { fail("Pas de mélodie chantée assez nette dans ce morceau (instrumental, ou voix trop noyée). Le maqam détecté est " + r.maqam.lat + " sur " + r.root.fr + "."); return; }
+    if (!song.secs.length) { fail("لا يوجد في هذا المقطع لحن مغنّى واضح بما يكفي (موسيقى آلية، أو صوت مغمور). المقام المكتشف: " + r.maqam.ar + " على " + r.root.fr + "."); return; }
     render();
     $("lab-out").hidden = false;
     $("lab-out").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -293,8 +296,13 @@
     return { name, url, id, dur, r, fps, t0, p, key, tonic, D, names, degOf, tOf, secs };
   }
   const fr = (o) => o.fr;
-  const nameAbs = (c) => { const n = SD.noteName(c); return n.fr + Math.floor((c + 50) / 1200 - 1); }; // ex. Ré4
-  const ORD = ["qarar", "2e", "3e", "4te", "5te", "6te", "7e"];
+  const nameAbs = (c) => { const n = SD.noteName(c); return n.fr + "\u00a0" + Math.floor((c + 50) / 1200 - 1); }; // ex. Ré4
+  const ORD = ["القرار", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة"];
+  const DEG = (i) => (i === 0 ? ORD[0] : "الدرجة " + ORD[i]);
+  const CONF = { haute: "عالية", moyenne: "متوسطة", faible: "ضعيفة" };
+  // عدد + معدود: 1 → مفرد + «واحد»، 2 → مثنى، 3-10 → جمع، 11+ → مفرد منصوب
+  const cnt = (k, one, two, few, many) => (k === 1 ? one : k === 2 ? two : k <= 10 ? k + " " + few : k + " " + many);
+  const dec = (x) => String(x).replace(",", ".");
 
   // ---------- Rendu ----------
   function render() {
@@ -306,26 +314,26 @@
     // transposition à l'octave qui convient à la voix
     let oct = 0; const mid = (vlo + vhi) / 2, smid = (off + ofh) / 2;
     if (smid - mid > 7) oct = -12; else if (mid - smid > 7) oct = 12;
-    const fitTxt = ofh + oct > vhi + .5 ? `monte au-dessus de ta tessiture (${nameAbs((vhi) * 100)}) : prends-la plus bas, ou travaille les aigus à part` :
-      off + oct < vlo - .5 ? `descend sous ta tessiture (${nameAbs(vlo * 100)}) : laisse tomber les notes les plus graves au début` : "tient dans ta tessiture";
+    const fitTxt = ofh + oct > vhi + .5 ? `يصعد فوق مساحة صوتك (${nameAbs((vhi) * 100)}): غنِّه أخفض، أو تمرّن على النغمات العالية وحدها` :
+      off + oct < vlo - .5 ? `ينزل تحت مساحة صوتك (${nameAbs(vlo * 100)}): اترك أخفض النغمات في البداية` : "يقع ضمن مساحة صوتك";
     const orabN = S.secs.reduce((s, x) => s + x.orab.length, 0), vibN = S.secs.reduce((s, x) => s + x.vib.length, 0);
-    const cands = m.candidates.slice(1).map((c) => `${esc(c.lat)} sur ${esc(c.tonic.fr)}`).join(", ");
+    const cands = m.candidates.slice(1).map((c) => `${esc(c.ar)} على ${esc(c.tonic.fr)}`).join("، ");
     $("lab-sum").innerHTML = `
       <div class="lab-sum-top">
-        <div><p class="lab-k">Maqam</p><p class="lab-big">${esc(m.lat)} <span lang="ar" class="ar-t">${esc(m.ar)}</span></p>
-          <p class="lab-sm">qarar <b>${esc(S.names[0].fr)}</b> · confiance ${esc(m.confidence)}${cands ? ` · sinon : ${cands}` : ""}</p></div>
-        <div><p class="lab-k">Tessiture du chant</p><p class="lab-big">${esc(nameAbs(glo + r.tuning.cents))} → ${esc(nameAbs(ghi + r.tuning.cents))}</p>
-          <p class="lab-sm">${oct ? `chantée une octave ${oct < 0 ? "plus bas" : "plus haut"}, elle ` : "elle "}${fitTxt}${vset ? "" : " (tessiture par défaut : règle la tienne dans la page Voix)"}.</p></div>
-        <div><p class="lab-k">Ornements</p><p class="lab-big">${orabN} <small>3orab</small> · ${vibN} <small>vibratos</small></p>
-          <p class="lab-sm">${S.secs.length} parties · ${fmt(S.dur)} · La = ${r.tuning.a4} Hz</p></div>
+        <div><p class="lab-k">المقام</p><p class="lab-big">${esc(m.ar)} <bdi class="lat-t">${esc(m.lat)}</bdi></p>
+          <p class="lab-sm">القرار <b>${esc(S.names[0].fr)}</b> · الثقة ${esc(CONF[m.confidence] || m.confidence)}${cands ? ` · وإلا: ${cands}` : ""}</p></div>
+        <div><p class="lab-k">مساحة الغناء</p><p class="lab-big">${esc(nameAbs(glo + r.tuning.cents))} ← ${esc(nameAbs(ghi + r.tuning.cents))}</p>
+          <p class="lab-sm">${oct ? `إذا غُنّي أوكتافاً ${oct < 0 ? "أخفض" : "أعلى"}، فهو ` : "اللحن "}${fitTxt}${vset ? "" : " (مساحة افتراضية: اضبط مساحتك في صفحة الصوت)"}.</p></div>
+        <div><p class="lab-k">الزخارف</p><p class="lab-big">${orabN} <small>عُرَب</small> · ${vibN} <small>فيبراتو</small></p>
+          <p class="lab-sm">${cnt(S.secs.length, "جزء واحد", "جزءان", "أجزاء", "جزءاً")} · <bdi>${fmt(S.dur)}</bdi> · لا = ${r.tuning.a4} هرتز</p></div>
       </div>
-      <div class="lab-scale"><span class="lab-k">Gamme</span>${S.names.map((n, i) => `<button type="button" class="chip ${(S.tonic + S.D[i]) % 100 ? "qt" : ""}" data-deg="${i}" title="${ORD[i]} degré">${esc(n.fr)}</button>`).join("")}
-        <button type="button" class="btn btn-link mini" id="lab-scale-play">▶ Gamme</button>
-        <a class="lab-link" href="maqamat.html#mq-${esc(m.key)}">Fiche ${esc(m.lat)} →</a></div>
-      <p class="hint">Analyse automatique de la mélodie principale : utile pour s'entraîner, pas infaillible. Si ton oreille ou une source dit autre chose, fais-leur confiance. Jins du bas : ${esc(m.lowerJins || "?")}, jins du haut : ${esc(m.upperJins || "?")}.</p>`;
+      <div class="lab-scale"><span class="lab-k">السلّم</span>${S.names.map((n, i) => `<button type="button" class="chip ${(S.tonic + S.D[i]) % 100 ? "qt" : ""}" data-deg="${i}" title="${DEG(i)}">${esc(n.fr)}</button>`).join("")}
+        <button type="button" class="btn btn-link mini" id="lab-scale-play">▶ السلّم</button>
+        <a class="lab-link" href="maqamat.html#mq-${esc(m.key)}">بطاقة ${esc(m.ar)} ←</a></div>
+      <p class="hint">تحليل آلي للّحن الرئيسي: مفيد للتمرّن، لكنه ليس معصوماً. إن قالت أذنك أو مصدر موثوق شيئاً آخر، فثق بهما. الجنس الأسفل: ${esc(m.lowerJins || "؟")}، الجنس الأعلى: ${esc(m.upperJins || "؟")}.</p>`;
     S.oct = oct;
     $("lab-secs").innerHTML = S.secs.map((s, i) => `<button type="button" class="lab-sec" data-sec="${i}" aria-pressed="${i === cur}">
-      <b>Partie ${s.n}</b><span>${fmt(s.t0 + .25)}–${fmt(s.t1 - .35)}</span><i>${"★".repeat(s.diff)}${"☆".repeat(3 - s.diff)}</i>${bestOf(i) !== null ? `<em>${bestOf(i)} %</em>` : ""}</button>`).join("");
+      <b>الجزء ${s.n}</b><span dir="ltr">${fmt(s.t0 + .25)}–${fmt(s.t1 - .35)}</span><i>${"★".repeat(s.diff)}${"☆".repeat(3 - s.diff)}</i>${bestOf(i) !== null ? `<em>${bestOf(i)}٪</em>` : ""}</button>`).join("");
     drawOverview();
     renderSection();
   }
@@ -343,23 +351,23 @@
     const tips = [];
     s.qtUsed.forEach((i) => {
       const dv = s.devs[i].length ? Math.round(median(s.devs[i])) : null;
-      tips.push(`<li><b>Le ${esc(nm(i))} (${ORD[i]})</b> est un quart de ton : vise-le entre ${esc(SD.noteName(S.tonic + S.D[i] - 50).fr)} et ${esc(SD.noteName(S.tonic + S.D[i] + 50).fr)}, sans glisser vers l'un des deux.${dv !== null && Math.abs(dv) >= 12 ? ` Ici, le chanteur le place <b>${dv > 0 ? "+" : ""}${dv} cents</b> ${dv > 0 ? "plus haut" : "plus bas"} que le quart de ton exact : imite sa hauteur, pas celle du piano.` : ""}</li>`);
+      tips.push(`<li><b>${esc(nm(i))} (${DEG(i)})</b> ربع تون: صوّب نحوها بين ${esc(SD.noteName(S.tonic + S.D[i] - 50).fr)} و${esc(SD.noteName(S.tonic + S.D[i] + 50).fr)}، دون أن تنزلق نحو إحداهما.${dv !== null && Math.abs(dv) >= 12 ? ` هنا يضعها المغنّي <b dir="ltr">${dv > 0 ? "+" : ""}${dv} سنت</b> ${dv > 0 ? "أعلى" : "أخفض"} من ربع التون الدقيق: قلّد طبقته هو، لا طبقة البيانو.` : ""}</li>`);
     });
-    if (s.orab.length) tips.push(`<li><b>${s.orab.length} passage${s.orab.length > 1 ? "s" : ""} de 3orab</b> (${s.orab.slice(0, 4).map((o) => fmt(S.tOf(o.a))).join(", ")}) : écoute-${s.orab.length > 1 ? "les" : "le"} à 0,5×, chante-${s.orab.length > 1 ? "les" : "le"} note par note, lentement et juste, puis accélère. Le 3orab vient de la gorge, léger : ne force pas.</li>`);
-    if (s.vib.length) { const rt = median(s.vib.map((v) => v.rate)), dp = median(s.vib.map((v) => v.depth)); tips.push(`<li><b>Vibrato sur ${s.vib.length} note${s.vib.length > 1 ? "s" : ""} tenue${s.vib.length > 1 ? "s" : ""}</b> (≈ ${rt.toFixed(1)} oscillations/s, amplitude ≈ ${Math.round(dp)} cents) : tiens d'abord la note droite et juste, puis laisse le vibrato venir sur la fin.</li>`); }
-    if (s.leaps.length) tips.push(`<li><b>${s.leaps.length} saut${s.leaps.length > 1 ? "s" : ""}</b> (${s.leaps.slice(0, 3).map((l) => `${fmt(S.tOf(l.i))} : ${esc(SD.noteName(l.from).fr)} → ${esc(SD.noteName(l.to).fr)}`).join(" · ")}) : entends la note d'arrivée dans ta tête avant de sauter.</li>`);
-    if (endBest) { const i = +endBest[0]; tips.push(`<li><b>Les phrases se posent sur ${esc(nm(i))}</b> (${i === 0 ? "le qarar : sens ce repos" : ORD[i] + " degré" + (i === 3 || i === 4 ? ", une note d'appui : la mélodie respire avant de continuer" : "")}).</li>`); }
-    if (offs.length) tips.push(`<li><b>Notes hors de la gamme</b> : ${offs.map(([k, f]) => `${esc(k)} (${Math.round(f * 100)} %)`).join(", ")}. Passage vers un autre jins (modulation) ou variante du maqam (ex. Si♭ en descendant dans le Rast) : écoute ce moment à part.</li>`);
-    if (!tips.length) tips.push("<li>Partie simple : concentre-toi sur la justesse des notes tenues et la fin des phrases.</li>");
-    $("lab-sec-t").textContent = `Partie ${s.n} · ${fmt(s.t0 + .25)}–${fmt(s.t1 - .35)}`;
+    if (s.orab.length) tips.push(`<li><b>${cnt(s.orab.length, "مقطع عُرَب واحد", "مقطعا عُرَب", "مقاطع عُرَب", "مقطع عُرَب")}</b> (<bdi>${s.orab.slice(0, 4).map((o) => fmt(S.tOf(o.a))).join("، ")}</bdi>): استمع ${s.orab.length > 1 ? "إليها" : "إليه"} بسرعة 0.5×، ثم ${s.orab.length > 1 ? "غنِّها" : "غنِّه"} نغمة بنغمة، ببطء وبدقّة، ثم أسرِع. العُرَب يأتي من الحلق، خفيفاً: لا تضغط.</li>`);
+    if (s.vib.length) { const rt = median(s.vib.map((v) => v.rate)), dp = median(s.vib.map((v) => v.depth)); tips.push(`<li><b>فيبراتو على ${cnt(s.vib.length, "نغمة ممدودة واحدة", "نغمتين ممدودتين", "نغمات ممدودة", "نغمة ممدودة")}</b> (≈ ${rt.toFixed(1)} اهتزازة/ث، والسعة ≈ ${Math.round(dp)} سنت): امدد النغمة أولاً مستقيمة ودقيقة، ثم دع الفيبراتو يأتي في آخرها.</li>`); }
+    if (s.leaps.length) tips.push(`<li><b>${cnt(s.leaps.length, "قفزة واحدة", "قفزتان", "قفزات", "قفزة")}</b> (${s.leaps.slice(0, 3).map((l) => `<bdi>${fmt(S.tOf(l.i))}</bdi>: ${esc(SD.noteName(l.from).fr)} ← ${esc(SD.noteName(l.to).fr)}`).join(" · ")}): اسمع نغمة الوصول في رأسك قبل أن تقفز.</li>`);
+    if (endBest) { const i = +endBest[0]; tips.push(`<li><b>تستقرّ الجمل على ${esc(nm(i))}</b> (${i === 0 ? "القرار: أحسّ بهذا الاستقرار" : DEG(i) + (i === 3 || i === 4 ? "، نغمة ارتكاز: يتنفّس اللحن قبل أن يكمل" : "")}).</li>`); }
+    if (offs.length) tips.push(`<li><b>نغمات خارج السلّم</b>: ${offs.map(([k, f]) => `${esc(k)} (${Math.round(f * 100)}٪)`).join("، ")}. انتقال إلى جنس آخر (تحويل) أو صيغة من المقام (مثلاً سي♭ في نزول الراست): استمع إلى هذه اللحظة وحدها.</li>`);
+    if (!tips.length) tips.push("<li>جزء بسيط: ركّز على دقّة النغمات الممدودة ونهايات الجمل.</li>");
+    $("lab-sec-t").textContent = `الجزء ${s.n} · \u2066${fmt(s.t0 + .25)}–${fmt(s.t1 - .35)}\u2069`;
     $("lab-sec-info").innerHTML = `
       <div class="lab-stats">
-        <span><b>Tessiture</b> ${esc(nameAbs(s.lo + S.r.tuning.cents))} → ${esc(nameAbs(s.hi + S.r.tuning.cents))}</span>
-        <span><b>Notes les plus chantées</b> ${top.slice(0, 5).map(([i, f]) => `${esc(nm(i))} ${Math.round(f * 100)} %`).join(" · ")}</span>
-        <span><b>Difficulté</b> ${"★".repeat(s.diff)}${"☆".repeat(3 - s.diff)}</span>
+        <span><b>المساحة</b> ${esc(nameAbs(s.lo + S.r.tuning.cents))} ← ${esc(nameAbs(s.hi + S.r.tuning.cents))}</span>
+        <span><b>أكثر النغمات غناءً</b> ${top.slice(0, 5).map(([i, f]) => `${esc(nm(i))} ${Math.round(f * 100)}٪`).join(" · ")}</span>
+        <span><b>الصعوبة</b> ${"★".repeat(s.diff)}${"☆".repeat(3 - s.diff)}</span>
       </div>
-      <h3>Sur quoi te concentrer</h3><ul class="lab-tips">${tips.join("")}</ul>`;
-    $("lab-score").innerHTML = bestOf(cur) !== null ? `<p class="lab-sm">Ton record sur cette partie : <b>${bestOf(cur)} %</b></p>` : "";
+      <h3>على ماذا تركّز</h3><ul class="lab-tips">${tips.join("")}</ul>`;
+    $("lab-score").innerHTML = bestOf(cur) !== null ? `<p class="lab-sm">رقمك القياسي في هذا الجزء: <b>${bestOf(cur)}٪</b></p>` : "";
     drawRoll();
     drawOverview();
   }
@@ -410,7 +418,7 @@
       });
     }
     // ornements
-    s.orab.forEach((o) => { const x0 = X(S.tOf(o.a)), x1 = X(S.tOf(o.b)); g.fillStyle = "rgba(142,68,173,.16)"; g.fillRect(x0, 0, x1 - x0, h - 14); g.fillStyle = "#6c2f8a"; g.fillText("3orab", x0 + 2, 8); });
+    s.orab.forEach((o) => { const x0 = X(S.tOf(o.a)), x1 = X(S.tOf(o.b)); g.fillStyle = "rgba(142,68,173,.16)"; g.fillRect(x0, 0, x1 - x0, h - 14); g.fillStyle = "#6c2f8a"; g.fillText("عُرَب", x0 + 2, 8); });
     s.vib.forEach((v) => { const x0 = X(S.tOf(v.a)), x1 = X(S.tOf(v.b)); g.strokeStyle = "#1565A8"; g.lineWidth = 1.5; g.beginPath(); for (let x = x0; x <= x1; x += 2) g.lineTo(x, h - 9 + Math.sin((x - x0) / 2.2) * 3); g.stroke(); });
     // notes tenues
     s.nts.forEach((nt) => { if (nt.dur < .2) return; const d = S.degOf(nt.c); g.fillStyle = d.far ? "rgba(120,120,120,.35)" : (S.tonic + S.D[d.i]) % 100 ? "rgba(247,201,72,.75)" : "rgba(244,162,97,.6)"; g.fillRect(X(S.tOf(nt.a)), Y(nt.c) - 4, X(S.tOf(nt.b)) - X(S.tOf(nt.a)), 8); });
@@ -457,6 +465,7 @@
 
   async function playSection(sing) {
     const S = song; if (!S) return;
+    if (window.Stems) window.Stems.pause();
     await audio();
     stopAll(true);
     const s = S.secs[cur];
@@ -465,7 +474,7 @@
     audioEl.currentTime = Math.max(0, s.t0);
     try { await audioEl.play(); } catch (e) { /* */ }
     playing = true;
-    $("lab-play").textContent = "■ Stop"; $("lab-play").classList.add("playing");
+    $("lab-play").textContent = "■ إيقاف"; $("lab-play").classList.add("playing");
     if (opt.guide) startGuide(audioEl.currentTime);
     if (opt.drone) startDrone();
     if (sing) singing.t0 = s.t0;
@@ -490,7 +499,7 @@
     stopGuide(); stopDrone();
     if (!keepSing) stopSing();
     if (ctx) Inst.stop();
-    $("lab-play").textContent = "▶ Écouter la partie"; $("lab-play").classList.remove("playing");
+    $("lab-play").textContent = "▶ استمع إلى الجزء"; $("lab-play").classList.remove("playing");
   }
   // guide : la mélodie détectée jouée par un son doux, à la vitesse choisie
   function startGuide(from) {
@@ -537,12 +546,12 @@
     await audio();
     let st;
     try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } }); }
-    catch (err) { $("lab-score").innerHTML = `<p class="lab-warn">Micro indisponible : ${esc(err && err.message ? err.message : err)}</p>`; return; }
+    catch (err) { $("lab-score").innerHTML = `<p class="lab-warn">الميكروفون غير متاح: ${esc(err && err.message ? err.message : err)}</p>`; return; }
     const src = ctx.createMediaStreamSource(st), an = ctx.createAnalyser(); an.fftSize = 2048; src.connect(an);
     singing = { st, src, an, buf: new Float32Array(2048), pts: [] };
     singTrace = [];
-    $("lab-sing").textContent = "■ Finir"; $("lab-sing").classList.add("rec");
-    $("lab-score").innerHTML = `<p class="lab-sm">🎧 Avec un casque, c'est mieux : sinon le micro entend aussi la chanson. Chante avec ${opt.orig ? "la voix originale" : "le guide"} ; ta voix s'affiche en rouge.</p>`;
+    $("lab-sing").textContent = "■ إنهاء"; $("lab-sing").classList.add("rec");
+    $("lab-score").innerHTML = `<p class="lab-sm">🎧 الأفضل مع سمّاعات: وإلا فالميكروفون يسمع الأغنية أيضاً. غنِّ مع ${opt.orig ? "الصوت الأصلي" : "الدليل اللحني"}؛ صوتك يظهر بالأحمر.</p>`;
     playSection(true);
   });
   function sampleMic(t) {
@@ -560,7 +569,7 @@
     if (!singing) return;
     singing.st.getTracks().forEach((x) => x.stop()); try { singing.src.disconnect(); } catch (e) { /* */ }
     singing = null;
-    $("lab-sing").textContent = "🎤 Chanter avec"; $("lab-sing").classList.remove("rec");
+    $("lab-sing").textContent = "🎤 غنِّ معها"; $("lab-sing").classList.remove("rec");
   }
   function finishSing() {
     const S = song, sg = singing; if (!sg) return;
@@ -575,16 +584,16 @@
       if (Math.abs(best) <= 50) hit++;
       if (Math.abs(best) <= 150) { const dg = S.degOf(bc); if (!dg.far) dev[dg.i].push(best); }
     }
-    if (ref < 10) { $("lab-score").innerHTML = `<p class="lab-warn">Pas assez de chant de référence pendant ton passage : relance la partie en entier.</p>`; drawRoll(); return; }
+    if (ref < 10) { $("lab-score").innerHTML = `<p class="lab-warn">الغناء المرجعي غير كافٍ خلال محاولتك: أعد تشغيل الجزء كاملاً.</p>`; drawRoll(); return; }
     const score = Math.round(hit / ref * 100), presence = Math.round(sung / ref * 100);
     const prev = bestOf(cur); if (prev === null || score > prev) store.set(bestKey(cur), score);
     const fb = dev.map((a, i) => [i, a.length >= 6 ? median(a) : null, a.length]).filter(([, m]) => m !== null && Math.abs(m) >= 20).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 4);
-    const verdict = score >= 80 ? "Très juste ! Passe à la partie suivante, ou travaille l'interprétation (ornements, nuances)." : score >= 55 ? "Bien : encore quelques passages à caler. Reprends à 0,75×." : "Reprends à 0,5× avec le guide, note par note, puis augmente la vitesse.";
-    $("lab-score").innerHTML = `<div class="lab-res"><p class="lab-big">${score} %</p><p>de notes justes (à moins d'un quart de ton) · tu as chanté ${presence} % du temps${prev !== null ? ` · record ${Math.max(prev, score)} %` : ""}</p>
+    const verdict = score >= 80 ? "دقيق جداً! انتقل إلى الجزء التالي، أو اشتغل على الأداء (الزخارف، والتلوين)." : score >= 55 ? "جيد: بقيت بعض المقاطع لضبطها. أعد بسرعة 0.75×." : "أعد بسرعة 0.5× مع الدليل اللحني، نغمة بنغمة، ثم زد السرعة.";
+    $("lab-score").innerHTML = `<div class="lab-res"><p class="lab-big">${score}٪</p><p>من النغمات صحيحة (بفارق أقل من ربع تون) · غنّيت ${presence}٪ من الوقت${prev !== null ? ` · الرقم القياسي ${Math.max(prev, score)}٪` : ""}</p>
       <p><b>${verdict}</b></p>
-      ${fb.length ? `<ul class="lab-tips">${fb.map(([i, m]) => `<li>Ton <b>${esc(S.names[i].fr)}</b> (${ORD[i]}) est en moyenne <b>${Math.round(m) > 0 ? "trop haut" : "trop bas"} de ${Math.abs(Math.round(m))} cents</b>${(S.tonic + S.D[i]) % 100 ? " : c'est un quart de ton, écoute-le seul (gamme en haut de page)" : ""}.</li>`).join("")}</ul>` : presence > 40 ? "<p>Aucun degré ne dévie nettement : bravo.</p>" : ""}
-      <p class="lab-sm">Tu chantes à l'octave qui te va : le score compare les notes, quelle que soit l'octave.</p></div>`;
-    const b = document.querySelector(`.lab-sec[data-sec="${cur}"]`); if (b) { let em = b.querySelector("em"); if (!em) { em = document.createElement("em"); b.appendChild(em); } em.textContent = bestOf(cur) + " %"; }
+      ${fb.length ? `<ul class="lab-tips">${fb.map(([i, m]) => `<li>نغمتك <b>${esc(S.names[i].fr)}</b> (${DEG(i)}) في المتوسط <b>${Math.round(m) > 0 ? "أعلى" : "أخفض"} بـ${Math.abs(Math.round(m))} سنت</b>${(S.tonic + S.D[i]) % 100 ? ": إنها ربع تون، استمع إليها وحدها (السلّم في أعلى الصفحة)" : ""}.</li>`).join("")}</ul>` : presence > 40 ? "<p>لا توجد درجة تنحرف بوضوح: أحسنت.</p>" : ""}
+      <p class="lab-sm">غنِّ في الأوكتاف الذي يناسبك: النتيجة تقارن النغمات أيّاً كان الأوكتاف.</p></div>`;
+    const b = document.querySelector(`.lab-sec[data-sec="${cur}"]`); if (b) { let em = b.querySelector("em"); if (!em) { em = document.createElement("em"); b.appendChild(em); } em.textContent = bestOf(cur) + "٪"; }
     drawRoll();
   }
   function yin(b, sr, fmin, fmax) {

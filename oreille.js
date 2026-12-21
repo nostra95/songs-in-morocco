@@ -39,12 +39,12 @@
     if (inst === "piano") await Inst.preload("piano");
     return ctx;
   }
-  const INSTS = { guitar: "Guitare", piano: "Piano", oud: "Oud", qanun: "Qanoun" };
+  const INSTS = { guitar: "غيتار", piano: "بيانو", oud: "عود", qanun: "قانون" };
   let playId = 0;
   function stopSound() { playId++; if (ctx) Inst.stop(); }
 
   // ---------- Noms ----------
-  const N_FR = ["Do", "Do♯", "Ré", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "Sol♯", "La", "Si♭", "Si"];
+  const N_FR = ["دو", "دو♯", "ري", "مي♭", "مي", "فا", "فا♯", "صول", "صول♯", "لا", "سي♭", "سي"];
   const N_EN = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "G♯", "A", "B♭", "B"];
   const pcName = (pc) => (st.fr ? N_FR : N_EN)[mod(pc, 12)];
   const pcBoth = (pc) => `${N_FR[mod(pc, 12)]} (${N_EN[mod(pc, 12)]})`;
@@ -52,26 +52,26 @@
 
   // ---------- Accords ----------
   const Q = {
-    maj: { iv: [0, 4, 7], sym: "", fr: "Majeur", why: "fondamentale + tierce majeure (4 demi-tons) + quinte : stable et lumineux." },
-    min: { iv: [0, 3, 7], sym: "m", fr: "Mineur", why: "fondamentale + tierce mineure (3 demi-tons) + quinte : plus sombre, mélancolique." },
-    dim: { iv: [0, 3, 6], sym: "dim", fr: "Diminué (°)", why: "deux tierces mineures empilées, quinte diminuée : très tendu, il veut se résoudre." },
-    aug: { iv: [0, 4, 8], sym: "aug", fr: "Augmenté (+)", why: "deux tierces majeures empilées, quinte augmentée : flottant, comme en suspens." },
-    dom7: { iv: [0, 4, 7, 10], sym: "7", fr: "Septième (7)", why: "accord majeur + 7e mineure : la tension de la dominante, qui appelle l'accord suivant (le E7 avant Am)." },
-    maj7: { iv: [0, 4, 7, 11], sym: "maj7", fr: "Majeur 7 (maj7)", why: "accord majeur + 7e majeure (un demi-ton sous l'octave) : doux, rêveur, jazzy." },
-    m7: { iv: [0, 3, 7, 10], sym: "m7", fr: "Mineur 7 (m7)", why: "accord mineur + 7e mineure : mineur adouci, souple, très soul." },
-    sus2: { iv: [0, 2, 7], sym: "sus2", fr: "Sus2", why: "pas de tierce, une seconde à la place : ouvert, ni majeur ni mineur." },
-    sus4: { iv: [0, 5, 7], sym: "sus4", fr: "Sus4", why: "pas de tierce, une quarte à la place : suspendu, il « attend » de redescendre sur la tierce." },
+    maj: { iv: [0, 4, 7], sym: "", fr: "ماجور", why: "الأساس + ثالثة كبيرة (4 أنصاف تون) + خامسة: ثابت ومضيء." },
+    min: { iv: [0, 3, 7], sym: "m", fr: "مينور", why: "الأساس + ثالثة صغيرة (3 أنصاف تون) + خامسة: أقتم، حزين." },
+    dim: { iv: [0, 3, 6], sym: "dim", fr: "ناقص (°)", why: "ثالثتان صغيرتان متراكبتان، وخامسة ناقصة: متوتّر جداً، يريد أن يُحلّ." },
+    aug: { iv: [0, 4, 8], sym: "aug", fr: "زائد (+)", why: "ثالثتان كبيرتان متراكبتان، وخامسة زائدة: عائم، كأنه معلَّق." },
+    dom7: { iv: [0, 4, 7, 10], sym: "7", fr: "سابعة (7)", why: "أكورد ماجور + سابعة صغيرة: توتّر الدرجة المسيطرة التي تنادي الأكورد التالي (E7 قبل Am)." },
+    maj7: { iv: [0, 4, 7, 11], sym: "maj7", fr: "ماجور سابعة (maj7)", why: "أكورد ماجور + سابعة كبيرة (نصف تون تحت الأوكتاف): ناعم، حالم، بلون الجاز." },
+    m7: { iv: [0, 3, 7, 10], sym: "m7", fr: "مينور سابعة (m7)", why: "أكورد مينور + سابعة صغيرة: مينور ليّن ومرن، بلون السول." },
+    sus2: { iv: [0, 2, 7], sym: "sus2", fr: "Sus2", why: "بلا ثالثة، وثانية مكانها: مفتوح، لا ماجور ولا مينور." },
+    sus4: { iv: [0, 5, 7], sym: "sus4", fr: "Sus4", why: "بلا ثالثة، ورابعة مكانها: معلَّق، «ينتظر» النزول إلى الثالثة." },
   };
   const chordName = (root, q) => `${pcName(root)}${st.fr && Q[q].sym ? " " : ""}${Q[q].sym}`;
   // Tonalité de La mineur : les accords des grilles Am – G – F – E de la setlist
   const KEY_AM = [
-    { r: 9, q: "min", deg: "i", fn: "l'accord de repos (tonique) : tout revient à lui." },
-    { r: 2, q: "min", deg: "iv", fn: "la sous-dominante mineure : elle s'éloigne doucement de Am." },
-    { r: 4, q: "maj", deg: "V", fn: "la dominante majeure (sol♯ = sensible) : elle appelle le retour à Am. C'est le E de tes grilles Am – G – F – E." },
-    { r: 4, q: "dom7", deg: "V7", fn: "la dominante avec 7e : encore plus de tension vers Am." },
-    { r: 7, q: "maj", deg: "VII", fn: "un ton sous Am : la descente Am – G – F – E commence par lui." },
-    { r: 5, q: "maj", deg: "VI", fn: "l'accord majeur sur la 6e : chaleureux, il prépare souvent le E." },
-    { r: 0, q: "maj", deg: "III", fn: "le relatif majeur de Am : la même couleur que Do majeur, plus lumineux." },
+    { r: 9, q: "min", deg: "i", fn: "أكورد الاستقرار (القرار): كل شيء يعود إليه." },
+    { r: 2, q: "min", deg: "iv", fn: "الدرجة الرابعة المينور: تبتعد بهدوء عن Am." },
+    { r: 4, q: "maj", deg: "V", fn: "الدرجة المسيطرة الماجور (صول# = الحسّاسة): تنادي العودة إلى Am. هو أكورد E في تسلسلاتك Am – G – F – E." },
+    { r: 4, q: "dom7", deg: "V7", fn: "الدرجة المسيطرة مع السابعة: توتّر أكبر نحو Am." },
+    { r: 7, q: "maj", deg: "VII", fn: "تون تحت Am: النزول Am – G – F – E يبدأ به." },
+    { r: 5, q: "maj", deg: "VI", fn: "الأكورد الماجور على السادسة: دافئ، يمهّد غالباً لأكورد E." },
+    { r: 0, q: "maj", deg: "III", fn: "الماجور النسبي لـ Am: لون دو ماجور نفسه، أكثر إشراقاً." },
   ];
 
   // ---------- Maqamat ----------
@@ -84,27 +84,27 @@
   const HOME = { rast: 0, mahur: 0, suznak: 0, bayati: 200, bayati_shuri: 200, hijaz: 200, hijazkar: 0, hijazkar_kurd: 0,
     nahawand: 0, nahawand_h: 0, kurd: 200, saba: 200, sikah: 350, huzam: 350, ajam: 1000, jiharkah: 500, nikriz: 0, nawa_athar: 0, athar_kurd: 0 };
   const SIG = {
-    rast: "Tierce « entre deux » (sur Do : do ré mi½♭ fa) : ni majeure ni mineure, chaleureuse et noble. Le même jins revient sur la quinte, avec une 7e elle aussi demi-bémol.",
-    mahur: "Rast en bas (tierce demi-bémol), mais une vraie 7e majeure en haut : plus brillant que le Rast.",
-    suznak: "Rast en bas, Hijaz sur la quinte (sur Do : sol la♭ si♮ do) : début chaleureux, puis une montée très orientale.",
-    bayati: "Seconde courte de ¾ de ton au départ (sur Ré : ré mi½♭ fa sol) : mineur doux et oriental. La mélodie aime se poser sur la quarte.",
-    bayati_shuri: "Bayati en bas, puis un Hijaz posé sur la quarte : la quinte est abaissée, très émouvant.",
-    hijaz: "Un grand saut d'un ton et demi entre la 2e et la 3e note (sur Ré : ré mi♭ fa♯ sol) : la couleur « orientale » la plus reconnaissable, tendue et nostalgique.",
-    hijazkar: "Deux jins Hijaz l'un sur l'autre (sur Do : do ré♭ mi fa / sol la♭ si do) : la seconde augmentée en bas et en haut.",
-    hijazkar_kurd: "Kurd en bas (sur Do : do ré♭ mi♭ fa), Hijaz en haut (sol la♭ si do) : sombre, puis une montée brillante vers l'octave.",
-    nahawand: "La gamme mineure (sur Do : do ré mi♭ fa sol la♭ si♭), souvent avec la 7e haussée en montant : couleur romantique, proche du mineur occidental.",
-    nahawand_h: "Mineur harmonique : la sensible (si♮ sur Do) crée un saut d'un ton et demi avec la 6e, et mène fort vers le qarar.",
-    kurd: "Un demi-ton juste au-dessus du qarar (sur Ré : ré mi♭ fa sol) : mineur sombre et doux, sans quart de ton. Le maqam dominant de la variété arabe moderne.",
-    saba: "Une 4te abaissée (sur Ré : ré mi½♭ fa sol♭) : la mélodie semble tomber d'un cran au moment de monter. Le maqam le plus triste, il monte peu.",
-    sikah: "Le qarar lui-même est un quart de ton (mi½♭) : la note de repos sonne « entre deux ». Très présent dans le tarab et les chants religieux.",
-    huzam: "Sikah en bas (qarar en quart de ton), puis un Hijaz sur la 3e : quart de ton et seconde augmentée réunis, très coloré.",
-    ajam: "La gamme majeure (sur Si♭ : si♭ do ré mi♭ fa sol la) : lumineux, festif, sans quart de ton.",
-    jiharkah: "Majeur, mais avec une 7e demi-bémol : un majeur « oriental », un peu voilé en haut.",
-    nikriz: "Seconde augmentée entre la 3e et la 4te (sur Do : do ré mi♭ fa♯ sol) : très présent dans la musique populaire.",
-    nawa_athar: "Nikriz en bas, Hijaz en haut : deux secondes augmentées, très dramatique.",
-    athar_kurd: "Kurd sur le qarar puis une 4te augmentée : sombre et dramatique, rare.",
+    rast: "ثالثة «بين بين» (على دو: دو ري مي½♭ فا): لا كبيرة ولا صغيرة، دافئة ونبيلة. والجنس نفسه يعود على الخامسة، بسابعة نصف بيمول هي أيضاً.",
+    mahur: "راست في الأسفل (ثالثة نصف بيمول)، لكن بسابعة كبيرة حقيقية في الأعلى: أكثر إشراقاً من الراست.",
+    suznak: "راست في الأسفل وحجاز على الخامسة (على دو: صول لا♭ سي دو): بداية دافئة، ثم صعود شرقي جداً.",
+    bayati: "ثانية قصيرة من ثلاثة أرباع التون في البداية (على ري: ري مي½♭ فا صول): مينور رقيق وشرقي. ويحبّ اللحن أن يرتكز على الرابعة.",
+    bayati_shuri: "بياتي في الأسفل، ثم حجاز على الرابعة: الخامسة منخفضة، مؤثّر جداً.",
+    hijaz: "قفزة كبيرة من تون ونصف بين النغمتين الثانية والثالثة (على ري: ري مي♭ فا# صول): أشهر لون «شرقي»، متوتّر وحنون.",
+    hijazkar: "جنسا حجاز أحدهما فوق الآخر (على دو: دو ري♭ مي فا / صول لا♭ سي دو): الثانية الزائدة في الأسفل وفي الأعلى.",
+    hijazkar_kurd: "كرد في الأسفل (على دو: دو ري♭ مي♭ فا)، وحجاز في الأعلى (صول لا♭ سي دو): قاتم، ثم صعود لامع نحو الجواب.",
+    nahawand: "السلّم المينور (على دو: دو ري مي♭ فا صول لا♭ سي♭)، غالباً بسابعة مرفوعة في الصعود: لون رومانسي، قريب من المينور الغربي.",
+    nahawand_h: "المينور الهارموني: الحسّاسة (سي على دو) تصنع قفزة تون ونصف مع السادسة، وتقود بقوة إلى القرار.",
+    kurd: "نصف تون فوق القرار مباشرة (على ري: ري مي♭ فا صول): مينور قاتم ورقيق، بلا ربع تون. المقام الغالب في الأغنية العربية الحديثة.",
+    saba: "رابعة منخفضة (على ري: ري مي½♭ فا صول♭): يبدو اللحن كأنه يسقط درجة لحظة يهمّ بالصعود. أحزن المقامات، ولا يصعد كثيراً.",
+    sikah: "القرار نفسه ربع تون (مي½♭): نغمة الاستقرار تُسمع «بين بين». حاضر بقوة في الطرب والإنشاد الديني.",
+    huzam: "سيكاه في الأسفل (قرار بربع تون)، ثم حجاز على الثالثة: ربع التون والثانية الزائدة معاً، شديد التلوين.",
+    ajam: "السلّم الماجور (على سي♭: سي♭ دو ري مي♭ فا صول لا): مضيء، احتفالي، بلا ربع تون.",
+    jiharkah: "ماجور، لكن بسابعة نصف بيمول: ماجور «شرقي»، مغلَّف قليلاً في الأعلى.",
+    nikriz: "ثانية زائدة بين الثالثة والرابعة (على دو: دو ري مي♭ فا# صول): حاضر بقوة في الموسيقى الشعبية.",
+    nawa_athar: "نكريز في الأسفل وحجاز في الأعلى: ثانيتان زائدتان، درامي جداً.",
+    athar_kurd: "كرد على القرار ثم رابعة زائدة: قاتم ودرامي، نادر.",
   };
-  const mqLabel = (k) => `${MQ[k][1]} · ${MQ[k][0]}`;
+  const mqLabel = (k) => `${MQ[k][0]} · ${MQ[k][1]}`;
   // Noms des notes d'un maqam posé sur un qarar donné (orthographe arabe : une lettre par degré)
   function mqNotes(k, tonic) {
     return SD.spellScale(tonic, MQ[k][2]).map((n) => (st.fr ? n.fr : n.west));
@@ -145,119 +145,119 @@
   }
 
   // ---------- Chansons (maqam sourcé, vidéo sur YouTube) ----------
-  const GENRES = { all: "Tous les styles", eg: "Tarab égyptien", lb: "Libanais", sy: "Syrien", ma: "Tarab marocain", ar: "Variété arabe" };
+  const GENRES = { all: "كل الأنماط", eg: "طرب مصري", lb: "لبناني", sy: "سوري", ma: "طرب مغربي", ar: "منوّعات عربية" };
   const SRC = {
-    ml: (page, label) => [label || "Sami Abu Shumays, maqamlessons.com (analyse phrase par phrase)", "https://maqamlessons.com/analysis/" + page],
-    noon: ["Noon Post, « هيمنة الكرد » (exemples de chansons par maqam)", "https://www.noonpost.com/37687/"],
-    mw: ["Mawdoo3, « شرح مقام الكرد » (liste de chansons en Kurd)", "https://mawdoo3.com/%D8%B4%D8%B1%D8%AD_%D9%85%D9%82%D8%A7%D9%85_%D8%A7%D9%84%D9%83%D8%B1%D8%AF"],
+    ml: (page, label) => [label || "سامي أبو شمّيس، maqamlessons.com (تحليل جملة بجملة)", "https://maqamlessons.com/analysis/" + page],
+    noon: ["نون بوست، «هيمنة الكرد» (أمثلة أغانٍ حسب المقام)", "https://www.noonpost.com/37687/"],
+    mw: ["موضوع، «شرح مقام الكرد» (قائمة أغانٍ من مقام الكرد)", "https://mawdoo3.com/%D8%B4%D8%B1%D8%AD_%D9%85%D9%82%D8%A7%D9%85_%D8%A7%D9%84%D9%83%D8%B1%D8%AF"],
     yt: (id, label) => [label, "https://www.youtube.com/watch?v=" + id],
   };
   const SONGS = [
-    { id: "enta-omri", t: "Enta Omri", ar: "انت عمري", a: "Oum Kalthoum (musique : M. Abdel Wahab)", g: "eg", mq: "kurd", tonic: 900, yt: "mvJOkNKib00",
-      why: "La célèbre introduction est en Kurd sur La : la – si♭ – do – ré – mi – fa – sol. Écoute la phrase d'ouverture qui tourne autour de la et sol, puis monte la, si♭, do, ré : le si♭ un demi-ton au-dessus du qarar donne cette couleur mineure sombre et tendre, sans aucun quart de ton.",
-      src: [["Wikipédia (EN), « Inta Omri » : maqam Kurd", "https://en.wikipedia.org/wiki/Inta_Omri"], SRC.yt("m8fJ5h8td0w", "Partition de l'introduction note par note (Maestro Ahmed Baraou) : « مقام الكرد على لا »")] },
+    { id: "enta-omri", t: "Enta Omri", ar: "انت عمري", a: "Oum Kalthoum (ألحان محمد عبد الوهاب)", g: "eg", mq: "kurd", tonic: 900, yt: "mvJOkNKib00",
+      why: "المقدمة الشهيرة من مقام الكرد على لا: لا – سي♭ – دو – ري – مي – فا – صول. اسمع جملة الافتتاح التي تدور حول لا وصول، ثم تصعد لا، سي♭، دو، ري: سي♭ على بعد نصف تون فوق القرار يعطي هذا اللون المينور القاتم والرقيق، بلا أي ربع تون.",
+      src: [["ويكيبيديا (بالإنجليزية)، «Inta Omri»: مقام الكرد", "https://en.wikipedia.org/wiki/Inta_Omri"], SRC.yt("m8fJ5h8td0w", "نوتة المقدمة نغمة بنغمة (المايسترو أحمد براو): «مقام الكرد على لا»")] },
     { id: "nahr", t: "El Nahr El Khaled", ar: "النهر الخالد", a: "Mohamed Abdel Wahab", g: "eg", mq: "kurd", yt: "OFcq7KMWOKI",
-      why: "Mélodie en Kurd : écoute comme chaque phrase redescend vers le qarar par un demi-ton (la 2de mineure), sans note « entre deux ». C'est ce demi-ton au-dessus de la note de repos qui distingue le Kurd du Nahawand (un ton entier) et du Bayati (¾ de ton).",
+      why: "لحن من مقام الكرد: اسمع كيف تنزل كل جملة إلى القرار بنصف تون (الثانية الصغيرة)، بلا نغمة «بين بين». نصف التون هذا فوق نغمة الاستقرار هو ما يميّز الكرد عن النهاوند (تون كامل) وعن البياتي (ثلاثة أرباع التون).",
       src: [SRC.noon] },
     { id: "bahlam", t: "Bahlam Bik", ar: "بحلم بيك", a: "Abdel Halim Hafez", g: "eg", mq: "hijaz", yt: "zvSVQzCl8ec",
-      why: "Le Hijaz s'entend dès que la mélodie monte du qarar : petite seconde, puis un grand saut d'un ton et demi (ré – mi♭ – fa♯ sur Ré). Ce saut, typique des musiques orientales, donne la tension douce-amère de la chanson.",
+      why: "يُسمع الحجاز ما إن يصعد اللحن من القرار: ثانية صغيرة، ثم قفزة كبيرة من تون ونصف (ري – مي♭ – فا♯ على ري). هذه القفزة، المميّزة للموسيقى الشرقية، تعطي الأغنية توتّرها الحلو المرّ.",
       src: [SRC.noon] },
-    { id: "ghannili", t: "Ghannili Shwaya Shwaya", ar: "غنيلي شوي شوي", a: "Oum Kalthoum (musique : Zakariya Ahmad)", g: "eg", mq: "suznak", yt: "Ik9I7OZr5x8",
-      why: "Famille Rast : le bas est un Rast (tierce demi-bémol, mi½♭ sur Do), mais quand la mélodie monte au-dessus de la quinte, elle prend un Hijaz (la♭ puis si♮ sur Do) au lieu du Rast supérieur. C'est ce Hijaz sur la quinte qui fait le Suznak. MaqamWorld la donne comme exemple de Suznak (1945) ; maqamlessons la range parmi les chansons de la famille Rast.",
-      src: [["MaqamWorld, page Suznak (exemple : « Ghannili Shwayy », 1945)", "https://www.maqamworld.com/en/maqam/suznak.php"], SRC.ml("rast.html", "maqamlessons.com : page Rast (« Ghannili Shwayya »)")], avoid: ["rast", "mahur"] },
+    { id: "ghannili", t: "Ghannili Shwaya Shwaya", ar: "غنيلي شوي شوي", a: "Oum Kalthoum (ألحان زكريا أحمد)", g: "eg", mq: "suznak", yt: "Ik9I7OZr5x8",
+      why: "عائلة الراست: الأسفل جنس راست (ثالثة نصف بيمول، مي½♭ على دو)، لكن حين يصعد اللحن فوق الخامسة يأخذ جنس حجاز (لا♭ ثم سي♮ على دو) بدل الراست الأعلى. هذا الحجاز على الخامسة هو ما يصنع السوزناك. يذكرها MaqamWorld مثالاً على السوزناك (1945)، ويضعها maqamlessons بين أغاني عائلة الراست.",
+      src: [["MaqamWorld، صفحة السوزناك (مثال: «غنيلي شوي»، 1945)", "https://www.maqamworld.com/en/maqam/suznak.php"], SRC.ml("rast.html", "maqamlessons.com: صفحة الراست («غنيلي شوي»)")], avoid: ["rast", "mahur"] },
     { id: "lissa", t: "Lessa Faker", ar: "لسه فاكر", a: "Oum Kalthoum", g: "eg", mq: "ajam", yt: "Zp9g7sZ6guY",
-      why: "Le début et la fin sont en Ajam (gamme majeure). Au milieu, la mélodie voyage : Hijaz et Bayati sur la quinte, un passage en Saba, puis le retour à l'Ajam, souvent annoncé par une 6te haussée. Le maqam principal est celui où la chanson commence et se termine : l'Ajam.",
+      why: "البداية والنهاية من مقام العجم (السلّم الماجور). وفي الوسط يسافر اللحن: حجاز وبياتي على الخامسة، ومقطع من الصبا، ثم العودة إلى العجم، وكثيراً ما تمهّد لها سادسة مرفوعة. المقام الأساسي هو الذي تبدأ به الأغنية وتنتهي: العجم.",
       src: [SRC.ml("lissafakir.html")] },
     { id: "baeed", t: "Ba'id Annak", ar: "بعيد عنك", a: "Oum Kalthoum", g: "eg", mq: "bayati", tonic: 900, yt: "5jyhKjwbSQA",
-      why: "Bayati sur La : la – si½♭ – do – ré. La 2de, trop basse pour un si, trop haute pour un si♭, est la signature du Bayati. La chanson alterne entre le Bayati sur le qarar et un Nahawand posé sur la quarte (ré), avec des montées en Ajam sur la 6e.",
-      src: [SRC.ml("ba3eed3annak.html"), SRC.yt("0nuNpXqxFeI", "Partition note par note (Maestro Ahmed Baraou) : « مقام البياتي على لا »")] },
+      why: "بياتي على لا: لا – سي½♭ – دو – ري. الثانية، أخفض من سي وأعلى من سي♭، هي توقيع البياتي. تتنقّل الأغنية بين البياتي على القرار ونهاوند على الرابعة (ري)، مع صعود إلى العجم على السادسة.",
+      src: [SRC.ml("ba3eed3annak.html"), SRC.yt("0nuNpXqxFeI", "النوتة نغمة بنغمة (المايسترو أحمد براو): «مقام البياتي على لا»")] },
     { id: "nora", t: "Noura Ya Noura", ar: "نورا يا نورا", a: "Farid El Atrache", g: "eg", mq: "bayati", yt: "J0ZWTTnWADY",
-      why: "Farid El Atrache composait beaucoup en Bayati. Ici, le refrain se pose sur le Bayati du qarar (2de de ¾ de ton) ; les couplets montent sur la quarte en Rast ou en Nahawand, et le mawwal reste longtemps en Rast sur la quarte avant de revenir au Bayati.",
-      src: [SRC.ml("bayati.html", "maqamlessons.com : page Bayati (« Nura Nura »)")] },
+      why: "كان فريد الأطرش يلحّن كثيراً من مقام البياتي. هنا تستقرّ اللازمة على بياتي القرار (ثانية من ثلاثة أرباع التون)؛ والكوبليهات تصعد إلى الرابعة راستاً أو نهاونداً، ويبقى الموّال طويلاً في الراست على الرابعة قبل العودة إلى البياتي.",
+      src: [SRC.ml("bayati.html", "maqamlessons.com: صفحة البياتي («نورا يا نورا»)")] },
     { id: "ya-tair", t: "Ya Tayr", ar: "يا طير", a: "Fairouz", g: "lb", mq: "ajam", yt: "U5eLSMTXCUk",
-      why: "Mélodie en Ajam, c'est-à-dire en majeur : toutes les notes se jouent au piano, la tierce est franchement majeure. C'est cette clarté, sans tension orientale, qui donne le côté chant d'oiseau lumineux.",
+      why: "لحن من مقام العجم، أي ماجور: كل النغمات تُعزف على البيانو، والثالثة كبيرة صريحة. هذا الصفاء، بلا توتّر شرقي، هو ما يعطيها طابع تغريد الطير المضيء.",
       src: [SRC.noon] },
     { id: "sallimli", t: "Sallimli Alayh", ar: "سلملي عليه", a: "Fairouz", g: "lb", mq: "bayati", yt: "a7G6jXr65Ek",
-      why: "Bayati : écoute la note juste au-dessus du qarar, plus basse qu'au piano (¾ de ton). La mélodie oscille entre le qarar et la quarte, le mouvement typique du Bayati.",
+      why: "بياتي: اسمع النغمة التي فوق القرار مباشرة، أخفض مما على البيانو (ثلاثة أرباع التون). يتأرجح اللحن بين القرار والرابعة، وهي الحركة المميّزة للبياتي.",
       src: [SRC.noon] },
     { id: "nassam", t: "Nassam Alayna El Hawa", ar: "نسّم علينا الهوى", a: "Fairouz", g: "lb", mq: "kurd", yt: "PY1Ue0ykOrA",
-      why: "Kurd : la mélodie retombe sur le qarar par un demi-ton, sans quart de ton, ce qui donne la nostalgie douce de la chanson. Compare avec le Bayati : la même descente y est plus large (¾ de ton) et plus « orientale ».",
+      why: "كرد: يعود اللحن إلى القرار بنصف تون، بلا ربع تون، وهذا ما يعطي الأغنية حنينها الهادئ. قارن بالبياتي: النزول نفسه فيه أوسع (ثلاثة أرباع التون) وأكثر «شرقية».",
       src: [SRC.mw] },
     { id: "ana-la-habibi", t: "Ana La Habibi", ar: "أنا لحبيبي", a: "Fairouz", g: "lb", mq: "kurd", yt: "5UAMf21kPk4",
-      why: "Kurd : petite seconde (un demi-ton) juste au-dessus de la note de repos, puis une gamme mineure. Pas de saut oriental ni de quart de ton : c'est la simplicité du Kurd.",
+      why: "كرد: ثانية صغيرة (نصف تون) فوق نغمة الاستقرار مباشرة، ثم سلّم مينور. لا قفزة شرقية ولا ربع تون: هذه هي بساطة الكرد.",
       src: [SRC.mw] },
     { id: "mal-sham", t: "Ya Mal El Sham", ar: "يا مال الشام", a: "Sabah Fakhri", g: "sy", mq: "rast", yt: "xM4ZHV8P2g0",
-      why: "Un classique alépin en Rast (en Syrie, on dit : « si ta nuit doit être longue, chante en Rast »). Tierce demi-bémol au-dessus du qarar, appuis sur la quinte : écoute la tierce du refrain, ni majeure ni mineure.",
-      src: [SRC.ml("rast.html", "maqamlessons.com : page Rast (« Ya Maal ish-Sham »)")] },
+      why: "من كلاسيكيات حلب في مقام الراست (يقال في سوريا: «إذا طال ليلك فغنِّ راست»). ثالثة نصف بيمول فوق القرار، وارتكاز على الخامسة: اسمع ثالثة اللازمة، لا كبيرة ولا صغيرة.",
+      src: [SRC.ml("rast.html", "maqamlessons.com: صفحة الراست («يا مال الشام»)")] },
     { id: "lamma-bada", t: "Lamma Bada Yatathanna", ar: "لما بدا يتثنى", a: "Sabah Fakhri", g: "sy", mq: "nahawand", yt: "-FT2x_HFJAc",
-      why: "Muwashshah en Nahawand (rythme samai thaqil à 10 temps). C'est une couleur mineure, avec une 7e haussée qui mène au qarar (mineur harmonique). Aucun quart de ton : la mélodie se joue entièrement au piano.",
-      src: [["Wikipédia (EN), « Lamma Bada Yatathanna » : maqam Nahawand", "https://en.wikipedia.org/wiki/Lamma_Bada_Yatathanna"]] },
+      why: "موشّح من مقام النهاوند (إيقاع سماعي ثقيل من 10 ضربات). لون مينور، مع سابعة مرفوعة تقود إلى القرار (المينور الهارموني). لا ربع تون فيه: يُعزف اللحن كاملاً على البيانو.",
+      src: [["ويكيبيديا (بالإنجليزية)، «Lamma Bada Yatathanna»: مقام النهاوند", "https://en.wikipedia.org/wiki/Lamma_Bada_Yatathanna"]] },
     { id: "jadaka", t: "Jadaka El Ghaith", ar: "جادك الغيث", a: "Sabah Fakhri", g: "sy", mq: "huzam", yt: "MWyo0R88Oug",
-      why: "Famille Sikah : le qarar lui-même est un quart de ton (mi½♭). Écoute le grand saut d'un ton et demi juste au-dessus de la 3e (un jins Hijaz posé sur la 3e) : c'est ce Hijaz qui fait du Sikah un Huzam. La fin de chaque couplet revient se poser sur le qarar « entre deux ».",
-      src: [SRC.yt("79_uX5-Hjvg", "MuSikah (fiche du muwashshah) : « Maqam Huzam (famille Sikah) »"), SRC.ml("sikah.html", "maqamlessons.com : analyse Sikah 1 / Hijaz 3")], avoid: ["sikah"] },
+      why: "عائلة السيكاه: القرار نفسه ربع تون (مي½♭). اسمع القفزة الكبيرة من تون ونصف فوق الثالثة (جنس حجاز على الثالثة): هذا الحجاز هو ما يجعل السيكاه هزاماً. وتعود نهاية كل مقطع لتستقرّ على القرار «بين بين».",
+      src: [SRC.yt("79_uX5-Hjvg", "MuSikah (بطاقة الموشّح): «مقام الهزام (عائلة السيكاه)»"), SRC.ml("sikah.html", "maqamlessons.com: تحليل سيكاه على الأولى / حجاز على الثالثة")], avoid: ["sikah"] },
     { id: "yamurru", t: "Yamurru Ujban", ar: "يمر عجبا", a: "Sabah Fakhri", g: "sy", mq: "kurd", yt: "DLYHDzaWU_E",
-      why: "Kurd : un demi-ton juste au-dessus du qarar, aucune note « entre deux », et un Nahawand sur la quarte. Les phrases redescendent se poser sur le qarar par ce demi-ton. MaqamWorld et Mawdoo3 la classent en Kurd ; la fiche MuSikah parle de Hijazkar Kurd, la variante ancienne du Kurd avec une sensible vers l'octave.",
-      src: [["MaqamWorld, page Kurd (exemple : « Yamurru 'Ujuban »)", "https://www.maqamworld.com/en/maqam/kurd.php"], SRC.mw, SRC.yt("c5pi-SOlXQc", "MuSikah (fiche du muwashshah) : « Maqam Hijaz-Kar Kurd (famille Kurd) »")], avoid: ["hijazkar_kurd"] },
+      why: "كرد: نصف تون فوق القرار مباشرة، بلا أي نغمة «بين بين»، ونهاوند على الرابعة. تنزل الجمل لتستقرّ على القرار بنصف التون هذا. يصنّفها MaqamWorld وموضوع في الكرد؛ وبطاقة MuSikah تذكر حجاز كار كرد، وهو الشكل القديم للكرد بحسّاسة نحو الجواب.",
+      src: [["MaqamWorld، صفحة الكرد (مثال: «يمرّ عجباً»)", "https://www.maqamworld.com/en/maqam/kurd.php"], SRC.mw, SRC.yt("c5pi-SOlXQc", "MuSikah (بطاقة الموشّح): «مقام حجاز كار كرد (عائلة الكرد)»")], avoid: ["hijazkar_kurd"] },
     { id: "yalli", t: "Yalli Ta'abna Snin Fi Hawah", ar: "يلي تعبنا سنين في هواه", a: "George Wassouf", g: "sy", mq: "sikah", yt: "dCaditHErFw",
-      why: "Sikah : la note de repos est elle-même un quart de ton. La voix de Wassouf finit ses phrases sur une note qui semble légèrement « fausse » au piano : c'est le qarar du Sikah, entre mi♭ et mi.",
+      why: "سيكاه: نغمة الاستقرار نفسها ربع تون. ينهي صوت وسوف جمله على نغمة تبدو «نشازاً» قليلاً على البيانو: إنها قرار السيكاه، بين مي♭ ومي.",
       src: [SRC.noon] },
     { id: "zidini", t: "Zidini Ishqan", ar: "زيديني عشقا", a: "Kadim Al Sahir", g: "ar", mq: "nahawand", yt: "ACXtwSqQOxw",
-      why: "Nahawand : une gamme mineure, ample et romantique, sans quart de ton. La mélodie monte en mineur et la 7e haussée revient souvent vers le qarar, une couleur proche de la musique classique occidentale.",
+      why: "نهاوند: سلّم مينور واسع ورومانسي، بلا ربع تون. يصعد اللحن مينوراً، وتعود السابعة المرفوعة كثيراً نحو القرار، وهو لون قريب من الموسيقى الكلاسيكية الغربية.",
       src: [SRC.noon] },
     { id: "amaken", t: "Al Amaken", ar: "الأماكن", a: "Mohammed Abdu", g: "ar", mq: "saba", yt: "DRBUHKmElkY",
-      why: "Saba : la 4te est abaissée, la mélodie semble « tomber » au moment où elle devrait monter. C'est le maqam de la plainte et de la nostalgie, et la chanson reste dans le grave du maqam, comme le Saba le veut.",
+      why: "صبا: الرابعة منخفضة، فيبدو اللحن كأنه «يسقط» في اللحظة التي ينبغي أن يصعد فيها. إنه مقام الشكوى والحنين، وتبقى الأغنية في الجزء المنخفض من المقام، كما يقتضي الصبا.",
       src: [SRC.noon] },
     { id: "3daqat", t: "3 Daqat", ar: "ثلاث دقات", a: "Abu ft. Yousra", g: "ar", mq: "ajam", yt: "ejvpVhvKesM",
-      why: "Ajam, c'est-à-dire la gamme majeure : la tierce majeure franche et l'absence de tension orientale donnent ce côté joyeux et dansant. Une des chansons arabes les plus écoutées, la preuve qu'un succès peut sortir du Kurd.",
+      why: "عجم، أي السلّم الماجور: الثالثة الكبيرة الصريحة وغياب التوتّر الشرقي يعطيانها هذا الطابع المرح الراقص. من أكثر الأغاني العربية استماعاً، ودليل على أن النجاح لا يحتاج إلى ربع تون.",
       src: [SRC.noon] },
     { id: "waed", t: "Waed Menni", ar: "وعد مني", a: "Rahma Riad", g: "ar", mq: "bayati", yt: "qqVsf_k1yN8",
-      why: "Bayati : la 2de au-dessus du qarar est un ¾ de ton, plus basse qu'au piano. C'est cette note qui donne à la chanson sa couleur orientale, sur une production pop.",
+      why: "بياتي: الثانية فوق القرار ثلاثة أرباع التون، أخفض مما على البيانو. هذه النغمة هي ما يعطي الأغنية لونها الشرقي، فوق إنتاج بوب.",
       src: [SRC.noon] },
     { id: "sattar", t: "Ya Sattar", ar: "يا ستار", a: "Mohamed Hamaki", g: "ar", mq: "bayati", yt: "FBo8LCQqODQ",
-      why: "Bayati dans la pop égyptienne : écoute la note juste au-dessus du qarar, un peu basse. Le refrain s'appuie sur la quarte puis redescend au qarar, le chemin classique du Bayati.",
+      why: "بياتي في البوب المصري: اسمع النغمة التي فوق القرار مباشرة، منخفضة قليلاً. ترتكز اللازمة على الرابعة ثم تنزل إلى القرار، وهو الطريق الكلاسيكي للبياتي.",
       src: [SRC.noon] },
     { id: "harramt", t: "Harramt Ahebbak", ar: "حرمت أحبك", a: "Warda", g: "ar", mq: "hijazkar", yt: "JG7fhlJO3X4",
-      why: "La chanson s'ouvre et se ferme en Hijazkar (le Hijaz sur l'octave, avec une 7e majeure). Au milieu, Warda descend en Nikriz sur la quarte, puis en Hijaz sur le qarar, avec un Nahawand marqué sur la quarte dans les couplets.",
+      why: "تفتتح الأغنية وتُختم بالحجاز كار (الحجاز على الجواب، بسابعة كبيرة). وفي الوسط تنزل وردة إلى النكريز على الرابعة، ثم إلى الحجاز على القرار، مع نهاوند واضح على الرابعة في الكوبليهات.",
       src: [SRC.ml("hijazandhijazkar.html")], avoid: ["hijaz"] },
     { id: "mabrouk", t: "Mabrouk", ar: "مبروك", a: "Balqees", g: "ar", mq: "hijaz", yt: "Rh9M8EBs6bw",
-      why: "Hijaz : le grand saut d'un ton et demi entre la 2e et la 3e note de la mélodie. C'est le son « oriental » que tout le monde reconnaît.",
+      why: "حجاز: القفزة الكبيرة من تون ونصف بين النغمتين الثانية والثالثة من اللحن. إنه الصوت «الشرقي» الذي يعرفه الجميع.",
       src: [SRC.noon] },
     { id: "ma-ana", t: "Ma Ana Illa Bashar", ar: "ما أنا إلا بشر", a: "Abdelwahab Doukkali", g: "ma", mq: "rast", tonic: 500, yt: "QIkuxDfUVW4",
-      why: "Rast sur Fa : fa – sol – la½♭ – si♭ – do – ré – mi½♭ – fa. Le la demi-bémol (la tierce) n'existe pas au piano. Écoute « ما أنا إلا بشر » qui part de fa et sol : quand la mélodie touche le la, il sonne « entre deux ». En descendant, le mi devient un vrai mi♭, comme le veut le Rast.",
-      src: [SRC.yt("WfG3Ii752hk", "Partition note par note (Maestro Ahmed Baraou) : « مقام الراست على فا »")] },
+      why: "راست على فا: فا – صول – لا½♭ – سي♭ – دو – ري – مي½♭ – فا. لا نصف البيمول (الثالثة) غير موجودة على البيانو. اسمع «ما أنا إلا بشر» التي تنطلق من فا وصول: حين يلمس اللحن لا، تُسمع «بين بين». وفي النزول تصير مي مي♭ حقيقية، كما يقتضي الراست.",
+      src: [SRC.yt("WfG3Ii752hk", "النوتة نغمة بنغمة (المايسترو أحمد براو): «مقام الراست على فا»")] },
     { id: "marsoul", t: "Marsoul El Hob", ar: "مرسول الحب", a: "Abdelwahab Doukkali", g: "ma", mq: "bayati", tonic: 700, yt: "9ERqo9x2zJc",
-      why: "Bayati sur Sol : sol – la½♭ – si♭ – do – ré – mi♭ – fa. L'introduction tourne autour de sol et du la demi-bémol juste au-dessus, une seconde de ¾ de ton. C'est la signature du Bayati, le maqam le plus chanté.",
-      src: [SRC.yt("sNlfwqG5x0M", "Partition note par note (Maestro Ahmed Baraou) : « مقام البياتي على صول »")] },
+      why: "بياتي على صول: صول – لا½♭ – سي♭ – دو – ري – مي♭ – فا. تدور المقدمة حول صول ولا نصف البيمول التي فوقها، وهي ثانية من ثلاثة أرباع التون. هذا توقيع البياتي، أكثر المقامات غناءً.",
+      src: [SRC.yt("sNlfwqG5x0M", "النوتة نغمة بنغمة (المايسترو أحمد براو): «مقام البياتي على صول»")] },
     { id: "waqtach", t: "Waqtach Tghanni Ya Qalbi", ar: "وقتاش تغني يا قلبي", a: "Mohamed El Hayani", g: "ma", mq: "rast", tonic: 0, yt: "ClgDRv8Kdqc",
-      why: "Rast sur Do : do – ré – mi½♭ – fa – sol – la – si½♭. L'introduction joue mi½♭, fa, sol, fa, mi, ré, do autour de cette tierce « entre deux ». Un passage module en Suznak (la♭ et si♮ en haut) avant de revenir au Rast.",
-      src: [SRC.yt("A72uHmjRKy0", "Partition note par note (Maestro Ahmed Baraou) : « مقام الراست على دو » + passage Suznak")] },
+      why: "راست على دو: دو – ري – مي½♭ – فا – صول – لا – سي½♭. تعزف المقدمة مي½♭، فا، صول، فا، مي، ري، دو حول هذه الثالثة «بين بين». ويتحوّل مقطع إلى السوزناك (لا♭ وسي♮ في الأعلى) قبل العودة إلى الراست.",
+      src: [SRC.yt("A72uHmjRKy0", "النوتة نغمة بنغمة (المايسترو أحمد براو): «مقام الراست على دو» + مقطع سوزناك")] },
   ];
 
   // ---------- Exercices et niveaux ----------
   const MODES = {
-    nc: [["notes", "Notes"], ["chords", "Accords"]],
-    mq: [["gen", "Extraits générés"], ["songs", "Chansons"]],
+    nc: [["notes", "النغمات"], ["chords", "الأكوردات"]],
+    mq: [["gen", "مقاطع مولَّدة"], ["songs", "أغانٍ"]],
   };
   const LEVELS = {
     notes: [
-      { n: 1, t: "Naturelles", d: "Un Do de référence, puis une note blanche (Do à Si) : laquelle ?" },
-      { n: 2, t: "Chromatique", d: "Un Do de référence, puis n'importe laquelle des 12 notes." },
-      { n: 3, t: "Deux octaves", d: "Référence Do, puis une note sur deux octaves : retrouve son nom, quelle que soit l'octave." },
-      { n: 4, t: "Sans référence", d: "Aucune référence : reconnais la note blanche « à froid » (oreille absolue)." },
+      { n: 1, t: "النغمات الطبيعية", d: "دو مرجعية، ثم نغمة بيضاء (من دو إلى سي): أيّها؟" },
+      { n: 2, t: "كروماتيكي", d: "دو مرجعية، ثم أيّ نغمة من النغمات الاثنتي عشرة." },
+      { n: 3, t: "أوكتافان", d: "دو مرجعية، ثم نغمة على مدى أوكتافين: تعرّف على اسمها أيّاً كان الأوكتاف." },
+      { n: 4, t: "بلا مرجع", d: "بلا نغمة مرجعية: تعرّف على النغمة البيضاء «على البارد» (الأذن المطلقة)." },
     ],
     chords: [
-      { n: 1, t: "Maj / min / dim", d: "Majeur, mineur ou diminué ? La couleur de base des accords." },
-      { n: 2, t: "+ 7 et sus4", d: "Majeur, mineur, septième ou sus4." },
-      { n: 3, t: "Enrichis", d: "Neuf couleurs : maj7, m7, 7, dim, aug, sus2, sus4…" },
-      { n: 4, t: "En La mineur", d: "L'accord Am de référence, puis un accord de la tonalité : Am, Dm, E, E7, G, F ou C (les grilles de ta setlist)." },
+      { n: 1, t: "ماجور / مينور / ناقص", d: "ماجور أم مينور أم ناقص؟ اللون الأساسي للأكوردات." },
+      { n: 2, t: "+ 7 وsus4", d: "ماجور، مينور، سابعة أو sus4." },
+      { n: 3, t: "أكوردات موسَّعة", d: "تسعة ألوان: maj7، m7، 7، dim، aug، sus2، sus4…" },
+      { n: 4, t: "في لا مينور", d: "أكورد Am مرجعي، ثم أكورد من السلّم نفسه: Am، Dm، E، E7، G، F أو C (تسلسلات قائمة أغانيك)." },
     ],
     gen: [
-      { n: 1, t: "Gammes · 8 grands", d: "La gamme montante et descendante des 8 grands maqamat : Rast, Bayati, Sikah, Saba, Hijaz, Nahawand, Kurd, Ajam (quarts de ton compris)." },
-      { n: 2, t: "Phrases · 8 grands", d: "Une courte phrase mélodique, comme une taqsima, sur l'un des 8 grands maqamat, avec un qarar qui change." },
-      { n: 3, t: "Gammes · les 19", d: "Les gammes des 19 maqamat du site : les 8 grands et leurs branches (Mahur, Suznak, Bayati Shuri, Hijazkar, Huzam, Nikriz…)." },
-      { n: 4, t: "Phrases · les 19", d: "Phrases sur les 19 maqamat, avec des choix de la même famille : le niveau expert." },
+      { n: 1, t: "سلالم · المقامات الثمانية", d: "السلّم صعوداً ونزولاً للمقامات الثمانية الكبرى: راست، بياتي، سيكاه، صبا، حجاز، نهاوند، كرد، عجم (مع أرباع التون)." },
+      { n: 2, t: "جمل · المقامات الثمانية", d: "جملة لحنية قصيرة، كالتقسيمة، على أحد المقامات الثمانية الكبرى، بقرار يتغيّر." },
+      { n: 3, t: "سلالم · المقامات الـ19", d: "سلالم المقامات التسعة عشر في الموقع: الثمانية الكبرى وفروعها (ماهور، سوزناك، بياتي شوري، حجاز كار، هزام، نكريز…)." },
+      { n: 4, t: "جمل · المقامات الـ19", d: "جمل على المقامات التسعة عشر، مع اختيارات من العائلة نفسها: مستوى الخبراء." },
     ],
-    songs: [{ n: 1, t: "Chansons", d: "Écoute le début du chant et la fin des phrases, là où la mélodie se pose sur le qarar, puis choisis le maqam." }],
+    songs: [{ n: 1, t: "أغانٍ", d: "اسمع بداية الغناء ونهايات الجمل، حيث يستقرّ اللحن على القرار، ثم اختر المقام." }],
   };
 
   // ---------- État du quiz ----------
@@ -382,8 +382,8 @@
     $("levels").hidden = mode === "songs";
     $("levels").innerHTML = mode === "songs" ? "" : lv.map((l) => {
       const s = stats[`${mode}:${l.n}`];
-      const badge = s && s.best >= 8 ? `<i class="lv-ok" title="Validé : ${s.best}/10">✓</i>` : s ? `<i class="lv-best">${s.best}/10</i>` : "";
-      return `<button type="button" class="lv" data-level="${l.n}" aria-pressed="${l.n === curLevel()}"><b>Niveau ${l.n}</b><span>${l.t}</span>${badge}</button>`;
+      const badge = s && s.best >= 8 ? `<i class="lv-ok" title="مُجتاز: ${s.best}/10">✓</i>` : s ? `<i class="lv-best">${s.best}/10</i>` : "";
+      return `<button type="button" class="lv" data-level="${l.n}" aria-pressed="${l.n === curLevel()}"><b>المستوى ${l.n}</b><span>${l.t}</span>${badge}</button>`;
     }).join("");
     const cur = mode === "songs" ? LEVELS.songs[0] : lv.find((l) => l.n === curLevel());
     $("lvl-desc").textContent = cur.d;
@@ -402,17 +402,17 @@
   }
 
   // ---------- Bibliothèque des maqamat (écoute libre) ----------
-  const FAM_ORDER = [["rast", "Rast"], ["bayati", "Bayati"], ["sikah", "Sikah"], ["saba", "Saba"], ["hijaz", "Hijaz"], ["nahawand", "Nahawand"], ["kurd", "Kurd"], ["ajam", "Ajam"], ["nikriz", "Nikriz"]];
+  const FAM_ORDER = [["rast", "راست"], ["bayati", "بياتي"], ["sikah", "سيكاه"], ["saba", "صبا"], ["hijaz", "حجاز"], ["nahawand", "نهاوند"], ["kurd", "كرد"], ["ajam", "عجم"], ["nikriz", "نكريز"]];
   let libOn = null;
   function renderLib() {
     $("lib-list").innerHTML = FAM_ORDER.map(([f, t]) => `<div class="lib-fam"><span class="lib-ft">${t}</span>${ALL.filter((k) => FAMILY[k] === f).sort((x, y) => (y === f) - (x === f))
-      .map((k) => `<button type="button" class="chip lib-b" data-lib="${k}" aria-pressed="${libOn === k}">${esc(MQ[k][1])} <span lang="ar">${esc(MQ[k][0])}</span></button>`).join("")}</div>`).join("");
+      .map((k) => `<button type="button" class="chip lib-b" data-lib="${k}" aria-pressed="${libOn === k}">${esc(MQ[k][0])} <bdi class="lat-t">${esc(MQ[k][1])}</bdi></button>`).join("")}</div>`).join("");
   }
   async function playLib(k) {
     const inst = st.inst.gen || "oud";
     libOn = k; renderLib();
     const notes = mqNotes(k, HOME[k]);
-    $("lib-info").innerHTML = `<b>${esc(MQ[k][1])}</b> <span class="ar-t" lang="ar">${esc(MQ[k][0])}</span> sur ${esc(notes[0])} : ${notes.map((n, i) => `<span class="${MQ[k][2][i] % 100 ? "qt" : ""}">${esc(n)}</span>`).join(" ")}<br>${esc(SIG[k])}`;
+    $("lib-info").innerHTML = `<b>${esc(MQ[k][0])}</b> <bdi class="lat-t">${esc(MQ[k][1])}</bdi> على ${esc(notes[0])}: ${notes.map((n, i) => `<span class="${MQ[k][2][i] % 100 ? "qt" : ""}">${esc(n)}</span>`).join(" ")}<br>${esc(SIG[k])}`;
     stopSound(); const id = playId;
     await audio(inst); if (id !== playId) return;
     const mel = mqEvents(k, "scale", HOME[k], .36), t0 = ctx.currentTime + .06;
@@ -460,8 +460,8 @@
     nextQuestion(autoplay);
   }
   function ytFacade(s) {
-    return `<div class="yt-box"><button type="button" class="yt" data-yt="${s.yt}" style="background-image:url('https://i.ytimg.com/vi/${s.yt}/hqdefault.jpg')" aria-label="Lire « ${esc(s.t)} » sur YouTube"><span>▶</span></button></div>
-      <p class="yt-meta"><a href="https://www.youtube.com/watch?v=${s.yt}" target="_blank" rel="noopener">Ouvrir sur YouTube ↗</a></p>`;
+    return `<div class="yt-box"><button type="button" class="yt" data-yt="${s.yt}" style="background-image:url('https://i.ytimg.com/vi/${s.yt}/hqdefault.jpg')" aria-label="تشغيل «${esc(s.t)}» على يوتيوب"><span>▶</span></button></div>
+      <p class="yt-meta"><a href="https://www.youtube.com/watch?v=${s.yt}" target="_blank" rel="noopener">فتح على يوتيوب ↗</a></p>`;
   }
   function nextQuestion(autoplay) {
     q = makeQuestion();
@@ -469,19 +469,19 @@
     $("reveal").hidden = true; $("reveal").innerHTML = ""; $("q-next").hidden = true;
     $("q-ref").hidden = !(mode === "notes" && q.ref) && !(mode === "chords" && q.key);
     $("q-slow").hidden = !(mode === "chords" || mode === "gen");
-    $("q-slow").textContent = mode === "chords" ? "♪ En arpège" : "🐢 Plus lent";
+    $("q-slow").textContent = mode === "chords" ? "♪ نغمة بنغمة" : "🐢 أبطأ";
     $("q-play").hidden = mode === "songs";
     const n = series.list.length + 1;
     const titles = {
-      notes: q.ref ? "Quelle est la 2e note ?" : "Quelle est cette note ?",
-      chords: q.key ? "Quel accord suit Am ?" : "Quel type d'accord ?",
-      gen: q.kind === "scale" ? "Quel maqam pour cette gamme ?" : "Dans quel maqam est cette phrase ?",
-      songs: "Quel est le maqam de cette chanson ?",
+      notes: q.ref ? "ما النغمة الثانية؟" : "ما هذه النغمة؟",
+      chords: q.key ? "أيّ أكورد يأتي بعد Am؟" : "ما نوع هذا الأكورد؟",
+      gen: q.kind === "scale" ? "ما مقام هذا السلّم؟" : "من أيّ مقام هذه الجملة؟",
+      songs: "ما مقام هذه الأغنية؟",
     };
     $("q-title").textContent = `${n}. ${titles[mode]}`;
     $("q-sub").innerHTML = mode === "songs"
-      ? `<b>${esc(q.song.t)}</b> <span class="ar-t" lang="ar">${esc(q.song.ar)}</span> · ${esc(q.song.a)} <span class="g-chip">${esc(GENRES[q.song.g])}</span>`
-      : mode === "notes" && q.ref ? "La première note est un Do (référence)." : mode === "chords" && q.key ? "Le premier accord est Am (référence)." : "";
+      ? `<b>${esc(q.song.ar)}</b> <bdi class="lat-t">${esc(q.song.t)}</bdi> · <bdi>${esc(q.song.a)}</bdi> <span class="g-chip">${esc(GENRES[q.song.g])}</span>`
+      : mode === "notes" && q.ref ? "النغمة الأولى دو (مرجع)." : mode === "chords" && q.key ? "الأكورد الأول Am (مرجع)." : "";
     $("q-media").innerHTML = mode === "songs" ? ytFacade(q.song) : "";
     $("choices").innerHTML = q.opts.map((o, i) => `<button type="button" class="ch" data-ans="${esc(o)}"><kbd>${i + 1}</kbd><span>${esc(q.label(o))}</span></button>`).join("");
     $("choices").classList.toggle("three", q.opts.length === 3);
@@ -511,32 +511,32 @@
     return `<ul class="src">${s.src.map(([l, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join("")}</ul>`;
   }
   function showReveal(ok, val) {
-    const head = `<p class="rv-head ${ok ? "ok" : "bad"}">${ok ? "✓ Bonne réponse" : "✗ Pas tout à fait"}</p>`;
+    const head = `<p class="rv-head ${ok ? "ok" : "bad"}">${ok ? "✓ إجابة صحيحة" : "✗ ليس تماماً"}</p>`;
     let body = "", btns = "";
     if (q.mode === "notes") {
-      body = `<p class="rv-ans">C'était <b>${pcBoth(q.ans)}</b>${q.mode === "notes" && curLevel() === 3 ? `, à l'octave ${q.m < 60 ? "3 (grave)" : "4 (médium)"}` : ""}.</p>`;
-      if (!ok) { const d = mod(+val - q.ans, 12), up = d <= 6, n = up ? d : 12 - d; body += `<p>Tu as répondu ${pcBoth(+val)} : ${n} demi-ton${n > 1 ? "s" : ""} ${up ? "au-dessus" : "en dessous"} de la bonne note.</p>`; }
-      btns = `<button type="button" class="btn btn-link" data-cmp="ans">▶ La bonne note</button>${ok ? "" : `<button type="button" class="btn btn-link" data-cmp="pick">▶ Ta réponse</button>`}`;
+      body = `<p class="rv-ans">كانت <b>${pcBoth(q.ans)}</b>${q.mode === "notes" && curLevel() === 3 ? `، في الأوكتاف ${q.m < 60 ? "3 (المنخفض)" : "4 (المتوسط)"}` : ""}.</p>`;
+      if (!ok) { const d = mod(+val - q.ans, 12), up = d <= 6, n = up ? d : 12 - d; body += `<p>أجبت ${pcBoth(+val)}: ${n === 1 ? "نصف تون" : n === 2 ? "نصفا تون" : n + " أنصاف تون"} ${up ? "فوق" : "تحت"} النغمة الصحيحة.</p>`; }
+      btns = `<button type="button" class="btn btn-link" data-cmp="ans">▶ النغمة الصحيحة</button>${ok ? "" : `<button type="button" class="btn btn-link" data-cmp="pick">▶ إجابتك</button>`}`;
     } else if (q.mode === "chords") {
       if (q.key) {
         const c = q.ch;
-        body = `<p class="rv-ans">C'était <b>${chordName(c.r, c.q)}</b> (degré ${c.deg}) : ${esc(c.fn)}</p>`;
-      } else body = `<p class="rv-ans">C'était un accord <b>${Q[q.ans].fr}</b> (${chordName(q.root, q.ans)}) : ${Q[q.ans].why}</p>`;
-      if (!ok && !q.key) body += `<p>Ta réponse, ${Q[val].fr} : ${Q[val].why}</p>`;
-      btns = `<button type="button" class="btn btn-link" data-cmp="ans">▶ Le bon accord</button>${ok ? "" : `<button type="button" class="btn btn-link" data-cmp="pick">▶ Ta réponse</button>`}`;
+        body = `<p class="rv-ans">كان <b dir="ltr">${chordName(c.r, c.q)}</b> (الدرجة ${c.deg}): ${esc(c.fn)}</p>`;
+      } else body = `<p class="rv-ans">كان أكورد <b>${Q[q.ans].fr}</b> (<bdi>${chordName(q.root, q.ans)}</bdi>): ${Q[q.ans].why}</p>`;
+      if (!ok && !q.key) body += `<p>إجابتك، ${Q[val].fr}: ${Q[val].why}</p>`;
+      btns = `<button type="button" class="btn btn-link" data-cmp="ans">▶ الأكورد الصحيح</button>${ok ? "" : `<button type="button" class="btn btn-link" data-cmp="pick">▶ إجابتك</button>`}`;
     } else {
       const k = q.ans;
       const tonic = q.mode === "gen" ? q.tonic : (q.song.tonic !== undefined ? q.song.tonic : null);
       const notes = tonic !== null ? mqNotes(k, tonic) : null;
-      body = `<p class="rv-ans">Maqam <b>${esc(MQ[k][1])}</b> <span class="ar-t" lang="ar">${esc(MQ[k][0])}</span>${notes ? ` sur ${esc(notes[0])}` : ""}</p>`;
+      body = `<p class="rv-ans">مقام <b>${esc(MQ[k][0])}</b> <bdi class="lat-t">${esc(MQ[k][1])}</bdi>${notes ? ` على ${esc(notes[0])}` : ""}</p>`;
       if (notes) body += `<p class="rv-notes">${notes.map((n, i) => `<span class="${MQ[k][2][i] % 100 ? "qt" : ""}">${esc(n)}</span>`).join("")}</p>`;
-      if (q.mode === "songs") body += `<p class="rv-why"><b>Pourquoi :</b> ${esc(q.song.why)}</p><p class="rv-sig"><b>À retenir du ${esc(MQ[k][1])} :</b> ${esc(SIG[k])}</p><div class="rv-src"><b>Sources :</b>${srcList(q.song)}</div>`;
-      else body += `<p class="rv-why"><b>À l'oreille :</b> ${esc(SIG[k])}</p>`;
-      if (!ok) body += `<p class="rv-pick">Ta réponse, <b>${esc(MQ[val][1])}</b> : ${esc(SIG[val])}</p>`;
+      if (q.mode === "songs") body += `<p class="rv-why"><b>لماذا:</b> ${esc(q.song.why)}</p><p class="rv-sig"><b>ما يُحفظ من ${esc(MQ[k][0])}:</b> ${esc(SIG[k])}</p><div class="rv-src"><b>المصادر:</b>${srcList(q.song)}</div>`;
+      else body += `<p class="rv-why"><b>بالأذن:</b> ${esc(SIG[k])}</p>`;
+      if (!ok) body += `<p class="rv-pick">إجابتك، <b>${esc(MQ[val][0])}</b>: ${esc(SIG[val])}</p>`;
       btns = q.mode === "gen"
-        ? `<button type="button" class="btn btn-link" data-cmp="ans">▶ Réécouter (${esc(MQ[k][1])})</button>${ok ? "" : `<button type="button" class="btn btn-link" data-cmp="pick">▶ La même phrase en ${esc(MQ[val][1])}</button>`}`
-        : `<button type="button" class="btn btn-link" data-cmp="scale">▶ La gamme du ${esc(MQ[k][1])}${notes ? ` sur ${esc(notes[0])}` : ""}</button>${ok ? "" : `<button type="button" class="btn btn-link" data-cmp="scale-pick">▶ La gamme du ${esc(MQ[val][1])}</button>`}`;
-      btns += ` <a class="btn btn-link" href="maqam.html">Voir sur la page Maqam ↗</a>`;
+        ? `<button type="button" class="btn btn-link" data-cmp="ans">▶ إعادة الاستماع (${esc(MQ[k][0])})</button>${ok ? "" : `<button type="button" class="btn btn-link" data-cmp="pick">▶ الجملة نفسها من ${esc(MQ[val][0])}</button>`}`
+        : `<button type="button" class="btn btn-link" data-cmp="scale">▶ سلّم ${esc(MQ[k][0])}${notes ? ` على ${esc(notes[0])}` : ""}</button>${ok ? "" : `<button type="button" class="btn btn-link" data-cmp="scale-pick">▶ سلّم ${esc(MQ[val][0])}</button>`}`;
+      btns += ` <a class="btn btn-link" href="maqamat.html#mq-${k}">البطاقة في صفحة المقامات ↗</a>`;
     }
     $("reveal").innerHTML = head + body + `<div class="rv-btns">${btns}</div>`;
     $("reveal").hidden = false;
@@ -547,10 +547,10 @@
     s.best = Math.max(s.best, ok); if (ok >= 8) s.passes++;
     stats[key] = s; store.set("stats", stats);
     const mode = curMode(), lv = curLevel(), more = mode !== "songs" && lv < LEVELS[mode].length;
-    const msg = ok >= 8 ? (more ? "Niveau validé ! Tu peux passer au suivant, ou refaire une série pour confirmer." : "Excellent, niveau validé.")
-      : ok >= 5 ? "Pas mal : refais une série en prenant le temps de comparer après chaque erreur." : "Reste sur ce niveau : réécoute plusieurs fois avant de répondre, et compare toujours ta réponse avec la bonne.";
+    const msg = ok >= 8 ? (more ? "المستوى مُجتاز! يمكنك الانتقال إلى التالي، أو إعادة سلسلة للتأكيد." : "ممتاز، المستوى مُجتاز.")
+      : ok >= 5 ? "ليس سيئاً: أعد سلسلة وخذ وقتك للمقارنة بعد كل خطأ." : "ابقَ في هذا المستوى: أعد الاستماع عدّة مرات قبل الإجابة، وقارن دائماً إجابتك بالإجابة الصحيحة.";
     $("q-end").innerHTML = `<p class="end-score"><b>${ok}/${series.total}</b></p><p>${msg}</p>
-      <div class="rv-btns"><button type="button" class="btn btn-solid" data-again>↻ Nouvelle série</button>${ok >= 8 && more ? `<button type="button" class="btn btn-link" data-up>Niveau ${lv + 1} →</button>` : ""}</div>`;
+      <div class="rv-btns"><button type="button" class="btn btn-solid" data-again>↻ سلسلة جديدة</button>${ok >= 8 && more ? `<button type="button" class="btn btn-link" data-up>المستوى ${lv + 1} ←</button>` : ""}</div>`;
     $("q-end").hidden = false;
     renderTabs();
   }
@@ -558,7 +558,7 @@
   // ---------- Événements ----------
   document.querySelector(".ear-tabs").addEventListener("click", (e) => {
     const b = e.target.closest("[data-tab]"); if (!b || b.dataset.tab === st.tab) return;
-    if (st.tab === "lab" && window.Labo) window.Labo.stop();
+    if (st.tab === "lab" && window.Labo) { window.Labo.stop(); if (window.Stems) window.Stems.pause(); }
     st.tab = b.dataset.tab; save(); renderTabs(); startSeries();
   });
   $("modes").addEventListener("click", (e) => {
@@ -590,7 +590,7 @@
   $("q-media").addEventListener("click", (e) => {
     const b = e.target.closest("[data-yt]"); if (!b) return;
     stopSound();
-    b.parentElement.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0&playsinline=1" title="Lecteur YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    b.parentElement.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0&playsinline=1" title="مشغّل يوتيوب" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   });
   $("reveal").addEventListener("click", (e) => {
     const b = e.target.closest("[data-cmp]"); if (!b || !q) return;

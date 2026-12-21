@@ -122,9 +122,12 @@ const SONGS = [
 ];
 
 const SECTIONS = {
-  anas: "Liste d'Anas",
-  pop: "Pop marocaine",
-  rai: "Rai",
-  cherqi: "Cherqi",
-  classiques: "Classiques",
+  anas: "قائمة أنس",
+  pop: "بوب مغربي",
+  rai: "راي",
+  cherqi: "شرقي",
+  classiques: "كلاسيكيات",
 };
+
+// Rythmes, affichés en arabe
+const RHYTHMS = { "Rai": "راي", "Pop": "بوب", "Ballade": "بالاد", "Chaabi 6/8": "شعبي 6/8" };

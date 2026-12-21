@@ -1,42 +1,42 @@
 <!doctype html>
-<html lang="fr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maqam – Songs in Morocco By Anas</title>
-<meta name="description" content="Entraînement des maqamat et des gammes à la guitare : notes sur le manche avec les quarts de ton, accords de chaque maqam et bases en boucle pour improviser.">
+<title>المقامات – Songs in Morocco By Anas</title>
+<meta name="description" content="تدريب على المقامات والسلالم بالغيتار والبيانو: النغمات على الزند بأرباع التون، أكوردات كل مقام، وقواعد مكرّرة للارتجال.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;500;600;700;800&family=Oswald:wght@400;500;700&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;600;700;800&family=Bangers&family=Barlow:wght@400;500;600;700;800&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="maqam-page">
+<body class="maqam-page ar">
 <div class="sky" aria-hidden="true"><span class="sun"></span><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
 <div class="sea" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="topbar">
-  <a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/><path d="M17 4 L20 17 L17 30 L14 17Z" fill="#E63946" stroke="#2B1B0E" stroke-width="1.5"/><path d="M4 17 L17 14 L30 17 L17 20Z" fill="#F7C948" stroke="#2B1B0E" stroke-width="1.5"/><circle cx="17" cy="17" r="2.5" fill="#2B1B0E"/></svg><b>Songs in Morocco</b></a>
-  <nav class="nav" aria-label="Pages"><a href="./">Songbook</a><a href="detect.html">Song Detect</a><a href="maqam.html" aria-current="page">Maqam</a><a href="voix.html">Voix</a><a href="oreille.html">Oreille</a></nav>
-  <label class="switch"><input type="checkbox" id="notation"> Do Ré Mi</label>
+  <a class="brand" href="./" dir="ltr"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/><path d="M17 4 L20 17 L17 30 L14 17Z" fill="#E63946" stroke="#2B1B0E" stroke-width="1.5"/><path d="M4 17 L17 14 L30 17 L17 20Z" fill="#F7C948" stroke="#2B1B0E" stroke-width="1.5"/><circle cx="17" cy="17" r="2.5" fill="#2B1B0E"/></svg><b>Songs in Morocco</b></a>
+  <nav class="nav" aria-label="الصفحات"><a href="./">دفتر الأغاني</a><a href="detect.html">تحليل أغنية</a><a href="maqam.html" aria-current="page">المقامات</a><a href="voix.html">الصوت</a><a href="oreille.html">الأذن</a></nav>
+  <label class="switch"><input type="checkbox" id="notation"> دو ري مي</label>
 </header>
 
-<nav class="mq-subnav" aria-label="Partie Maqam">
-  <a href="maqam.html" aria-current="page">Guitare &amp; piano</a>
-  <a href="maqamat.html">Les 19 maqamat</a>
+<nav class="mq-subnav" aria-label="قسم المقامات">
+  <a href="maqam.html" aria-current="page">الغيتار والبيانو</a>
+  <a href="maqamat.html">المقامات التسعة عشر</a>
 </nav>
 
 <section class="hero hero-sm">
-  <p class="kicker"><span class="g-only">Entraînement guitare</span><span class="p-only">Entraînement piano</span></p>
-  <h1 class="glow">Maqam</h1>
-  <p class="sub">Maqamat et gammes guitare : les notes sur le manche, les accords et des bases pour improviser</p>
+  <p class="kicker"><span class="g-only">تدريب على الغيتار</span><span class="p-only">تدريب على البيانو</span></p>
+  <h1 class="glow">المقامات</h1>
+  <p class="sub">المقامات والسلالم: النغمات على الزند أو المفاتيح، الأكوردات، وقواعد للارتجال</p>
 </section>
 
 <section class="panel paper" aria-labelledby="t-reg">
-  <h2 class="step-title" id="t-reg"><span>1</span>Le maqam ou la gamme</h2>
+  <h2 class="step-title" id="t-reg"><span>1</span>المقام أو السلّم</h2>
   <div class="mq-controls">
-    <label class="field">Maqam ou gamme <select id="mq"></select></label>
-    <label class="field">Qarar / tonique <select id="root"></select></label>
-    <label class="field g-only">Capo <select id="capo"></select></label>
-    <label class="field">Tempo <span class="out-v" id="tempo-v">90</span>
+    <label class="field">المقام أو السلّم <select id="mq"></select></label>
+    <label class="field">القرار <select id="root"></select></label>
+    <label class="field g-only">الكابو <select id="capo"></select></label>
+    <label class="field">السرعة <span class="out-v" id="tempo-v">90</span>
       <input type="range" id="tempo" min="50" max="160" value="90">
     </label>
   </div>
@@ -47,59 +47,59 @@
   <div class="row-between">
     <h2 class="mq-title" id="mq-title"></h2>
     <div class="actions">
-      <button type="button" class="btn btn-solid" id="play">▶ Écouter la gamme</button>
-      <button type="button" class="btn btn-link" id="stop">■ Stop</button>
+      <button type="button" class="btn btn-solid" id="play">▶ استمع إلى السلّم</button>
+      <button type="button" class="btn btn-link" id="stop">■ أوقف</button>
     </div>
   </div>
   <p class="mq-ajnas" id="ajnas"></p>
-  <div class="degrees mq-degrees" id="degrees"></div>
+  <div class="degrees mq-degrees" id="degrees" dir="ltr"></div>
   <p class="tip" id="tip"></p>
-  <div class="field pos-field g-only">Positions sur le manche
-    <div class="seg" role="group" aria-label="Position sur le manche" id="pos-seg"></div>
+  <div class="field pos-field g-only">الوضعيات على الزند
+    <div class="seg" role="group" aria-label="الوضعية على الزند" id="pos-seg"></div>
   </div>
   <p class="capo-line" id="capo-line"></p>
-  <div class="neck-wrap"><div id="neck"></div></div>
-  <p class="legend"><span><i class="dot dot-root"></i> Qarar / tonique</span><span class="g-only"><i class="dot dot-orient"></i> Quart de ton : joue la case et tire la corde d'un quart (↑)</span><span class="p-only"><i class="dot dot-orient"></i> Quart de ton (↑) : entre cette touche et la suivante</span><span><i class="dot dot-note"></i> Note de la gamme</span></p>
-  <p class="hint"><span class="g-only">Touche une note du manche pour l'entendre, avec son quart de ton exact.</span><span class="p-only">Touche une touche pour l'entendre (les quarts de ton sonnent juste). Le cadre jaune montre l'octave à jouer.</span></p>
+  <div class="neck-wrap" dir="ltr"><div id="neck"></div></div>
+  <p class="legend"><span><i class="dot dot-root"></i> القرار</span><span class="g-only"><i class="dot dot-orient"></i> ربع تون: اعزف الدستان واسحب الوتر ربعاً (↑)</span><span class="p-only"><i class="dot dot-orient"></i> ربع تون (↑): بين هذا المفتاح والذي يليه</span><span><i class="dot dot-note"></i> نغمة من السلّم</span></p>
+  <p class="hint"><span class="g-only">المس نغمة على الزند لتسمعها بربع تونها المضبوط.</span><span class="p-only">المس مفتاحاً لتسمعه (أرباع التون تُسمع مضبوطة). الإطار الأصفر يبيّن الأوكتاف الذي تعزفه.</span></p>
 </section>
 
 <section class="panel paper" id="accords" aria-labelledby="t-acc">
   <div class="row-between">
-    <h2 class="step-title" id="t-acc"><span>2</span>Les accords et les bases</h2>
-    <button type="button" class="btn btn-link" id="stop2">■ Stop</button>
+    <h2 class="step-title" id="t-acc"><span>2</span>الأكوردات والقواعد</h2>
+    <button type="button" class="btn btn-link" id="stop2">■ أوقف</button>
   </div>
   <p class="capo-line" id="chords-capo"></p>
   <div id="deg-chords">
-    <h3 class="sub-h">L'accord de chaque degré</h3>
-    <div class="dchords" id="deg-chords-list"></div>
+    <h3 class="sub-h">أكورد كل درجة</h3>
+    <div class="dchords" id="deg-chords-list" dir="ltr"></div>
   </div>
-  <h3 class="sub-h">Enchaînements pour t'entraîner</h3>
+  <h3 class="sub-h">تسلسلات للتدرّب</h3>
   <p class="hint" id="progs-note"></p>
   <div id="progs"></div>
 </section>
 
 <section class="panel paper" aria-labelledby="t-ex">
-  <h2 class="step-title" id="t-ex"><span>3</span>Comment s'entraîner</h2>
+  <h2 class="step-title" id="t-ex"><span>3</span>كيف تتدرّب</h2>
   <ol class="rules g-only">
-    <li><b>Écoute la gamme</b> deux fois, puis joue-la en montant et en descendant, lentement, sur la position du qarar.</li>
-    <li><b>Reste d'abord sur le jins du bas</b> (les 4 premières notes) : c'est lui qui donne la couleur du maqam. Improvise 2 minutes dessus, en revenant toujours au qarar.</li>
-    <li><b>Les quarts de ton</b> (en jaune) : joue la case indiquée et tire la corde très légèrement. Compare avec le son du site en touchant la note.</li>
-    <li><b>Lance une base en boucle</b> et improvise dessus : d'abord la position 1, puis passe aux autres positions sans t'arrêter.</li>
-    <li><b>Monte ensuite au jins du haut</b>, puis relie les positions entre elles sur tout le manche.</li>
-    <li><b>Change de qarar</b> pour la jouer dans la tonalité de ta chanson : les formes se déplacent, les écarts restent les mêmes.</li>
+    <li><b>استمع إلى السلّم</b> مرتين، ثم اعزفه صعوداً وهبوطاً، ببطء، على وضعية القرار.</li>
+    <li><b>ابقَ أولاً على الجنس الأسفل</b> (النغمات الأربع الأولى): هو الذي يعطي المقام لونه. ارتجل عليه دقيقتين، عائداً دائماً إلى القرار.</li>
+    <li><b>أرباع التون</b> (بالأصفر): اعزف الدستان المبيَّن واسحب الوتر سحباً خفيفاً جداً. قارن بصوت الموقع بلمس النغمة.</li>
+    <li><b>شغّل قاعدة مكرّرة</b> وارتجل عليها: الوضعية 1 أولاً، ثم انتقل إلى الوضعيات الأخرى دون توقّف.</li>
+    <li><b>اصعد بعدها إلى الجنس الأعلى</b>، ثم صِل الوضعيات بعضها ببعض على الزند كله.</li>
+    <li><b>غيّر القرار</b> لتعزفه في طبقة أغنيتك: الأشكال تنتقل، والأبعاد تبقى نفسها.</li>
   </ol>
   <ol class="rules p-only">
-    <li><b>Écoute la gamme</b> deux fois, puis joue-la à la main droite en montant et en descendant, lentement, dans l'octave encadrée.</li>
-    <li><b>Reste d'abord sur le jins du bas</b> (les 4 premières notes) : c'est lui qui donne la couleur du maqam. Garde le qarar à la main gauche en bourdon et improvise 2 minutes à la main droite, en revenant toujours au qarar.</li>
-    <li><b>Les quarts de ton</b> (en jaune, ↑) : ils sont entre deux touches. Un piano ne peut pas les jouer : touche la note sur le site pour entendre la vraie hauteur, puis prends la touche montrée, ou un clavier oriental / un synthé avec quarts de ton.</li>
-    <li><b>Lance une base en boucle</b> et improvise dessus : main gauche sur la basse des accords, main droite sur la gamme.</li>
-    <li><b>Monte ensuite au jins du haut</b>, puis joue la gamme sur deux octaves.</li>
-    <li><b>Change de qarar</b> pour la jouer dans la tonalité de ta chanson : les touches changent, les écarts restent les mêmes.</li>
+    <li><b>استمع إلى السلّم</b> مرتين، ثم اعزفه باليد اليمنى صعوداً وهبوطاً، ببطء، في الأوكتاف المؤطَّر.</li>
+    <li><b>ابقَ أولاً على الجنس الأسفل</b> (النغمات الأربع الأولى): هو الذي يعطي المقام لونه. أمسك القرار باليد اليسرى وارتجل دقيقتين باليد اليمنى، عائداً دائماً إلى القرار.</li>
+    <li><b>أرباع التون</b> (بالأصفر، ↑): تقع بين مفتاحين. البيانو لا يستطيع عزفها: المس النغمة على الموقع لتسمع درجتها الحقيقية، ثم خذ المفتاح المبيَّن، أو أورغاً شرقياً بأرباع التون.</li>
+    <li><b>شغّل قاعدة مكرّرة</b> وارتجل عليها: اليد اليسرى على باص الأكوردات، واليد اليمنى على السلّم.</li>
+    <li><b>اصعد بعدها إلى الجنس الأعلى</b>، ثم اعزف السلّم على أوكتافين.</li>
+    <li><b>غيّر القرار</b> لتعزفه في طبقة أغنيتك: المفاتيح تتغيّر، والأبعاد تبقى نفسها.</li>
   </ol>
 </section>
 
 <footer class="foot paper">
-  <p><strong>À savoir :</strong> la guitare et le piano sont accordés en demi-tons ; à la guitare, les quarts de ton se jouent en tirant légèrement la corde ; au piano, ils ne sont pas jouables (clavier oriental ou synthé nécessaire). Les noms des notes suivent le système arabe (½♭ = demi-bémol).</p>
+  <p><strong>للعلم:</strong> الغيتار والبيانو مدوزنان بأنصاف التون؛ على الغيتار تُعزف أرباع التون بسحب الوتر قليلاً، وعلى البيانو لا يمكن عزفها (يلزم أورغ شرقي). أسماء النغمات تتبع النظام العربي (½♭ = نصف بيمول).</p>
 </footer>
 
 <script src="detect-core.js"></script>

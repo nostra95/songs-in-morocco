@@ -68,7 +68,7 @@
   }
 
   // ---------- Noms de notes (système arabe à 24 quarts de ton) ----------
-  const LETTERS = [["دو", "C", "Do", 0], ["ري", "D", "Ré", 200], ["مي", "E", "Mi", 400], ["فا", "F", "Fa", 500], ["صول", "G", "Sol", 700], ["لا", "A", "La", 900], ["سي", "B", "Si", 1100]];
+  const LETTERS = [["دو", "C", "دو", 0], ["ري", "D", "ري", 200], ["مي", "E", "مي", 400], ["فا", "F", "فا", 500], ["صول", "G", "صول", 700], ["لا", "A", "لا", 900], ["سي", "B", "سي", 1100]];
   const ACC = { 0: ["", "", ""], "-50": [" نصف بيمول", "½♭", "½♭"], "-100": [" بيمول", "♭", "♭"], 50: [" نصف دييز", "½♯", "½♯"], 100: [" دييز", "♯", "♯"] };
   const PREF = [0, -100, -50, 50, 100];
   const accOf = (cents, natural) => Math.round((mod(cents - natural + 600, 1200) - 600) / 50) * 50;
@@ -245,7 +245,7 @@
     if (duration < 6) throw new Error("Extrait trop court : il faut au moins 6 secondes.");
     // normaliser le niveau
     let peak = 0; for (let i = 0; i < y.length; i++) { const a = Math.abs(y[i]); if (a > peak) peak = a; }
-    if (peak < 1e-4) throw new Error("Aucun son détecté dans l'extrait.");
+    if (peak < 1e-4) throw new Error("لم يُلتقط أي صوت في هذا المقطع.");
 
     // 1. Spectre trame par trame : pics (accordage, profil des notes, chroma) + saillance mélodique
     const N = 4096, HOP = 512, NB = N / 2 + 1, fps = SR / HOP;
@@ -291,7 +291,7 @@
         if (s > bs) { bs = s; bc = c; }
       }
       f0c[f] = C0 + bc * 10; sal[f] = bs;
-      if (f % 200 === 0) progress(0.05 + 0.45 * f / frames, "Écoute des notes…");
+      if (f % 200 === 0) progress(0.05 + 0.45 * f / frames, "الاستماع إلى النغمات…");
     }
     const eThr = 0.02 * quantile(Array.from(energy), 0.9);
 
@@ -347,9 +347,9 @@
     const melN = norm(hist), accN = norm(acc), cadN = norm(cad);
     const hasMel = idx.length > 20;
     const combo = new Float64Array(120); for (let i = 0; i < 120; i++) combo[i] = hasMel ? 0.72 * melN[i] + 0.28 * accN[i] : accN[i];
-    progress(0.55, "Recherche du maqam…");
+    progress(0.55, "البحث عن المقام…");
 
-    progress(0.65, "Recherche du tempo…");
+    progress(0.65, "البحث عن الإيقاع…");
 
     // 5. Basse (40–160 Hz) et chroma par trame
     const chroma = new Float32Array(frames * 12), bassC = new Float32Array(frames * 12), bassQ = new Float64Array(24);
@@ -380,7 +380,7 @@
     if (grid.length < 8 || !steady && grid.length < duration) { grid = []; for (let t = 0; t < duration; t += 0.5) grid.push(t); }
     if (grid[0] > 0.05) grid.unshift(0);
     if (duration - grid[grid.length - 1] > 0.1) grid.push(duration);
-    progress(0.8, "Lecture des accords…");
+    progress(0.8, "قراءة الأكوردات…");
 
     // 7. Accords : chroma synchronisée sur les temps + Viterbi
     const segs = [];
@@ -502,7 +502,7 @@
     });
     const gh = (["saba", "sikah", "huzam"].includes(top.key) && [500, 550, 450].includes(degs[3])) ? 3 : 4;
     const upperDeg = measured.slice(gh).map((m) => m.measured - measured[gh].measured).concat([1200 - measured[gh].measured]);
-    progress(1, "Terminé");
+    progress(1, "انتهى");
 
     const pc12 = Array.from({ length: 12 }, (_, k) => { let s = 0; for (let j = -3; j <= 3; j++) s += combo[mod(k * 10 + j, 120)]; return s; });
     const conf = margin > 0.05 ? "haute" : margin > 0.02 ? "moyenne" : "faible";
@@ -510,7 +510,7 @@
       duration: +duration.toFixed(1),
       tuning: { a4: +a4.toFixed(1), cents: +tuning.toFixed(1) },
       tempo: { bpm: +bpmOut.toFixed(1), half: +(bpmOut / 2).toFixed(1), double: +(bpmOut * 2).toFixed(1), steady, beats: beats.map((b) => +b.toFixed(3)) },
-      key: { tonic: key.tonic, mode: key.mode, name: PCN[key.tonic] + (key.mode === "minor" ? " mineur" : " majeur"), r: +key.r.toFixed(3), melodyKey: (() => { const k = detectKey(pc12); return PCN[k.tonic] + (k.mode === "minor" ? " mineur" : " majeur"); })() },
+      key: { tonic: key.tonic, mode: key.mode, name: PCN[key.tonic] + (key.mode === "minor" ? " مينور" : " ماجور"), r: +key.r.toFixed(3), melodyKey: (() => { const k = detectKey(pc12); return PCN[k.tonic] + (k.mode === "minor" ? " مينور" : " ماجور"); })() },
       maqam: {
         key: top.key, ar: top.ar, lat: top.lat, tonic: top.tonic, confidence: conf, margin: +margin.toFixed(3),
         lowerJins: jinsName(measured.slice(0, 4).map((m) => m.measured)), upperJins: jinsName(upperDeg.slice(0, 4)),

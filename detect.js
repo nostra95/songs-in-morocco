@@ -9,12 +9,12 @@
 
   // ---------- Noms de notes et d'accords ----------
   const EN = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
-  const FR = ["Do", "Do#", "Ré", "Mib", "Mi", "Fa", "Fa#", "Sol", "Lab", "La", "Sib", "Si"];
+  const FR = ["دو", "دو#", "ري", "مي♭", "مي", "فا", "فا#", "صول", "لا♭", "لا", "سي♭", "سي"];
   const PC = { C: 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3, E: 4, F: 5, "F#": 6, Gb: 6, G: 7, "G#": 8, Ab: 8, A: 9, "A#": 10, Bb: 10, B: 11 };
   const QSUF = ["", "m", "7"];
   function parseChord(l) { const m = /^([A-G][b#]?)(m|7)?$/.exec(l); return m ? { root: PC[m[1]], q: m[2] === "m" ? 1 : m[2] === "7" ? 2 : 0 } : null; }
   // G#m plutôt que Abm (accords mineurs) ; le reste suit EN / FR
-  const chordName = (root, q) => (q === 1 && mod(root, 12) === 8 ? (state.fr ? "Sol#" : "G#") : (state.fr ? FR : EN)[mod(root, 12)]) + QSUF[q];
+  const chordName = (root, q) => (q === 1 && mod(root, 12) === 8 ? (state.fr ? "صول#" : "G#") : (state.fr ? FR : EN)[mod(root, 12)]) + QSUF[q];
   const labelOf = (l, shift) => { const c = parseChord(l); return c ? chordName(c.root - (shift || 0), c.q) : l; };
   const nn = (n) => (n ? (state.fr ? n.fr : n.west) : "–");
 
@@ -46,7 +46,7 @@
     const minF = played.length ? Math.min(...played) : 1, maxF = played.length ? Math.max(...played) : 1;
     const base = maxF > 4 ? minF : 1;
     const W = 84, H = 112, x0 = 16, sx = 11, y0 = 32, fy = 15;
-    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Accord ${esc(chordName(root, q))}">`;
+    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="أكورد ${esc(chordName(root, q))}">`;
     s += `<text x="${W / 2}" y="14" text-anchor="middle" font-size="14" font-weight="700" fill="#2B1B0E">${esc(chordName(root, q))}</text>`;
     for (let i = 0; i < 6; i++) s += `<line x1="${x0 + i * sx}" y1="${y0}" x2="${x0 + i * sx}" y2="${y0 + 4 * fy}" stroke="#6B5236"/>`;
     for (let j = 0; j <= 4; j++) s += `<line x1="${x0}" y1="${y0 + j * fy}" x2="${x0 + 5 * sx}" y2="${y0 + j * fy}" stroke="#6B5236" stroke-width="${j === 0 && base === 1 ? 3 : 1}"/>`;
@@ -61,7 +61,7 @@
       else if (f === 0) s += `<circle cx="${x}" cy="${y0 - 9}" r="3" fill="none" stroke="#6B5236" stroke-width="1.2"/>`;
       else if (!(sh.barre && f === sh.barre.fret)) s += `<circle cx="${x}" cy="${y0 + (f - base + 0.5) * fy}" r="4.6" fill="#E63946"/>`;
     });
-    if (realLabel) s += `<text x="${W / 2}" y="${H - 2}" text-anchor="middle" font-size="10" fill="#B5530F">son : ${esc(realLabel)}</text>`;
+    if (realLabel) s += `<text x="${W / 2}" y="${H - 2}" text-anchor="middle" font-size="10" fill="#B5530F">الصوت: ${esc(realLabel)}</text>`;
     return s + "</svg>";
   }
   // Capo qui donne le plus de formes ouvertes (pondéré par la durée de chaque accord)
@@ -83,7 +83,7 @@
     const FRETS = 15, left = 46, fw = 54, top = 26, gap = 26;
     const W = left + FRETS * fw + 16, H = top + 5 * gap + 44;
     const tl = degrees.map((d, i) => ({ c: mod(tonic + d.theory, 1200), note: d.note, i }));
-    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gamme du maqam sur le manche">`;
+    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="سلّم المقام على الزند">`;
     s += `<rect x="${left}" y="${top - 8}" width="${FRETS * fw}" height="${5 * gap + 16}" rx="6" fill="#6B4226"/>`;
     [3, 5, 7, 9, 15].forEach((f) => (s += `<circle cx="${left + (f - 0.5) * fw}" cy="${top + 2.5 * gap}" r="5" fill="#8A5A35"/>`));
     s += `<circle cx="${left + 11.5 * fw}" cy="${top + 1.5 * gap}" r="5" fill="#8A5A35"/><circle cx="${left + 11.5 * fw}" cy="${top + 3.5 * gap}" r="5" fill="#8A5A35"/>`;
@@ -153,7 +153,7 @@
     viewCache = { r, t, v };
     return v;
   }
-  const TR_TXT = (t) => `${t > 0 ? "+" : "−"}${Math.abs(t)} · ${["", "½ ton", "1 ton", "1 ton ½", "2 tons", "2 tons ½", "3 tons"][Math.abs(t)]} plus ${t > 0 ? "haut" : "bas"}`;
+  const TR_TXT = (t) => `${t > 0 ? "+" : "−"}${Math.abs(t)} · ${["", "نصف تون", "تون", "تون ونصف", "تونان", "تونان ونصف", "ثلاثة تونات"][Math.abs(t)]} ${t > 0 ? "أعلى" : "أخفض"}`;
 
   // ---------- Piano ----------
   const PI = () => window.Piano && Piano.isPiano();
@@ -184,7 +184,7 @@
   async function itunes(q, country) {
     const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=10&country=${country}`;
     const r = await fetch(url);
-    if (!r.ok) throw new Error("Recherche indisponible");
+    if (!r.ok) throw new Error("البحث غير متاح");
     return (await r.json()).results.filter((x) => x.previewUrl).map((x) => ({
       title: x.trackName, artist: x.artistName, album: x.collectionName || "", art: x.artworkUrl100 || "",
       artBig: (x.artworkUrl100 || "").replace("100x100", "300x300"), preview: x.previewUrl, src: "iTunes",
@@ -224,7 +224,7 @@
   }
   async function search(q) {
     const list = $("results");
-    list.innerHTML = `<li class="muted">Recherche…</li>`;
+    list.innerHTML = `<li class="muted">جارٍ البحث…</li>`;
     hideError();
     try {
       let res = await findAll(q), note = "";
@@ -233,23 +233,23 @@
         for (const part of [words.slice(-2).join(" "), words.slice(0, 2).join(" ")]) {
           if (words.length < 3 || res.length) break;
           res = await findAll(part);
-          if (res.length) note = `<li class="muted">Pas de résultat exact pour « ${esc(q)} ». Voici ce qui correspond à « ${esc(part)} » :</li>`;
+          if (res.length) note = `<li class="muted">لا نتيجة مطابقة لـ«${esc(q)}». هذا ما يطابق «${esc(part)}»:</li>`;
         }
       }
-      if (!res.length) { list.innerHTML = `<li class="muted">Aucune chanson trouvée. Essaie avec moins de mots ou une autre orthographe (ex. « Lamaallem »), ou prends « Fichier ou vidéo ».</li>`; return; }
+      if (!res.length) { list.innerHTML = `<li class="muted">لم يُعثر على أي أغنية. جرّب كلمات أقل أو كتابة أخرى (مثلاً «Lamaallem»)، أو اختر «ملف أو فيديو».</li>`; return; }
       list.innerHTML = note + res.map((r, i) => `<li><button type="button" class="result" data-i="${i}">
           <img src="${esc(r.art)}" alt="" width="56" height="56" loading="lazy">
-          <span class="r-t">${esc(r.title)}<small>${esc(r.artist)}${r.album ? " · " + esc(r.album) : ""}</small><span class="src-tag">${r.src}</span></span>
-          <span class="r-go">Analyser</span>
+          <span class="r-t"><bdi>${esc(r.title)}</bdi><small><bdi>${esc(r.artist)}${r.album ? " · " + esc(r.album) : ""}</bdi></small><span class="src-tag">${r.src}</span></span>
+          <span class="r-go">حلّل</span>
         </button></li>`).join("");
       list.onclick = (e) => {
         const b = e.target.closest("[data-i]"); if (!b) return;
         const r = res[+b.dataset.i];
-        analyzeUrl(r.preview, { title: r.title, artist: r.artist, art: r.artBig, source: `Extrait 30 s (${r.src})` });
+        analyzeUrl(r.preview, { title: r.title, artist: r.artist, art: r.artBig, source: `مقطع 30 ثانية (${r.src})` });
       };
     } catch (err) {
       list.innerHTML = "";
-      showError("La recherche n'a pas répondu. Vérifie ta connexion, ou prends « Fichier ou vidéo ».");
+      showError("لم يستجب البحث. تحقّق من اتصالك، أو اختر «ملف أو فيديو».");
     }
   }
   $("search-form").addEventListener("submit", (e) => { e.preventDefault(); const q = $("q").value.trim(); if (q) search(q); });
@@ -259,8 +259,8 @@
     if (!f) return;
     const name = f.name.replace(/\.[^.]+$/, "");
     const video = /^video\//.test(f.type) || /\.(mov|mp4)$/i.test(f.name);
-    if (f.size > 600 * 1024 * 1024) return showError("Vidéo trop lourde (plus de 600 Mo). Coupe-la à la durée de la chanson, ou baisse la qualité d'enregistrement.");
-    analyzeBlob(f, { title: video && /^(RPReplay|Screen|Screenrecord|Enregistrement|IMG_|VID_)/i.test(name) ? "Enregistrement d'écran" : name, artist: "", source: video ? "Vidéo" : "Fichier audio" });
+    if (f.size > 600 * 1024 * 1024) return showError("الفيديو ثقيل جداً (أكثر من 600 ميغابايت). قصّه بطول الأغنية، أو خفّض جودة التسجيل.");
+    analyzeBlob(f, { title: video && /^(RPReplay|Screen|Screenrecord|Enregistrement|IMG_|VID_)/i.test(name) ? "تسجيل الشاشة" : name, artist: "", source: video ? "فيديو" : "ملف صوتي" });
   }
   $("file").addEventListener("change", (e) => onFile(e.target.files[0]));
   const drop = $("drop");
@@ -288,25 +288,25 @@
       btn.textContent = idleLabel;
       btn.classList.remove("rec");
       const secs = (Date.now() - start) / 1000;
-      if (secs < 6) return showError("Enregistrement trop court : il faut au moins 6 secondes de musique.");
+      if (secs < 6) return showError("التسجيل قصير جداً: يلزم 6 ثوانٍ من الموسيقى على الأقل.");
       analyzeBlob(new Blob(chunks, { type: rec.mimeType || "audio/webm" }), meta());
     };
     // si l'utilisateur arrête le partage depuis la barre du navigateur
     stream.getTracks().forEach((t) => t.addEventListener("ended", () => rec && rec.state === "recording" && rec.stop()));
     rec.start(1000);
-    btn.textContent = "■ Arrêter et analyser";
+    btn.textContent = "■ أوقف وحلّل";
     btn.classList.add("rec");
   }
 
   $("mic-btn").addEventListener("click", async () => {
     if (rec && rec.state === "recording") { rec.stop(); return; }
     hideError();
-    if (!navigator.mediaDevices || !window.MediaRecorder) return showError("Ton navigateur ne permet pas l'enregistrement. Essaie Chrome ou Safari récent.");
+    if (!navigator.mediaDevices || !window.MediaRecorder) return showError("متصفّحك لا يسمح بالتسجيل. جرّب Chrome أو Safari حديثاً.");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      record(stream, $("mic-btn"), $("mic-time"), "● Enregistrer", () => ({ title: "Enregistrement micro", artist: new Date().toLocaleString("fr-FR"), source: "Micro" }));
+      record(stream, $("mic-btn"), $("mic-time"), "● سجّل", () => ({ title: "تسجيل بالميكروفون", artist: new Date().toLocaleString("ar-MA"), source: "الميكروفون" }));
     } catch (err) {
-      showError("Accès au micro refusé. Autorise le micro pour ce site dans ton navigateur.");
+      showError("رُفض الوصول إلى الميكروفون. اسمح بالميكروفون لهذا الموقع في متصفّحك.");
     }
   });
 
@@ -317,7 +317,7 @@
 
   async function analyzeUrl(url, meta) {
     try {
-      setProgress(0.01, "Téléchargement de l'extrait…");
+      setProgress(0.01, "تنزيل المقطع…");
       const r = await fetch(url);
       if (!r.ok) throw new Error("download");
       const blob = await r.blob();
@@ -330,13 +330,13 @@
   function fail(err) {
     $("progress").hidden = true;
     const m = err && err.message;
-    if (m === "download") showError("Impossible de télécharger l'extrait. Réessaie, ou charge le fichier audio.");
-    else if (m === "decode") showError("Ce fichier n'a pas pu être lu par le navigateur. Essaie un mp3 ou un m4a.");
-    else showError(m || "L'analyse a échoué.");
+    if (m === "download") showError("تعذّر تنزيل المقطع. أعد المحاولة، أو حمّل الملف الصوتي.");
+    else if (m === "decode") showError("لم يستطع المتصفّح قراءة هذا الملف. جرّب mp3 أو m4a.");
+    else showError(m || "فشل التحليل.");
   }
   async function run(blob, meta, playUrl) {
     hideError();
-    setProgress(0.02, "Décodage du son…");
+    setProgress(0.02, "فكّ ترميز الصوت…");
     const buf = await blob.arrayBuffer();
     const AC = window.AudioContext || window.webkitAudioContext;
     const ctx = new AC();
@@ -386,7 +386,7 @@
   }
 
   // ---------- Rendu du résultat ----------
-  const CONF = { haute: "confiance haute", moyenne: "confiance moyenne", faible: "confiance faible" };
+  const CONF = { haute: "ثقة عالية", moyenne: "ثقة متوسطة", faible: "ثقة ضعيفة" };
   function mainGrid(r) {
     if (r.chords.loop) return r.chords.loop.chords;
     // sinon : les accords principaux, dans l'ordre où ils arrivent
@@ -398,25 +398,25 @@
   function guitarScaleTip(m) {
     const t = nn(m.degrees[0].note);
     const tips = {
-      hijaz: `Sur guitare : mode phrygien dominant (5e mode de la mineure harmonique) depuis ${t}. C'est la couleur « rai / oriental » classique.`,
-      hijazkar: `Sur guitare : gamme « double harmonique » depuis ${t} (2de mineure, 3ce majeure, 6te mineure, 7e majeure).`,
-      nahawand: `Sur guitare : ${t} mineur naturel ; pentatonique mineure de ${t} pour improviser sans risque.`,
-      nahawand_h: `Sur guitare : ${t} mineur harmonique ; pentatonique mineure de ${t} pour improviser sans risque.`,
-      kurd: `Sur guitare : mode phrygien depuis ${t} (mineur avec 2de mineure).`,
-      ajam: `Sur guitare : gamme majeure de ${t} ; pentatonique majeure de ${t} pour improviser sans risque.`,
-      bayati: `Sur guitare : base ${t} mineur, mais la 2de est un demi-bémol : joue la case de la 2de mineure et tire la corde d'un quart de ton (↑).`,
-      rast: `Sur guitare : base ${t} majeur, mais la 3ce et la 7e sont des demi-bémols : joue la case du dessous et tire d'un quart de ton (↑).`,
-      saba: `Sur guitare : 2de demi-bémol (↑) et 4te diminuée, très expressif ; reste près du qarar.`,
-      sikah: `Sur guitare : le qarar lui-même est un quart de ton : tire la corde (↑) sur chaque note jaune.`,
+      hijaz: `على الغيتار: المقام الفريجي المسيطر (الصيغة الخامسة من المينور الهارموني) انطلاقاً من ${t}. هو اللون «الراي / الشرقي» المعروف.`,
+      hijazkar: `على الغيتار: سلّم «الهارموني المزدوج» انطلاقاً من ${t} (ثانية صغيرة، ثالثة كبيرة، سادسة صغيرة، سابعة كبيرة).`,
+      nahawand: `على الغيتار: ${t} مينور طبيعي؛ والخماسي الصغير من ${t} للارتجال بلا مخاطرة.`,
+      nahawand_h: `على الغيتار: ${t} مينور هارموني؛ والخماسي الصغير من ${t} للارتجال بلا مخاطرة.`,
+      kurd: `على الغيتار: المقام الفريجي انطلاقاً من ${t} (مينور بثانية صغيرة).`,
+      ajam: `على الغيتار: سلّم ${t} ماجور؛ والخماسي الكبير من ${t} للارتجال بلا مخاطرة.`,
+      bayati: `على الغيتار: الأساس ${t} مينور، لكن الثانية نصف بيمول: اعزف دستان الثانية الصغيرة واسحب الوتر ربع تون (↑).`,
+      rast: `على الغيتار: الأساس ${t} ماجور، لكن الثالثة والسابعة نصف بيمول: اعزف الدستان الأدنى واسحب ربع تون (↑).`,
+      saba: `على الغيتار: ثانية نصف بيمول (↑) ورابعة ناقصة، شديد التعبير؛ ابقَ قريباً من القرار.`,
+      sikah: `على الغيتار: القرار نفسه ربع تون: اسحب الوتر (↑) على كل نغمة صفراء.`,
     };
-    return tips[m.key] || `Les notes jaunes sont des quarts de ton : joue la case indiquée et tire la corde d'un quart de ton (↑).`;
+    return tips[m.key] || `النغمات الصفراء أرباع تون: اعزف الدستان المبيَّن واسحب الوتر ربع تون (↑).`;
   }
   function pianoScaleTip(m) {
     const t = nn(m.degrees[0].note);
     const has = m.degrees.some((d) => mod(m.tonic + d.theory, 100) === 50);
     return has
-      ? `Au piano : les notes jaunes sont des quarts de ton, entre la touche montrée et la suivante. Un piano ne peut pas les jouer : prends la touche montrée (ou un clavier oriental / synthé avec quarts de ton). Termine tes phrases sur le qarar ${t}.`
-      : `Au piano : toutes les notes tombent sur des touches. Joue-les à la main droite depuis le qarar ${t}, et garde le ${t} à la main gauche en bourdon.`;
+      ? `على البيانو: النغمات الصفراء أرباع تون، بين المفتاح المبيَّن والذي يليه. البيانو لا يستطيع عزفها: خذ المفتاح المبيَّن (أو أورغاً شرقياً بأرباع التون). أنهِ جُمَلك على القرار ${t}.`
+      : `على البيانو: كل النغمات تقع على مفاتيح. اعزفها باليد اليمنى من القرار ${t}، وأمسك ${t} باليد اليسرى كقرار ممتد.`;
   }
   function renderResult() {
     const r = view(), m = state.meta, out = $("out"), r0 = state.result;
@@ -425,29 +425,29 @@
     const used = r.chords.summary.slice(0, 10).map((s) => s.label);
     const mq = r.maqam;
     let capoOpts = "";
-    for (let c = 0; c <= 7; c++) capoOpts += `<option value="${c}"${c === capo ? " selected" : ""}>${c === 0 ? "Sans capo" : "Capo " + c}</option>`;
+    for (let c = 0; c <= 7; c++) capoOpts += `<option value="${c}"${c === capo ? " selected" : ""}>${c === 0 ? "بدون كابو" : "كابو " + c}</option>`;
     let trOpts = "";
-    for (let t = -6; t <= 6; t++) trOpts += `<option value="${t}"${t === state.tr ? " selected" : ""}>${t === 0 ? "0 · tonalité d'origine" : TR_TXT(t)}</option>`;
+    for (let t = -6; t <= 6; t++) trOpts += `<option value="${t}"${t === state.tr ? " selected" : ""}>${t === 0 ? "0 · الطبقة الأصلية" : TR_TXT(t)}</option>`;
     const gridTxt = grid.map((l) => labelOf(l)).join(" – ");
     const gridPlay = grid.map((l) => labelOf(l, capo)).join(" – ");
     const tempoTxt = `${Math.round(r.tempo.bpm)}`;
-    const cand = mq.candidates.slice(1).map((c) => `${c.lat} sur ${nn(c.tonic)}`).join(", ");
+    const cand = mq.candidates.slice(1).map((c) => `${c.ar} على ${nn(c.tonic)}`).join("، ");
     const q = encodeURIComponent(((m.title || "") + " " + (m.artist || "")).trim());
 
     out.innerHTML = `
-      <nav class="out-nav glass" aria-label="Parties du résultat">
-        <h2 class="step-title"><span>2</span>Résultat</h2>
-        <a class="chip" href="#sec-infos">Infos</a><a class="chip" href="#sec-accords">Accords</a><a class="chip" href="#sec-grille">Grille</a><a class="chip" href="#sec-maqam">Maqam</a>
-        <button type="button" class="chip play-mini" id="play2" aria-label="Lecture">▶ Écouter</button>
+      <nav class="out-nav glass" aria-label="أقسام النتيجة">
+        <h2 class="step-title"><span>2</span>النتيجة</h2>
+        <a class="chip" href="#sec-infos">معلومات</a><a class="chip" href="#sec-accords">الأكوردات</a><a class="chip" href="#sec-grille">التسلسل</a><a class="chip" href="#sec-maqam">المقام</a>
+        <button type="button" class="chip play-mini" id="play2" aria-label="تشغيل">▶ استمع</button>
       </nav>
       <section class="glass card head-card">
         ${m.art ? `<img class="art" src="${esc(m.art)}" alt="" width="120" height="120">` : `<div class="art art-empty" aria-hidden="true">♪</div>`}
         <div class="head-txt">
-          <p class="kicker">${esc(m.source)} · ${fmtTime(r.duration)} analysées</p>
-          <h2>${esc(m.title)}</h2>
-          ${m.artist ? `<p class="artist">${esc(m.artist)}</p>` : ""}
-          <div class="player">
-            <button type="button" class="play" id="play" aria-label="Lecture">▶</button>
+          <p class="kicker">${esc(m.source)} · ${fmtTime(r.duration)} محلَّلة</p>
+          <h2><bdi>${esc(m.title)}</bdi></h2>
+          ${m.artist ? `<p class="artist"><bdi>${esc(m.artist)}</bdi></p>` : ""}
+          <div class="player" dir="ltr">
+            <button type="button" class="play" id="play" aria-label="تشغيل">▶</button>
             <div class="track" id="track"><i id="track-bar"></i></div>
             <span class="t" id="t">0:00</span>
           </div>
@@ -455,61 +455,61 @@
         </div>
       </section>
 
-      <section class="tiles" id="sec-infos" aria-label="Infos">
-        <div class="tile glass"><span>Tempo</span><b>${tempoTxt}<small> BPM</small></b><em>${r.tempo.steady ? "pulsation régulière" : "pulsation libre"} · ½ ${Math.round(r.tempo.half)} · ×2 ${Math.round(r.tempo.double)}</em></div>
-        <div class="tile glass"><span>Tonalité</span><b>${esc(chordName(r.key.tonic, r.key.mode === "minor" ? 1 : 0).replace(/m$/, ""))}<small> ${r.key.mode === "minor" ? "mineur" : "majeur"}</small></b><em>d'après les accords</em></div>
-        <div class="tile glass tile-maqam"><span>Maqam</span><b lang="ar" dir="rtl">${esc(mq.ar)}</b><em>${esc(mq.lat)} sur ${esc(nn(r.root))} · ${CONF[mq.confidence]}</em></div>
-        <div class="tile glass"><span>Qarar (note racine)</span><b>${esc(nn(r.root))}</b><em lang="ar" dir="rtl">${esc(r.root.ar)}</em><em>${r.root.finalNote ? "dernière note chantée : " + esc(nn(r.root.finalNote)) : ""}</em></div>
-        <div class="tile glass"><span>Basse</span><b>${esc(nn(r.bass))}</b><em>${r.bass.sameAsRoot ? "= le qarar" : "notes graves : " + r.bass.top.map((n) => esc(nn(n))).join(", ")}</em></div>
-        <div class="tile glass"><span>Accordage</span><b>${r.tuning.a4}<small> Hz</small></b><em>La 440 ${r.tuning.cents >= 0 ? "+" : ""}${r.tuning.cents} cents${Math.abs(r.tuning.cents) > 15 ? " : accorde ta guitare un peu " + (r.tuning.cents > 0 ? "plus haut" : "plus bas") + " pour jouer avec le disque" : ""}</em></div>
+      <section class="tiles" id="sec-infos" aria-label="معلومات">
+        <div class="tile glass"><span>الإيقاع</span><b>${tempoTxt}<small> BPM</small></b><em>${r.tempo.steady ? "نبض منتظم" : "نبض حرّ"} · ½ ${Math.round(r.tempo.half)} · ×2 ${Math.round(r.tempo.double)}</em></div>
+        <div class="tile glass"><span>الطبقة</span><b>${esc(chordName(r.key.tonic, r.key.mode === "minor" ? 1 : 0).replace(/m$/, ""))}<small> ${r.key.mode === "minor" ? "مينور" : "ماجور"}</small></b><em>حسب الأكوردات</em></div>
+        <div class="tile glass tile-maqam"><span>المقام</span><b>${esc(mq.ar)}</b><em><bdi>${esc(mq.lat)}</bdi> على ${esc(nn(r.root))} · ${CONF[mq.confidence]}</em></div>
+        <div class="tile glass"><span>القرار (نغمة الأساس)</span><b>${esc(nn(r.root))}</b><em>${esc(r.root.ar)}</em><em>${r.root.finalNote ? "آخر نغمة مغنّاة: " + esc(nn(r.root.finalNote)) : ""}</em></div>
+        <div class="tile glass"><span>الباص</span><b>${esc(nn(r.bass))}</b><em>${r.bass.sameAsRoot ? "= القرار" : "النغمات الغليظة: " + r.bass.top.map((n) => esc(nn(n))).join("، ")}</em></div>
+        <div class="tile glass"><span>الدوزان</span><b>${r.tuning.a4}<small> Hz</small></b><em>مقارنةً بـ لا 440: <bdi dir="ltr">${r.tuning.cents >= 0 ? "+" : ""}${r.tuning.cents}</bdi> سنت${Math.abs(r.tuning.cents) > 15 ? ": دوزن غيتارك " + (r.tuning.cents > 0 ? "أعلى" : "أخفض") + " قليلاً لتعزف مع التسجيل" : ""}</em></div>
       </section>
 
       <section class="glass card" id="sec-accords">
         <div class="now">
-          <div><span class="lbl">Maintenant</span><div class="now-chord" id="now">${grid[0] ? esc(labelOf(grid[0], capo)) : "–"}</div></div>
-          <div><span class="lbl">Ensuite</span><div class="next-chord" id="next">${grid[1] ? esc(labelOf(grid[1], capo)) : ""}</div></div>
+          <div><span class="lbl">الآن</span><div class="now-chord" id="now">${grid[0] ? esc(labelOf(grid[0], capo)) : "–"}</div></div>
+          <div><span class="lbl">بعده</span><div class="next-chord" id="next">${grid[1] ? esc(labelOf(grid[1], capo)) : ""}</div></div>
           <div class="now-shape" id="now-shape"></div>
         </div>
         <div class="row-between">
-          <h3>Accords, temps par temps</h3>
+          <h3>الأكوردات، ضربةً ضربة</h3>
           <div class="tr-row">
-            <label class="capo-sel">Transposer <select id="tr">${trOpts}</select></label>
-            <label class="capo-sel g-only">Je joue avec <select id="capo">${capoOpts}</select></label>
+            <label class="capo-sel">تصوير الطبقة <select id="tr">${trOpts}</select></label>
+            <label class="capo-sel g-only">أعزف بـ <select id="capo">${capoOpts}</select></label>
           </div>
         </div>
-        ${state.tr ? `<p class="hint tr-hint">Transposé <b>${TR_TXT(state.tr)}</b> : tonalité <b>${esc(chordName(r0.key.tonic, r0.key.mode === "minor" ? 1 : 0))}</b> → <b>${esc(chordName(r.key.tonic, r.key.mode === "minor" ? 1 : 0))}</b>. Accords, qarar, basse et maqam sont dans la nouvelle tonalité ; l'extrait audio garde sa tonalité d'origine.</p>` : ""}
-        <p class="hint">${capo ? `Conseil : avec le <b>capo ${capo}</b>, tu joues des formes ouvertes faciles. Les noms ci-dessous sont ce que tu joues ; le son réel reste ${state.tr ? "celui de la tonalité transposée" : "celui du disque"}.` : "Clique sur un accord pour aller à ce moment de la chanson."}</p>
-        <div class="timeline" id="timeline">${r.chords.segments.map((s, i) => {
+        ${state.tr ? `<p class="hint tr-hint">مُصوَّر <b>${TR_TXT(state.tr)}</b>: الطبقة <b dir="ltr">${esc(chordName(r0.key.tonic, r0.key.mode === "minor" ? 1 : 0))}</b> ← <b dir="ltr">${esc(chordName(r.key.tonic, r.key.mode === "minor" ? 1 : 0))}</b>. الأكوردات والقرار والباص والمقام في الطبقة الجديدة؛ أما المقطع الصوتي فيبقى في طبقته الأصلية.</p>` : ""}
+        <p class="hint">${capo ? `نصيحة: مع <b>الكابو ${capo}</b> تعزف وضعيات مفتوحة سهلة. الأسماء أدناه هي ما تعزفه؛ أما الصوت الحقيقي فيبقى ${state.tr ? "صوت الطبقة المصوَّرة" : "صوت التسجيل"}.` : "انقر على أكورد للانتقال إلى تلك اللحظة من الأغنية."}</p>
+        <div class="timeline" id="timeline" dir="ltr">${r.chords.segments.map((s, i) => {
           const w = Math.max(1, Math.round((s.t1 - s.t0) / (60 / r.tempo.bpm)));
           return `<button type="button" class="seg-c${s.label === "N" ? " none" : ""}" data-seg="${i}" style="flex-grow:${s.label === "N" ? 0 : w}" title="${fmtTime(s.t0)}">${s.label === "N" ? "·" : esc(labelOf(s.label, capo))}</button>`;
         }).join("")}</div>
       </section>
 
       <section class="glass card" id="sec-grille">
-        <h3>Grille principale</h3>
-        <p class="grid-big">${esc(capo ? gridPlay : gridTxt)}${capo ? ` <span class="capo-tag">capo ${capo}</span>` : ""}</p>
-        ${capo ? `<p class="hint">Son réel : ${esc(gridTxt)}</p>` : ""}
-        ${PI() ? `<p class="hint">Au piano : main gauche (bleu) = la basse, main droite = l'accord (la fondamentale en rouge). Touche un accord pour l'entendre.</p>` : ""}
-        <div class="chords">${used.map((l) => { const p = parseChord(l); if (!p) return ""; return `<div class="chord">${chordBox(p.root - capo, p.q, capo ? labelOf(l) : "")}</div>`; }).join("")}</div>
+        <h3>التسلسل الرئيسي</h3>
+        <p class="grid-big"><bdi dir="ltr">${esc(capo ? gridPlay : gridTxt)}</bdi>${capo ? ` <span class="capo-tag">كابو ${capo}</span>` : ""}</p>
+        ${capo ? `<p class="hint">الصوت الحقيقي: <bdi dir="ltr">${esc(gridTxt)}</bdi></p>` : ""}
+        ${PI() ? `<p class="hint">على البيانو: اليد اليسرى (بالأزرق) = الباص، اليد اليمنى = الأكورد (الأساس بالأحمر). المس أكورداً لتسمعه.</p>` : ""}
+        <div class="chords" dir="ltr">${used.map((l) => { const p = parseChord(l); if (!p) return ""; return `<div class="chord">${chordBox(p.root - capo, p.q, capo ? labelOf(l) : "")}</div>`; }).join("")}</div>
         <div class="actions">
-          <button type="button" class="btn" id="copy">Copier la grille</button>
-          <a class="btn btn-link" href="https://www.ultimate-guitar.com/search.php?search_type=title&value=${q}" target="_blank" rel="noopener">Comparer sur Ultimate Guitar ↗</a>
-          <a class="btn btn-link" href="https://www.youtube.com/results?search_query=${q}%20chords%20guitar" target="_blank" rel="noopener">Tutos YouTube ↗</a>
+          <button type="button" class="btn" id="copy">انسخ التسلسل</button>
+          <a class="btn btn-link" href="https://www.ultimate-guitar.com/search.php?search_type=title&value=${q}" target="_blank" rel="noopener">قارن على Ultimate Guitar ↗</a>
+          <a class="btn btn-link" href="https://www.youtube.com/results?search_query=${q}%20chords%20guitar" target="_blank" rel="noopener">دروس يوتيوب ↗</a>
         </div>
       </section>
 
       <section class="glass card" id="sec-maqam">
-        <h3>Maqam : <span lang="ar" dir="rtl">${esc(mq.ar)}</span> <small>${esc(mq.lat)} · qarar ${esc(nn(r.root))}</small></h3>
-        <p class="hint">${mq.lowerJins ? `Jins du bas : <b lang="ar">${esc(mq.lowerJins)}</b>. ` : ""}${mq.upperJins ? `Jins du haut : <b lang="ar">${esc(mq.upperJins)}</b>. ` : ""}${cand ? `Autres possibilités : ${esc(cand)}.` : ""}${mq.fromMelody ? "" : " Peu de mélodie chantée détectée : l'estimation vient surtout de l'accompagnement."}</p>
-        <div class="degrees">${mq.degrees.map((d, i) => `<div class="deg${mod(mq.tonic + d.theory, 100) === 50 ? " q" : ""}">
+        <h3>المقام: ${esc(mq.ar)} <small><bdi>${esc(mq.lat)}</bdi> · القرار ${esc(nn(r.root))}</small></h3>
+        <p class="hint">${mq.lowerJins ? `الجنس الأسفل: <b>${esc(mq.lowerJins)}</b>. ` : ""}${mq.upperJins ? `الجنس الأعلى: <b>${esc(mq.upperJins)}</b>. ` : ""}${cand ? `احتمالات أخرى: ${esc(cand)}.` : ""}${mq.fromMelody ? "" : " لم يُكتشف إلا القليل من اللحن المغنّى: التقدير مأخوذ أساساً من المرافقة."}</p>
+        <div class="degrees" dir="ltr">${mq.degrees.map((d, i) => `<div class="deg${mod(mq.tonic + d.theory, 100) === 50 ? " q" : ""}">
             <span class="deg-n">${i + 1}</span><b>${esc(nn(d.note))}</b><span lang="ar">${esc(d.note.ar)}</span>
-            <em>${d.diff === 0 ? "juste" : (d.diff > 0 ? "+" : "") + d.diff + " c"}</em></div>`).join("")}</div>
+            <em>${d.diff === 0 ? "مضبوطة" : (d.diff > 0 ? "+" : "") + d.diff + " سنت"}</em></div>`).join("")}</div>
         <p class="tip">${esc(PI() ? pianoScaleTip(mq) : guitarScaleTip(mq))}</p>
-        ${PI() ? `<p class="capo-line"><b>Piano</b> · l'octave encadrée part du qarar : joue-la à la main droite. Touche une note pour l'entendre (les quarts de ton sonnent juste).</p>
+        ${PI() ? `<p class="capo-line"><b>بيانو</b> · الأوكتاف المؤطَّر يبدأ من القرار: اعزفه باليد اليمنى. المس نغمة لتسمعها (أرباع التون تُسمع مضبوطة).</p>
         <div class="kbd-wrap">${maqamKeys(mq.tonic, mq.degrees)}</div>
-        <p class="legend"><span><i class="dot dot-root"></i> Qarar</span><span><i class="dot dot-orient"></i> Quart de ton (↑ : entre cette touche et la suivante)</span><span><i class="dot dot-note"></i> Note du maqam</span></p>` : `<p class="capo-line">${capo ? `<b>Capo en case ${capo}</b> · accordage standard (Mi La Ré Sol Si Mi). Les notes sont les vraies notes du maqam ; les cases avant le capo ne se jouent pas.` : `<b>Sans capo</b> · accordage standard (Mi La Ré Sol Si Mi).`}</p>
+        <p class="legend"><span><i class="dot dot-root"></i> القرار</span><span><i class="dot dot-orient"></i> ربع تون (↑: بين هذا المفتاح والذي يليه)</span><span><i class="dot dot-note"></i> نغمة من المقام</span></p>` : `<p class="capo-line">${capo ? `<b>الكابو على الدستان ${capo}</b> · دوزان عادي (مي لا ري صول سي مي). النغمات هي نغمات المقام الحقيقية؛ الدساتين قبل الكابو لا تُعزف.` : `<b>بدون كابو</b> · دوزان عادي (مي لا ري صول سي مي).`}</p>
         <div class="neck-wrap">${maqamNeck(mq.tonic, mq.degrees, capo)}</div>
-        <p class="legend"><span><i class="dot dot-root"></i> Qarar</span><span><i class="dot dot-orient"></i> Quart de ton (tire ↑)</span><span><i class="dot dot-note"></i> Note du maqam</span></p>`}
+        <p class="legend"><span><i class="dot dot-root"></i> القرار</span><span><i class="dot dot-orient"></i> ربع تون (اسحب ↑)</span><span><i class="dot dot-note"></i> نغمة من المقام</span></p>`}
       </section>`;
 
     wirePlayer();
@@ -521,8 +521,8 @@
     $("capo").addEventListener("change", (e) => { state.capo = +e.target.value; const t = $("audio").currentTime, playing = !$("audio").paused; renderResult(); const a = $("audio"); a.currentTime = t; if (playing) a.play(); });
     $("copy").addEventListener("click", async () => {
       const txt = gridTxt;
-      try { await navigator.clipboard.writeText(txt); $("copy").textContent = "Copié !"; } catch (e) { $("copy").textContent = txt; }
-      setTimeout(() => { const b = $("copy"); if (b) b.textContent = "Copier la grille"; }, 1800);
+      try { await navigator.clipboard.writeText(txt); $("copy").textContent = "نُسخ!"; } catch (e) { $("copy").textContent = txt; }
+      setTimeout(() => { const b = $("copy"); if (b) b.textContent = "انسخ التسلسل"; }, 1800);
     });
     out.hidden = false;
     state.current = -2;
@@ -563,8 +563,8 @@
     const toggle = () => { if (a.paused) a.play(); else a.pause(); };
     btn.addEventListener("click", toggle);
     b2.addEventListener("click", toggle);
-    a.addEventListener("play", () => { btn.textContent = "❚❚"; btn.setAttribute("aria-label", "Pause"); b2.textContent = "❚❚ Pause"; state.raf = requestAnimationFrame(tick); });
-    a.addEventListener("pause", () => { btn.textContent = "▶"; btn.setAttribute("aria-label", "Lecture"); b2.textContent = "▶ Écouter"; tick(); });
+    a.addEventListener("play", () => { btn.textContent = "❚❚"; btn.setAttribute("aria-label", "إيقاف مؤقت"); b2.textContent = "❚❚ إيقاف"; state.raf = requestAnimationFrame(tick); });
+    a.addEventListener("pause", () => { btn.textContent = "▶"; btn.setAttribute("aria-label", "تشغيل"); b2.textContent = "▶ استمع"; tick(); });
     a.addEventListener("ended", () => { a.currentTime = 0; });
     track.addEventListener("click", (e) => { const rc = track.getBoundingClientRect(); a.currentTime = (e.clientX - rc.left) / rc.width * (a.duration || state.result.duration); tick(); });
     $("timeline").addEventListener("click", (e) => {

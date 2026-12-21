@@ -80,3 +80,16 @@ cd ~/applications/songs-in-morocco/deploy && docker compose up -d api && docker 
 
 Sauvegarde de ces données : copie le dossier `~/applications/songs-data`. Attention : toute personne qui a l'adresse du site peut voir ces données et écouter les enregistrements.
 Sur GitHub Pages (sans serveur), la page Voix garde tout dans le navigateur, comme avant.
+
+## Séparation voix / musique (Labo)
+
+Le conteneur `songs-stems` traite les chansons une par une. Il n'a pas accès au réseau et lit / écrit seulement dans `songs-data/stems`.
+
+```bash
+cd ~/applications/songs-in-morocco/deploy
+docker compose up -d --build stems      # la première fois : télécharge environ 400 Mo, 1,2 Go sur le disque
+docker compose restart api && docker restart songs-web
+docker logs songs-stems                 # durée de chaque traitement
+```
+
+Compte environ 10 Mo par chanson gardée. L'API refuse les envois quand il reste moins de 2 Go sur le disque.

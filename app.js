@@ -3,14 +3,14 @@
 
   // ---------- Notes ----------
   const EN = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"];
-  const FR = ["Do", "Do#", "Ré", "Mib", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "Sib", "Si"];
+  const FR = ["دو", "دو#", "ري", "مي♭", "مي", "فا", "فا#", "صول", "صول#", "لا", "سي♭", "سي"];
   const PC = { C: 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3, E: 4, F: 5, "F#": 6, Gb: 6, G: 7, "G#": 8, Ab: 8, A: 9, "A#": 10, Bb: 10, B: 11 };
 
 
   const SCALES = {
-    penta:    { label: "Pentatonique mineure", steps: [0, 3, 5, 7, 10] },
-    natural:  { label: "Mineure naturelle", steps: [0, 2, 3, 5, 7, 8, 10] },
-    harmonic: { label: "Mineure harmonique (couleur orientale)", steps: [0, 2, 3, 5, 7, 8, 11] },
+    penta:    { label: "الخماسي الصغير (مينور)", steps: [0, 3, 5, 7, 10] },
+    natural:  { label: "المينور الطبيعي", steps: [0, 2, 3, 5, 7, 8, 10] },
+    harmonic: { label: "المينور الهارموني (لون شرقي)", steps: [0, 2, 3, 5, 7, 8, 11] },
   };
 
   const state = {
@@ -25,8 +25,8 @@
 
   const SH_EN = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   const FL_EN = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
-  const SH_FR = ["Do", "Do#", "Ré", "Ré#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
-  const FL_FR = ["Do", "Réb", "Ré", "Mib", "Mi", "Fa", "Solb", "Sol", "Lab", "La", "Sib", "Si"];
+  const SH_FR = ["دو", "دو#", "ري", "ري#", "مي", "فا", "فا#", "صول", "صول#", "لا", "لا#", "سي"];
+  const FL_FR = ["دو", "ري♭", "ري", "مي♭", "مي", "فا", "صول♭", "صول", "لا♭", "لا", "سي♭", "سي"];
   const mod = (x) => ((x % 12) + 12) % 12;
   const noteName = (pc) => (state.fr ? FR : EN)[mod(pc)];
   // Orthographe d'une note dans une tonalité mineure (sensible toujours en dièse)
@@ -47,7 +47,7 @@
     if (!c) return name;
     const pc = mod(c.root + shift);
     // Ab plutôt que G# pour l'accord majeur (G#m reste en dièse)
-    const root = !c.minor && pc === 8 ? (state.fr ? "Lab" : "Ab") : noteName(pc);
+    const root = !c.minor && pc === 8 ? (state.fr ? "لا♭" : "Ab") : noteName(pc);
     return root + (c.minor ? "m" : "");
   }
   function chordsOf(grid) {
@@ -86,7 +86,7 @@
   function chordSVG(name, shapeShift, soundShift) {
     const c = parseChord(name);
     const W = 84, H = 112, x0 = 16, sx = 11, y0 = 32, fy = 15;
-    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Accord ${esc(chordLabel(name, shapeShift))}">`;
+    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="أكورد ${esc(chordLabel(name, shapeShift))}">`;
     s += `<text x="${W / 2}" y="14" text-anchor="middle" font-size="14" font-weight="700" fill="#2B1B0E">${esc(chordLabel(name, shapeShift))}</text>`;
     if (!c) return s + `<text x="${W / 2}" y="60" text-anchor="middle" font-size="11" fill="#6B5236">?</text></svg>`;
     const sh = shapeFor(c.root + shapeShift, c.minor);
@@ -106,7 +106,7 @@
       else if (f === 0) s += `<circle cx="${x}" cy="${y0 - 9}" r="3" fill="none" stroke="#6B5236" stroke-width="1.2"/>`;
       else if (!(sh.barre && f === sh.barre.fret)) s += `<circle cx="${x}" cy="${y0 + (f - base + 0.5) * fy}" r="4.6" fill="#E63946"/>`;
     });
-    if (soundShift !== null && soundShift !== undefined && soundShift !== shapeShift) s += `<text x="${W / 2}" y="${H - 2}" text-anchor="middle" font-size="10" fill="#B5530F">son : ${esc(chordLabel(name, soundShift))}</text>`;
+    if (soundShift !== null && soundShift !== undefined && soundShift !== shapeShift) s += `<text x="${W / 2}" y="${H - 2}" text-anchor="middle" font-size="10" fill="#B5530F">الصوت: ${esc(chordLabel(name, soundShift))}</text>`;
     return s + `</svg>`;
   }
   // Capo qui donne le plus de formes ouvertes pour la tonalité choisie
@@ -125,7 +125,7 @@
     const FRETS = 15, left = 46, fw = 54, top = 26, gap = 26;
     const W = left + FRETS * fw + 16, H = top + 5 * gap + 44;
     const pcs = steps.map((st) => (rootPc + st) % 12);
-    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gamme sur le manche">`;
+    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="السلّم على زند الغيتار">`;
     s += `<rect x="${left}" y="${top - 8}" width="${FRETS * fw}" height="${5 * gap + 16}" rx="6" fill="#6B4226"/>`;
     // repères
     [3, 5, 7, 9, 15].forEach((f) => s += `<circle cx="${left + (f - 0.5) * fw}" cy="${top + 2.5 * gap}" r="5" fill="#8A5A35"/>`);
@@ -150,7 +150,7 @@
       s += `<text x="${x}" y="${top - 16}" text-anchor="middle" font-size="10" font-weight="700" fill="#2B1B0E">CAPO</text>`;
     }
     // notes
-    const r = state.fr ? 12 : 10.5, fs = state.fr ? 8.5 : 10;
+    const r = state.fr ? 12.5 : 10.5, fs = state.fr ? 8 : 10;
     TUNING.forEach((open, i) => {
       const y = top + i * gap;
       for (let f = capo; f <= FRETS; f++) {
@@ -182,12 +182,13 @@
     let lo = 60 + mod(root); if (lo >= 67) lo -= 12;
     return Piano.scale(notes, { box: [lo, lo + 12] });
   }
-  const trTxt = (t) => (t === 0 ? "tonalité d'origine" : `transposé ${t > 0 ? "+" : "−"}${Math.abs(t)} (${["", "½ ton", "1 ton", "1 ton ½", "2 tons", "2 tons ½", "3 tons"][Math.abs(t)]} plus ${t > 0 ? "haut" : "bas"})`);
+  const TONES = ["", "نصف تون", "تون", "تون ونصف", "تونان", "تونان ونصف", "ثلاثة تونات"];
+  const trTxt = (t) => (t === 0 ? "المقام الأصلي" : `مُصوَّر ${t > 0 ? "+" : "−"}${Math.abs(t)} (${TONES[Math.abs(t)]} ${t > 0 ? "أعلى" : "أخفض"})`);
   function capoLine(capo, tr) {
-    if (PI()) return `<b>Piano</b> · ${trTxt(tr || 0)}. Joue la gamme à la main droite dans l'octave encadrée (autour du Do 4).`;
+    if (PI()) return `<b>بيانو</b> · ${trTxt(tr || 0)}. اعزف السلّم باليد اليمنى في الأوكتاف المؤطَّر (حول دو 4).`;
     return capo
-      ? `<b>Capo en case ${capo}</b> · accordage standard (Mi La Ré Sol Si Mi). Les cases avant le capo ne se jouent pas ; les numéros sont ceux du manche.`
-      : `<b>Sans capo</b> · accordage standard (Mi La Ré Sol Si Mi).`;
+      ? `<b>الكابو على الدستان ${capo}</b> · دوزان عادي (مي لا ري صول سي مي). الدساتين قبل الكابو لا تُعزف؛ الأرقام هي أرقام الزند.`
+      : `<b>بدون كابو</b> · دوزان عادي (مي لا ري صول سي مي).`;
   }
   function scalePanel(song) {
     const [n, , , , grid] = song;
@@ -200,8 +201,8 @@
     const root = mod(a.tonic + tr);
     const notes = sc.steps.map((st) => keyNote(root + st, root, st)).join(" · ");
     const fretOn = (openPc) => { let f = mod(root - openPc); if (f < capo) f += 12; return f; };
-    let box = { f: fretOn(4), str: "Mi grave" };
-    if (box.f > 9) box = { f: fretOn(9), str: "La" };
+    let box = { f: fretOn(4), str: "مي الغليظ" };
+    if (box.f > 9) box = { f: fretOn(9), str: "لا" };
     const vName = chordLabel(a.chords.find((c) => { const p = parseChord(c); return p && !p.minor && p.root === mod(a.tonic + 7); }) || a.fifthName, tr);
     const sens = keyNote(root + 11, root, 11);
     const b3 = keyNote(root + 3, root, 3);
@@ -209,30 +210,30 @@
 
 
     const tips = [];
-    tips.push(`Tonalité jouée : <b>${tonicName} mineur</b>. Termine tes phrases sur la tonique (en rouge).`);
+    tips.push(`الطبقة المعزوفة: <b>${tonicName} مينور</b>. أنهِ جُمَلك على القرار (بالأحمر).`);
     if (mode === "penta" && PI()) {
-      tips.push(`Main droite : joue la gamme dans l'octave encadrée, en partant du <b>${tonicName}</b> ; main gauche : la basse de chaque accord (sa première note).`);
-      if (a.full === "harmonic") tips.push(`Sur l'accord <b>${vName}</b>, ne t'arrête pas sur le ${b3}. Passe en « Complète » pour jouer le ${sens} à la place.`);
-      else tips.push(`Sur cette grille, toutes ces notes passent : idéal pour improviser en sécurité.`);
+      tips.push(`اليد اليمنى: اعزف السلّم في الأوكتاف المؤطَّر انطلاقاً من <b>${tonicName}</b>؛ اليد اليسرى: باص كل أكورد (نغمته الأولى).`);
+      if (a.full === "harmonic") tips.push(`على أكورد <b>${vName}</b> لا تتوقّف على ${b3}. انتقل إلى «كامل» لتعزف ${sens} مكانه.`);
+      else tips.push(`على هذا التسلسل تصلح كل هذه النغمات: مثالي للارتجال بأمان.`);
     } else if (mode === "penta") {
-      tips.push(`Position conseillée : cases ${box.f} à ${box.f + 3} (tonique sur la corde de ${box.str}, case ${box.f}).`);
+      tips.push(`الوضعية المقترحة: الدساتين ${box.f} إلى ${box.f + 3} (القرار على وتر ${box.str}، الدستان ${box.f}).`);
       if (a.full === "harmonic") {
-        tips.push(`Ça passe sur toute la grille, sauf un piège : sur l'accord <b>${vName}</b>, ne t'arrête pas sur le ${b3}. Passe en « Complète » pour jouer le ${sens} à la place.`);
+        tips.push(`يصلح على التسلسل كلّه، إلا فخّاً واحداً: على أكورد <b>${vName}</b> لا تتوقّف على ${b3}. انتقل إلى «كامل» لتعزف ${sens} مكانه.`);
       } else {
-        tips.push(`Sur cette grille, toutes ces notes passent : idéal pour improviser en sécurité.`);
+        tips.push(`على هذا التسلسل تصلح كل هذه النغمات: مثالي للارتجال بأمان.`);
       }
     } else if (a.full === "harmonic") {
-      tips.push(`Sur l'accord <b>${vName}</b>, joue le <b>${sens}</b> (en jaune) : c'est la note qui donne la couleur orientale / rai.`);
-      tips.push(`Sur les autres accords, évite le ${sens} et préfère la pentatonique.`);
+      tips.push(`على أكورد <b>${vName}</b> اعزف <b>${sens}</b> (بالأصفر): هي النغمة التي تعطي اللون الشرقي / الراي.`);
+      tips.push(`على الأكوردات الأخرى تجنّب ${sens} وفضّل الخماسي.`);
     } else {
-      tips.push(`Toutes les notes affichées passent sur toute la grille. Appuie-toi sur les notes des accords pour des phrases plus chantantes.`);
+      tips.push(`كل النغمات المعروضة تصلح على التسلسل كلّه. اعتمد على نغمات الأكوردات لجُمَل أكثر غنائية.`);
     }
 
     return `<div class="scale-panel">
       <div class="scale-controls">
-        <div class="seg" role="group" aria-label="Gamme">
-          <button type="button" data-mode="${n}" data-val="penta" aria-pressed="${mode === "penta"}">Facile</button>
-          <button type="button" data-mode="${n}" data-val="full" aria-pressed="${mode === "full"}">Complète</button>
+        <div class="seg" role="group" aria-label="السلّم">
+          <button type="button" data-mode="${n}" data-val="penta" aria-pressed="${mode === "penta"}">سهل</button>
+          <button type="button" data-mode="${n}" data-val="full" aria-pressed="${mode === "full"}">كامل</button>
         </div>
       </div>
       <p class="scale-name"><span>${tonicName}</span> – ${sc.label}</p>
@@ -254,41 +255,41 @@
     const gridTxt = gridOf(shapeShift);
     const a0 = analyse(grid);
     let tro = "";
-    for (let t = -6; t <= 6; t++) tro += `<option value="${t}"${t === tr ? " selected" : ""}>${t === 0 ? "0 · tonalité d'origine" : `${t > 0 ? "+" : "−"}${Math.abs(t)} · ${["", "½ ton", "1 ton", "1 ton ½", "2 tons", "2 tons ½", "3 tons"][Math.abs(t)]} plus ${t > 0 ? "haut" : "bas"}`}</option>`;
+    for (let t = -6; t <= 6; t++) tro += `<option value="${t}"${t === tr ? " selected" : ""}>${t === 0 ? "0 · المقام الأصلي" : `${t > 0 ? "+" : "−"}${Math.abs(t)} · ${TONES[Math.abs(t)]} ${t > 0 ? "أعلى" : "أخفض"}`}</option>`;
     let co = "";
-    for (let c = 0; c <= 7; c++) co += `<option value="${c}"${c === capo ? " selected" : ""}>${c === 0 ? "Sans capo" : "Capo " + c}</option>`;
+    for (let c = 0; c <= 7; c++) co += `<option value="${c}"${c === capo ? " selected" : ""}>${c === 0 ? "بدون كابو" : "كابو " + c}</option>`;
     const bc = bestCapo(chords, tr);
     const capoTip = !PI() && bc.capo !== capo && bc.n > chords.filter((x) => { const p = parseChord(x); return p && isOpen(p.root + shapeShift, p.minor); }).length
-      ? `<button type="button" class="linkish" data-setcapo="${n}" data-val="${bc.capo}">Astuce : ${bc.capo ? "capo " + bc.capo : "sans capo"} → ${bc.n} accord${bc.n > 1 ? "s" : ""} en forme ouverte</button>` : "";
+      ? `<button type="button" class="linkish" data-setcapo="${n}" data-val="${bc.capo}">نصيحة: ${bc.capo ? "كابو " + bc.capo : "بدون كابو"} ← ${bc.n} ${bc.n > 1 ? "أكوردات" : "أكورد"} بوضعية مفتوحة</button>` : "";
     const keyOf = (t) => noteName(a0.tonic + t) + "m";
     const idx = VISIBLE.findIndex((s) => s[0] === n);
     const prev = VISIBLE[idx - 1], next = VISIBLE[idx + 1];
     return `<div class="sheet-head">
         <span class="big-num">${n}</span>
         <div class="title-wrap">
-          <h2 id="sheet-title">${esc(title)}</h2>
-          <p class="artist">${artist ? esc(artist) + " · " : ""}${SECTIONS[section]} · ${esc(rhythm)}</p>
+          <h2 id="sheet-title"><bdi>${esc(title)}</bdi></h2>
+          <p class="artist">${artist ? `<bdi>${esc(artist)}</bdi> · ` : ""}${SECTIONS[section]} · ${esc(RHYTHMS[rhythm] || rhythm)}</p>
         </div>
-        <button type="button" class="icon-btn" data-close aria-label="Fermer">✕</button>
+        <button type="button" class="icon-btn" data-close aria-label="إغلاق">✕</button>
       </div>
       <div class="tr-row">
-        <label class="tr-sel">Transposer <select data-tr="${n}">${tro}</select></label>
-        <label class="tr-sel g-only">Capo <select data-capo="${n}">${co}</select></label>
-        <span class="tr-key">Tonalité : <b>${esc(keyOf(0))}</b>${tr ? ` → <b class="tr-new">${esc(keyOf(tr))}</b>` : ""}</span>
+        <label class="tr-sel">تصوير الطبقة <select data-tr="${n}">${tro}</select></label>
+        <label class="tr-sel g-only">كابو <select data-capo="${n}">${co}</select></label>
+        <span class="tr-key">الطبقة: <b dir="ltr">${esc(keyOf(0))}</b>${tr ? ` ← <b class="tr-new" dir="ltr">${esc(keyOf(tr))}</b>` : ""}</span>
       </div>
-      <p class="grid-line">${capo ? "Formes à jouer" : "Grille de base"} <b>${esc(gridTxt)}</b>${capo ? ` <span class="capo-tag">capo ${capo}</span>` : ""}${tr ? ` <span class="capo-tag tr-tag">${tr > 0 ? "+" : "−"}${Math.abs(tr)}</span>` : ""}</p>
-      ${capo ? `<p class="hint">Son réel : <b>${esc(gridOf(tr))}</b></p>` : ""}
+      <p class="grid-line">${capo ? "الوضعيات المعزوفة" : "التسلسل الأساسي"} <b dir="ltr">${esc(gridTxt)}</b>${capo ? ` <span class="capo-tag">كابو ${capo}</span>` : ""}${tr ? ` <span class="capo-tag tr-tag">${tr > 0 ? "+" : "−"}${Math.abs(tr)}</span>` : ""}</p>
+      ${capo ? `<p class="hint">الصوت الحقيقي: <b dir="ltr">${esc(gridOf(tr))}</b></p>` : ""}
       ${capoTip ? `<p class="hint">${capoTip}</p>` : ""}
-      ${PI() ? `<p class="hint">Au piano : main gauche (bleu) = la basse, main droite = l'accord (la fondamentale en rouge). Touche un accord pour l'entendre.</p>` : ""}
-      <div class="chords">${chords.map((c) => `<div class="chord">${PI() ? pianoChord(c, tr) : chordSVG(c, shapeShift, tr)}</div>`).join("")}</div>
+      ${PI() ? `<p class="hint">على البيانو: اليد اليسرى (بالأزرق) = الباص، اليد اليمنى = الأكورد (الأساس بالأحمر). المس أكورداً لتسمعه.</p>` : ""}
+      <div class="chords" dir="ltr">${chords.map((c) => `<div class="chord">${PI() ? pianoChord(c, tr) : chordSVG(c, shapeShift, tr)}</div>`).join("")}</div>
       <div class="sheet-actions">
-        <button type="button" class="btn" data-toggle="${n}" aria-expanded="${open}">${open ? "Masquer la gamme" : "Afficher la gamme / solo"}</button>
-        <a class="btn btn-link" href="detect.html?q=${encodeURIComponent((title.replace(/\s*\(medley\)/i, "") + " " + artist).trim())}">Vrais accords (Song Detect) →</a>
+        <button type="button" class="btn" data-toggle="${n}" aria-expanded="${open}">${open ? "إخفاء السلّم" : "عرض السلّم / الصولو"}</button>
+        <a class="btn btn-link" href="detect.html?q=${encodeURIComponent((title.replace(/\s*\(medley\)/i, "") + " " + artist).trim())}">الأكوردات الحقيقية (تحليل أغنية) ←</a>
       </div>
       ${open ? scalePanel(song) : ""}
       <div class="sheet-nav">
-        ${prev ? `<button type="button" class="ghost" data-go="${prev[0]}">← ${prev[0]}. ${esc(prev[1])}</button>` : "<span></span>"}
-        ${next ? `<button type="button" class="ghost" data-go="${next[0]}">${next[0]}. ${esc(next[1])} →</button>` : "<span></span>"}
+        ${prev ? `<button type="button" class="ghost" data-go="${prev[0]}">→ ${prev[0]}. <bdi>${esc(prev[1])}</bdi></button>` : "<span></span>"}
+        ${next ? `<button type="button" class="ghost" data-go="${next[0]}">${next[0]}. <bdi>${esc(next[1])}</bdi> ←</button>` : "<span></span>"}
       </div>`;
   }
 
@@ -308,8 +309,8 @@
 
   function render() {
     VISIBLE = SONGS.filter(matches);
-    document.getElementById("count").textContent = `${VISIBLE.length} chanson${VISIBLE.length > 1 ? "s" : ""}`;
-    if (!VISIBLE.length) { list.innerHTML = `<p class="empty">Aucune chanson trouvée.</p>`; return; }
+    document.getElementById("count").textContent = `الأغاني: ${VISIBLE.length}`;
+    if (!VISIBLE.length) { list.innerHTML = `<p class="empty">لم يُعثر على أي أغنية.</p>`; return; }
     let html = "", last = null;
     VISIBLE.forEach((s) => {
       if (s[3] !== last) {
@@ -319,8 +320,8 @@
       }
       html += `<li><button type="button" class="row" data-open="${s[0]}">
         <span class="row-n">${s[0]}</span>
-        <span class="row-t">${esc(s[1])}${s[2] ? `<small>${esc(s[2])}</small>` : ""}</span>
-        <span class="row-k">${esc(s[5])}</span>
+        <span class="row-t"><bdi>${esc(s[1])}</bdi>${s[2] ? `<small><bdi>${esc(s[2])}</bdi></small>` : ""}</span>
+        <span class="row-k">${esc(RHYTHMS[s[5]] || s[5])}</span>
       </button></li>`;
     });
     list.innerHTML = html + `</ol>`;
@@ -352,7 +353,7 @@
 
   // ---------- Interactions ----------
   const chips = document.getElementById("chips");
-  chips.innerHTML = [["all", "Tout"], ...Object.entries(SECTIONS)]
+  chips.innerHTML = [["all", "الكل"], ...Object.entries(SECTIONS)]
     .map(([k, v]) => `<button type="button" class="chip" data-section="${k}" aria-pressed="${k === "all"}">${v}</button>`).join("");
   chips.addEventListener("click", (e) => {
     const b = e.target.closest("[data-section]");
@@ -389,8 +390,9 @@
     if (!current) return;
     if (e.key === "Escape") closeSong();
     const idx = VISIBLE.findIndex((s) => s[0] === current);
-    if (e.key === "ArrowRight" && VISIBLE[idx + 1] && !e.target.closest("select")) openSong(VISIBLE[idx + 1][0]);
-    if (e.key === "ArrowLeft" && VISIBLE[idx - 1] && !e.target.closest("select")) openSong(VISIBLE[idx - 1][0]);
+    // de droite à gauche : la flèche gauche avance, la flèche droite recule
+    if (e.key === "ArrowLeft" && VISIBLE[idx + 1] && !e.target.closest("select")) openSong(VISIBLE[idx + 1][0]);
+    if (e.key === "ArrowRight" && VISIBLE[idx - 1] && !e.target.closest("select")) openSong(VISIBLE[idx - 1][0]);
   });
   function fromHash() {
     const m = /^#chanson-(\d+)$/.exec(location.hash);

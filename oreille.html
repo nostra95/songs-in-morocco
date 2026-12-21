@@ -1,80 +1,80 @@
 <!doctype html>
-<html lang="fr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Oreille – Songs in Morocco By Anas</title>
-<meta name="description" content="Entraînement de l'oreille : reconnaître les notes et les accords à la guitare, au piano, à l'oud et au qanoun, puis les maqamat arabes sur des extraits générés et sur des chansons connues.">
+<title>الأذن – Songs in Morocco By Anas</title>
+<meta name="description" content="تدريب الأذن: تمييز النغمات والأكوردات على الغيتار والبيانو والعود والقانون، ثم المقامات العربية في مقاطع مولَّدة وأغانٍ معروفة، ومختبر لتعلّم غناء أغنية.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;500;600;700;800&family=Oswald:wght@400;500;700&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;600;700;800&family=Bangers&family=Barlow:wght@400;500;600;700;800&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="ear-page">
+<body class="ear-page ar">
 <div class="sky" aria-hidden="true"><span class="sun"></span><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
 <div class="sea" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="topbar">
-  <a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/><path d="M17 4 L20 17 L17 30 L14 17Z" fill="#E63946" stroke="#2B1B0E" stroke-width="1.5"/><path d="M4 17 L17 14 L30 17 L17 20Z" fill="#F7C948" stroke="#2B1B0E" stroke-width="1.5"/><circle cx="17" cy="17" r="2.5" fill="#2B1B0E"/></svg><b>Songs in Morocco</b></a>
-  <nav class="nav" aria-label="Pages"><a href="./">Songbook</a><a href="detect.html">Song Detect</a><a href="maqam.html">Maqam</a><a href="voix.html">Voix</a><a href="oreille.html" aria-current="page">Oreille</a></nav>
-  <label class="switch"><input type="checkbox" id="notation"> Do Ré Mi</label>
+  <a class="brand" href="./" dir="ltr"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/><path d="M17 4 L20 17 L17 30 L14 17Z" fill="#E63946" stroke="#2B1B0E" stroke-width="1.5"/><path d="M4 17 L17 14 L30 17 L17 20Z" fill="#F7C948" stroke="#2B1B0E" stroke-width="1.5"/><circle cx="17" cy="17" r="2.5" fill="#2B1B0E"/></svg><b>Songs in Morocco</b></a>
+  <nav class="nav" aria-label="الصفحات"><a href="./">دفتر الأغاني</a><a href="detect.html">تحليل أغنية</a><a href="maqam.html">المقامات</a><a href="voix.html">الصوت</a><a href="oreille.html" aria-current="page">الأذن</a></nav>
+  <label class="switch"><input type="checkbox" id="notation"> دو ري مي</label>
 </header>
 
 <section class="hero hero-sm">
-  <p class="kicker">Entraînement de l'oreille</p>
-  <h1 class="glow">Oreille</h1>
-  <p class="sub">Reconnaître les notes, les accords et les maqamat, en quelques secondes et sans partition</p>
+  <p class="kicker">تدريب الأذن</p>
+  <h1 class="glow">الأذن</h1>
+  <p class="sub">تمييز النغمات والأكوردات والمقامات، في ثوانٍ وبلا نوتة</p>
 </section>
 
-<div class="ear-tabs" role="tablist" aria-label="Volets">
-  <button type="button" role="tab" id="tab-nc" data-tab="nc" aria-selected="true">♪ Notes &amp; accords</button>
-  <button type="button" role="tab" id="tab-mq" data-tab="mq" aria-selected="false">۞ Maqamat</button>
-  <button type="button" role="tab" id="tab-lab" data-tab="lab" aria-selected="false">🎙 Labo</button>
+<div class="ear-tabs" role="tablist" aria-label="الأقسام">
+  <button type="button" role="tab" id="tab-nc" data-tab="nc" aria-selected="true">♪ النغمات والأكوردات</button>
+  <button type="button" role="tab" id="tab-mq" data-tab="mq" aria-selected="false">۞ المقامات</button>
+  <button type="button" role="tab" id="tab-lab" data-tab="lab" aria-selected="false">🎙 المختبر</button>
 </div>
 
 <!-- Réglages du quiz (changent selon le volet) -->
 <section class="panel paper ear-setup" aria-labelledby="setup-t">
-  <h2 class="sr-only" id="setup-t">Réglages</h2>
-  <div class="ear-modes" id="modes" role="group" aria-label="Exercice"></div>
-  <div class="ear-levels" id="levels" role="group" aria-label="Niveau"></div>
+  <h2 class="sr-only" id="setup-t">الإعدادات</h2>
+  <div class="ear-modes" id="modes" role="group" aria-label="التمرين"></div>
+  <div class="ear-levels" id="levels" role="group" aria-label="المستوى"></div>
   <div class="ear-opts">
-    <label class="field" id="inst-f">Son <select id="inst"></select></label>
-    <label class="field" id="genre-f" hidden>Style <select id="genre"></select></label>
+    <label class="field" id="inst-f">الصوت <select id="inst"></select></label>
+    <label class="field" id="genre-f" hidden>الأسلوب <select id="genre"></select></label>
     <p class="ear-desc" id="lvl-desc"></p>
   </div>
   <details class="mq-lib" id="mq-lib" hidden>
-    <summary>🎧 Écouter les 19 maqamat du site, par famille</summary>
+    <summary>🎧 استمع إلى مقامات الموقع التسعة عشر، حسب العائلة</summary>
     <div id="lib-list"></div>
-    <p class="lib-info" id="lib-info">Touche un maqam pour entendre sa gamme sur son qarar traditionnel.</p>
+    <p class="lib-info" id="lib-info">المس مقاماً لتسمع سلّمه على قراره التقليدي.</p>
   </details>
 </section>
 
 <!-- La question -->
 <section class="panel paper ear-q" id="quiz" aria-live="polite">
   <div class="q-top">
-    <div class="q-dots" id="dots" aria-label="Progression de la série"></div>
-    <div class="q-score"><span id="sc-ok">0</span>/<span id="sc-n">0</span> · série <b id="sc-streak">0</b> · record <b id="sc-best">0</b></div>
+    <div class="q-dots" id="dots" aria-label="تقدّم السلسلة"></div>
+    <div class="q-score"><bdi dir="ltr"><span id="sc-ok">0</span>/<span id="sc-n">0</span></bdi> · متتالية <b id="sc-streak">0</b> · الرقم القياسي <b id="sc-best">0</b></div>
   </div>
-  <h2 class="q-title" id="q-title">Prêt ?</h2>
+  <h2 class="q-title" id="q-title">مستعدّ؟</h2>
   <p class="q-sub" id="q-sub"></p>
   <div class="q-media" id="q-media"></div>
   <div class="q-play">
-    <button type="button" class="btn btn-solid q-big" id="q-play">▶ Écouter</button>
-    <button type="button" class="btn btn-link" id="q-ref" hidden>♩ Référence</button>
-    <button type="button" class="btn btn-link" id="q-slow" hidden>🐢 Plus lent</button>
+    <button type="button" class="btn btn-solid q-big" id="q-play">▶ استمع</button>
+    <button type="button" class="btn btn-link" id="q-ref" hidden>♩ المرجع</button>
+    <button type="button" class="btn btn-link" id="q-slow" hidden>🐢 أبطأ</button>
   </div>
   <div class="ear-keys" id="keys" hidden>
     <div class="kb-head">
-      <b>Toutes les notes</b>
-      <button type="button" class="btn btn-link" id="kb-chrom">▶ Les 12 notes</button>
-      <button type="button" class="btn btn-link" id="kb-nat">▶ Gamme de Do</button>
-      <span class="kb-hint">Touche une note pour l'écouter et la comparer.</span>
+      <b>كل النغمات</b>
+      <button type="button" class="btn btn-link" id="kb-chrom">▶ النغمات الاثنتا عشرة</button>
+      <button type="button" class="btn btn-link" id="kb-nat">▶ سلّم دو</button>
+      <span class="kb-hint">المس نغمة لتسمعها وتقارنها.</span>
     </div>
     <div class="kb" id="kb" dir="ltr"></div>
   </div>
-  <div class="q-choices" id="choices" role="group" aria-label="Réponses"></div>
+  <div class="q-choices" id="choices" role="group" aria-label="الأجوبة"></div>
   <div class="q-reveal" id="reveal" hidden></div>
   <div class="q-next">
-    <button type="button" class="btn btn-solid" id="q-next" hidden>Question suivante →</button>
+    <button type="button" class="btn btn-solid" id="q-next" hidden>السؤال التالي ←</button>
   </div>
   <div class="q-end" id="q-end" hidden></div>
 </section>
@@ -83,33 +83,33 @@
 <!-- Labo : analyser une chanson et la travailler partie par partie -->
 <div id="labo" hidden>
 <section class="panel paper lab-src" aria-labelledby="lab-t">
-  <h2 class="step-title" id="lab-t"><span>🎙</span>Labo de chant</h2>
-  <p class="lab-intro">Donne une chanson : le Labo trouve son maqam, suit la mélodie note par note, repère les quarts de ton, les 3orab, les vibratos et les sauts, puis la découpe en parties. Tu travailles chaque partie en boucle, au ralenti, avec un guide, et tu chantes au micro pour mesurer ta justesse.</p>
-  <div class="seg lab-src-tabs" role="group" aria-label="Source">
-    <button type="button" data-src="file" aria-pressed="true">📁 Un fichier de mon ordinateur</button>
-    <button type="button" data-src="yt" aria-pressed="false">▶ Une vidéo YouTube</button>
+  <h2 class="step-title" id="lab-t"><span>🎙</span>مختبر الغناء</h2>
+  <p class="lab-intro">أعطِ أغنية: يجد المختبر مقامها، ويتتبّع اللحن نغمةً نغمة، ويرصد أرباع التون والعُرَب والفيبراتو والقفزات، ثم يقسّمها إلى أجزاء. تشتغل على كل جزء بالتكرار، ببطء، مع دليل لحني، ثم تغنّي في الميكروفون لتقيس دقّتك.</p>
+  <div class="seg lab-src-tabs" role="group" aria-label="المصدر">
+    <button type="button" data-src="file" aria-pressed="true">📁 ملف من حاسوبي</button>
+    <button type="button" data-src="yt" aria-pressed="false">▶ فيديو من يوتيوب</button>
   </div>
   <div id="lab-file-box">
     <label class="lab-drop" id="lab-drop">
       <input type="file" id="lab-file" accept="audio/*,video/mp4,video/webm,.mp3,.m4a,.wav,.ogg,.flac,.aac">
-      <b>Choisis un fichier</b> ou dépose-le ici
-      <span>MP3, M4A, WAV, OGG… L'analyse se fait dans ton navigateur : le fichier ne quitte pas ton ordinateur.</span>
+      <b>اختر ملفاً</b> أو أفلته هنا
+      <span>MP3، M4A، WAV، OGG… يجري تحليل المقام في متصفّحك؛ لا يُرسل الملف إلى خادمك إلا إذا طلبت فصل الصوت.</span>
     </label>
   </div>
   <div id="lab-yt-box" hidden>
     <div class="lab-yt-row">
-      <input type="url" id="lab-yt-url" placeholder="https://www.youtube.com/watch?v=…" aria-label="Lien YouTube">
-      <button type="button" class="btn btn-solid" id="lab-yt-go">Charger</button>
+      <input type="url" id="lab-yt-url" placeholder="https://www.youtube.com/watch?v=…" aria-label="رابط يوتيوب" dir="ltr">
+      <button type="button" class="btn btn-solid" id="lab-yt-go">حمّل</button>
     </div>
     <div class="yt-box lab-yt-frame" id="lab-yt-frame"></div>
     <div id="lab-yt-cap" hidden>
       <div class="lab-cap-btns" id="lab-cap-btns">
-        <button type="button" class="btn btn-solid" id="lab-cap-tab">🎧 Capter le son de cet onglet</button>
-        <button type="button" class="btn btn-link" id="lab-cap-mic">🎤 Capter par le micro</button>
+        <button type="button" class="btn btn-solid" id="lab-cap-tab">🎧 التقط صوت هذا التبويب</button>
+        <button type="button" class="btn btn-link" id="lab-cap-mic">🎤 التقط بالميكروفون</button>
       </div>
-      <div class="lab-rec" id="lab-rec" hidden><i class="lab-dot"></i> Capture <span id="lab-rec-t">0:00</span>
-        <button type="button" class="btn btn-solid" id="lab-rec-stop">■ Arrêter et analyser</button></div>
-      <p class="hint">Rien n'est téléchargé depuis YouTube : la vidéo joue dans son lecteur, et le Labo écoute son son dans ton navigateur, comme une oreille (6 min au plus). Sur ordinateur, avec Chrome ou Edge, choisis <b>cet onglet</b> et coche <b>« Partager aussi l'audio »</b>. Sinon, capte par le micro (sans casque, à volume moyen).</p>
+      <div class="lab-rec" id="lab-rec" hidden><i class="lab-dot"></i> جارٍ الالتقاط <span id="lab-rec-t" dir="ltr">0:00</span>
+        <button type="button" class="btn btn-solid" id="lab-rec-stop">■ أوقف وحلّل</button></div>
+      <p class="hint">لا يُنزَّل شيء من يوتيوب: يُعرض الفيديو في مشغّله، ويستمع المختبر إلى صوته داخل متصفّحك، كالأذن (6 دقائق على الأكثر). على الحاسوب مع Chrome أو Edge، اختر <b>هذا التبويب</b> وفعّل <b>«مشاركة صوت التبويب أيضاً»</b>. وإلا فالتقط بالميكروفون (بلا سماعات، بصوت متوسط).</p>
     </div>
     <p class="lab-warn" id="lab-yt-msg" aria-live="polite"></p>
   </div>
@@ -118,60 +118,100 @@
   <audio id="lab-audio" preload="auto"></audio>
 </section>
 
+<section class="panel paper" id="stems" aria-labelledby="st-t">
+  <h2 class="step-title" id="st-t"><span>✂</span>فصل الصوت عن الموسيقى</h2>
+  <p class="lab-intro">يفصل المختبر صوت المغنّي عن الموسيقى: تسمع كلاً منهما وحده، ثم ترى نغمات المغنّي على رسم بياني مع الزمن، بأرباع التون.</p>
+  <p class="lab-warn" id="st-off" hidden>هذه الميزة تحتاج إلى خادم anashome، وهو لا يجيب الآن. افتح الموقع من عنوان الخادم.</p>
+  <div id="st-main">
+    <button type="button" class="btn btn-link" id="st-unlock" hidden>🔒 أدخل الرمز لترى أغانيك</button>
+    <p class="st-src" id="st-src"></p>
+    <fieldset class="st-q">
+      <legend class="sr-only">جودة الفصل</legend>
+      <label><input type="radio" name="st-q" value="fast" checked> <span><b>سريعة</b><small>حوالي 3 دقائق لأغنية عادية</small></span></label>
+      <label><input type="radio" name="st-q" value="fine"> <span><b>دقيقة</b><small>حوالي نصف ساعة: صوت أنقى، ونغمات أدقّ</small></span></label>
+    </fieldset>
+    <button type="button" class="btn btn-solid" id="st-go" disabled>✂ افصل الصوت عن الموسيقى</button>
+    <div class="lab-prog" id="st-prog" hidden><div class="lab-prog-bar"><i id="st-prog-bar"></i></div><span id="st-prog-m"></span></div>
+    <p class="lab-warn" id="st-msg" aria-live="polite"></p>
+    <p class="hint">هنا تُرسل الأغنية إلى خادمك anashome (10 دقائق على الأكثر)، وتبقى محفوظة فيه حتى تحذفها.</p>
+    <div id="st-list-box" hidden><h3 class="st-h">أغانيك المفصولة</h3><ul class="st-list" id="st-list"></ul></div>
+  </div>
+  <audio id="st-a-voice" preload="auto"></audio><audio id="st-a-music" preload="auto"></audio>
+</section>
+
+<section class="panel paper" id="st-out" aria-labelledby="st-notes-t" hidden>
+  <h2 class="step-title" id="st-notes-t"><span>♪</span>نغمات المغنّي</h2>
+  <p class="st-src"><b><bdi id="st-name"></bdi></b></p>
+  <div class="lab-transport st-play">
+    <button type="button" class="btn btn-solid" id="st-voice" aria-pressed="false">▶ الصوت وحده</button>
+    <button type="button" class="btn btn-link" id="st-music" aria-pressed="false">▶ الموسيقى وحدها</button>
+    <span class="st-zoom"><button type="button" class="btn btn-link mini" id="st-in" aria-label="تكبير الرسم">＋</button><button type="button" class="btn btn-link mini" id="st-outz" aria-label="تصغير الرسم">－</button></span>
+  </div>
+  <div class="st-now" id="st-now"></div>
+  <canvas dir="ltr" class="lab-roll st-roll" id="st-roll" role="img" aria-label="نغمات المغنّي مع الزمن: الزمن من اليسار إلى اليمين، والنغمات الأعلى في الأعلى"></canvas>
+  <canvas dir="ltr" class="lab-ov st-ov" id="st-ov" role="img" aria-label="الأغنية كلها. المس للانتقال إلى لحظة."></canvas>
+  <p class="lab-legend"><i class="lg-note"></i> نغمة <i class="st-lg-qt"></i> ربع تون <i class="st-lg-now"></i> النغمة الحالية <i class="st-lg-f0"></i> طبقة الصوت الدقيقة</p>
+  <h3 class="st-h">النغمات بالتتابع <small>(من اليسار إلى اليمين)</small></h3>
+  <div class="st-seq" id="st-seq" dir="ltr"></div>
+  <p class="st-sum" id="st-sum"></p>
+  <p class="hint">المس الرسم لتنتقل إلى لحظة، واسحبه لتتصفّحه، والمس نغمة في الشريط لتسمعها. الكشف آلي: قد يخطئ في العُرَب السريعة جداً، أو حين يغنّي عدّة أشخاص معاً.</p>
+</section>
+
 <div id="lab-out" hidden>
-  <section class="panel paper lab-sum" id="lab-sum" aria-label="Résumé de l'analyse"></section>
+  <section class="panel paper lab-sum" id="lab-sum" aria-label="ملخّص التحليل"></section>
   <section class="panel paper" aria-labelledby="lab-parts-t">
-    <h2 class="step-title" id="lab-parts-t"><span>⌁</span>Les parties</h2>
-    <canvas class="lab-ov" id="lab-ov" aria-label="Mélodie de toute la chanson, parties et 3orab (violet). Touche pour aller à un moment."></canvas>
+    <h2 class="step-title" id="lab-parts-t"><span>⌁</span>الأجزاء</h2>
+    <canvas dir="ltr" class="lab-ov" id="lab-ov" aria-label="لحن الأغنية كلها، أجزاؤها والعُرَب (بالبنفسجي). المس للانتقال إلى لحظة."></canvas>
     <div class="lab-secs" id="lab-secs"></div>
   </section>
   <section class="panel paper lab-study" aria-labelledby="lab-sec-t">
     <h2 class="lab-sec-t" id="lab-sec-t"></h2>
-    <canvas class="lab-roll" id="lab-roll" aria-label="Mélodie de la partie sur la grille des notes du maqam"></canvas>
-    <p class="lab-legend"><i class="lg-mel"></i> mélodie <i class="lg-note"></i> note tenue <i class="lg-qt"></i> quart de ton <i class="lg-orab"></i> 3orab <i class="lg-vib"></i> vibrato <i class="lg-you"></i> ta voix</p>
+    <canvas dir="ltr" class="lab-roll" id="lab-roll" aria-label="لحن الجزء على شبكة نغمات المقام"></canvas>
+    <p class="lab-legend"><i class="lg-mel"></i> اللحن <i class="lg-note"></i> نغمة ممدودة <i class="lg-qt"></i> ربع تون <i class="lg-orab"></i> عُرَب <i class="lg-vib"></i> فيبراتو <i class="lg-you"></i> صوتك</p>
     <div class="lab-transport">
-      <button type="button" class="btn btn-solid" id="lab-play">▶ Écouter la partie</button>
-      <div class="seg" id="lab-speed" role="group" aria-label="Vitesse"><button type="button" data-speed="0.5">0,5×</button><button type="button" data-speed="0.75">0,75×</button><button type="button" data-speed="1">1×</button></div>
-      <label class="switch"><input type="checkbox" id="lab-loop"> Boucle</label>
-      <label class="switch"><input type="checkbox" id="lab-orig" checked> Voix originale</label>
-      <label class="switch"><input type="checkbox" id="lab-guide"> Guide mélodique</label>
-      <label class="switch"><input type="checkbox" id="lab-drone"> Bourdon (qarar)</label>
-      <button type="button" class="btn btn-link" id="lab-sing">🎤 Chanter avec</button>
+      <button type="button" class="btn btn-solid" id="lab-play">▶ استمع إلى الجزء</button>
+      <div class="seg" id="lab-speed" role="group" aria-label="السرعة" dir="ltr"><button type="button" data-speed="0.5">0.5×</button><button type="button" data-speed="0.75">0.75×</button><button type="button" data-speed="1">1×</button></div>
+      <label class="switch"><input type="checkbox" id="lab-loop"> تكرار</label>
+      <label class="switch"><input type="checkbox" id="lab-orig" checked> الصوت الأصلي</label>
+      <label class="switch"><input type="checkbox" id="lab-guide"> الدليل اللحني</label>
+      <label class="switch"><input type="checkbox" id="lab-drone"> قرار ممتد</label>
+      <button type="button" class="btn btn-link" id="lab-sing">🎤 غنِّ معها</button>
     </div>
     <div id="lab-score" aria-live="polite"></div>
     <div id="lab-sec-info"></div>
   </section>
   <section class="panel paper" aria-labelledby="lab-how">
-    <h2 class="step-title" id="lab-how"><span>?</span>La méthode</h2>
+    <h2 class="step-title" id="lab-how"><span>?</span>الطريقة</h2>
     <ol class="rules">
-      <li><b>Écoute</b> la partie en boucle à 1×, puis à 0,75×. Repère où se posent les phrases.</li>
-      <li><b>Les notes</b> : coupe la voix originale, garde le guide et le bourdon, chante lentement à 0,5×. Les quarts de ton (jaune) d'abord.</li>
-      <li><b>Les ornements</b> : isole chaque 3orab (violet) à 0,5×, note par note, puis accélère. Le vibrato vient en dernier, sur les notes déjà justes.</li>
-      <li><b>Chante avec</b> la voix originale à 1× et vise 80 % avant de passer à la partie suivante.</li>
+      <li><b>استمع</b> إلى الجزء مكرَّراً بسرعة 1×، ثم 0.75×. لاحظ أين تستقرّ الجُمَل.</li>
+      <li><b>النغمات</b>: أطفئ الصوت الأصلي، أبقِ الدليل والقرار الممتد، وغنِّ ببطء بسرعة 0.5×. أرباع التون (بالأصفر) أولاً.</li>
+      <li><b>الزخارف</b>: اعزل كل عُرْبة (بالبنفسجي) بسرعة 0.5×، نغمةً نغمة، ثم أسرِع. الفيبراتو يأتي أخيراً، على نغمات مضبوطة أصلاً.</li>
+      <li><b>غنِّ مع</b> الصوت الأصلي بسرعة 1× واستهدف 80% قبل الانتقال إلى الجزء التالي.</li>
     </ol>
   </section>
 </div>
 </div>
 
 <section class="panel paper" id="ear-how" aria-labelledby="t-how">
-  <h2 class="step-title" id="t-how"><span>?</span>Comment s'entraîner</h2>
+  <h2 class="step-title" id="t-how"><span>?</span>كيف تتدرّب</h2>
   <ol class="rules">
-    <li><b>Écoute avant de choisir</b> : réécoute autant de fois que tu veux, c'est l'écoute qui entraîne, pas la vitesse.</li>
-    <li><b>Après chaque réponse</b>, compare la bonne réponse avec ton choix (bouton « Écouter ») : c'est là que l'oreille apprend la différence.</li>
-    <li><b>Une série = 10 questions.</b> Passe au niveau suivant quand tu fais 8/10 deux fois de suite.</li>
-    <li><b>Maqamat</b> : commence par les extraits générés (gamme, puis phrases), puis passe aux chansons. Écoute d'abord le début du chant et la fin des phrases : c'est là que le maqam se pose sur son qarar.</li>
-    <li><b>Quelques minutes par jour</b> valent mieux qu'une heure une fois par semaine.</li>
+    <li><b>استمع قبل أن تختار</b>: أعد الاستماع كما تشاء، فالاستماع هو الذي يدرّب لا السرعة.</li>
+    <li><b>بعد كل جواب</b>، قارن الجواب الصحيح باختيارك (زرّ «استمع»): هنا تتعلّم الأذن الفرق.</li>
+    <li><b>السلسلة = 10 أسئلة.</b> انتقل إلى المستوى التالي حين تحقّق 8/10 مرتين متتاليتين.</li>
+    <li><b>المقامات</b>: ابدأ بالمقاطع المولَّدة (السلّم ثم الجُمَل)، ثم انتقل إلى الأغاني. استمع أولاً إلى بداية الغناء ونهايات الجُمَل: هناك يستقرّ المقام على قراره.</li>
+    <li><b>دقائق قليلة كل يوم</b> خير من ساعة مرة في الأسبوع.</li>
   </ol>
 </section>
 
 <footer class="foot paper">
-  <p><strong>Sons :</strong> piano échantillonné (Salamander Grand Piano, CC-BY 3.0) ; guitare, oud et qanoun synthétisés (cordes pincées), avec les quarts de ton exacts pour les maqamat.</p>
-  <p><strong>Chansons :</strong> les vidéos restent sur YouTube (lecteur intégré ou lien), rien n'est téléchargé. Le maqam de chaque chanson vient d'une source citée sous la réponse (analyses publiées, partitions note par note, articles). Une chanson longue peut moduler : la réponse indique le maqam principal, et l'explication dit où l'entendre.</p>
+  <p><strong>الأصوات:</strong> بيانو مسجَّل (Salamander Grand Piano، رخصة CC-BY 3.0)؛ الغيتار والعود والقانون مولَّدة (أوتار مقروصة)، بأرباع التون المضبوطة للمقامات.</p>
+  <p><strong>الأغاني:</strong> تبقى الفيديوهات على يوتيوب (مشغّل مدمج أو رابط)، ولا يُنزَّل شيء. مقام كل أغنية مأخوذ من مصدر مذكور تحت الجواب (تحليلات منشورة، نوتات نغمةً نغمة، مقالات). قد تنتقل الأغنية الطويلة بين المقامات: الجواب يذكر المقام الرئيسي، والشرح يقول أين تسمعه.</p>
 </footer>
 
 <script src="detect-core.js"></script>
 <script src="instruments.js"></script>
 <script src="oreille.js"></script>
+<script src="stems.js"></script>
 <script src="labo.js"></script>
 </body>
 </html>
