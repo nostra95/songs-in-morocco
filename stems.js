@@ -1,6 +1,6 @@
 /* الأذن · المختبر: Labo · séparation voix / musique et notes chantées.
    Le calcul se fait sur le serveur (deploy/stems) ; cette page envoie la chanson, suit l'avancement,
-   joue la voix seule ou la musique seule et dessine les notes du chanteur, au quart de ton. */
+   joue la voix seule ou la musique seule et dessine les notes du chanteur, au quart de ton (courbe, puis piano roll pour les rejouer). */
 (() => {
   "use strict";
   const SD = window.SongDetect;
@@ -143,6 +143,8 @@
     const cs = n.notes.map((x) => x[2]).sort((a, b) => a - b);
     open.lo = (cs.length ? cs[Math.floor(cs.length * .01)] : 6000) - 150;
     open.hi = (cs.length ? cs[Math.floor((cs.length - 1) * .99)] : 7200) + 200;
+    // clavier du piano roll : du plus grave au plus aigu, bornes sur des touches entières
+    open.k0 = cs.length ? Math.floor(cs[0] / 100) - 1 : 59; open.k1 = cs.length ? Math.ceil(cs[cs.length - 1] / 100) + 1 : 72;
     // lignes du graphe : seulement les notes réellement chantées (0,5 % du temps, 1,5 % pour un quart de ton)
     const use = {}; let tot = 0;
     n.notes.forEach(([a, b, c]) => { const k = mod(c, 1200); use[k] = (use[k] || 0) + b - a; tot += b - a; });
@@ -162,6 +164,7 @@
   function buttons() {
     $("st-voice").textContent = track === "voice" ? "⏸ إيقاف الصوت" : "▶ الصوت وحده";
     $("st-music").textContent = track === "music" ? "⏸ إيقاف الموسيقى" : "▶ الموسيقى وحدها";
+    $("st-voice2").textContent = $("st-voice").textContent; $("st-voice2").setAttribute("aria-pressed", String(track === "voice"));
     $("st-voice").setAttribute("aria-pressed", String(track === "voice")); $("st-music").setAttribute("aria-pressed", String(track === "music"));
   }
   function pause() {
@@ -189,6 +192,7 @@
     $("st-" + k).addEventListener("click", () => { if (track === k) { pause(); draw(); now(); } else play(k); });
     el[k].addEventListener("ended", () => { if (track === k) { pause(); open.t = 0; draw(); now(); } });
   });
+  $("st-voice2").addEventListener("click", () => $("st-voice").click());
   function seek(t) {
     if (!open) return;
     open.t = Math.max(0, Math.min(open.dur || t, t));
@@ -273,7 +277,7 @@
     g.direction = "ltr"; g.fillStyle = "#5C4630"; g.font = "700 11px Barlow, sans-serif"; g.textAlign = "center";
     const st = span <= 5 ? 1 : span <= 12 ? 2 : 5;
     for (let s = Math.ceil(v0 / st) * st; s < v1; s += st) if (X(s) > L + 10) g.fillText(fmt(s), X(s), H - 9);
-    drawOv(t);
+    drawOv(t); drawPiano(t);
   }
   function drawOv(t) {
     const S = open, [g, w] = setup(ov, 56), X = (s) => s / S.dur * w, Y = (c) => 50 - (c - S.lo) / (S.hi - S.lo) * 44;
@@ -281,21 +285,105 @@
     for (const [a, b, c] of S.notes) { g.fillStyle = isQt(c) ? "#B8860B" : "#2B1B0E"; g.fillRect(X(a), Y(c) - 1, Math.max(1, X(b) - X(a)), 2); }
     g.fillStyle = "#E63946"; g.fillRect(X(t) - 1, 0, 2, 56);
   }
+
+  // ---------- Piano roll : une ligne par touche, une barre par note, un quart de ton à cheval sur deux touches ----------
+  const pv = $("st-piano"), PL = 78;
+  let pspan = innerWidth < 640 ? 2.5 : 5;
+  const isBlack = (m) => [1, 3, 6, 8, 10].includes(mod(m, 12));
+  function drawPiano(t) {
+    const r = pv.getBoundingClientRect();
+    if (track && (r.bottom < 0 || r.top > innerHeight)) return;   // hors de l'écran : rien à dessiner
+    const S = open, n = S.k1 - S.k0 + 1, row = Math.max(17, Math.min(26, 520 / n)), h = Math.round(n * row + 22);
+    if (pv.style.height !== h + "px") pv.style.height = h + "px";
+    const [g, w] = setup(pv, h), v0 = S.follow ? Math.max(0, t - pspan * .3) : S.view, v1 = v0 + pspan;
+    const X = (s) => PL + (s - v0) / pspan * (w - PL), Y = (c) => (S.k1 + .5 - c / 100) * row;
+    const cur = noteAt(t), on = cur >= 0 && t < S.notes[cur][1] ? S.notes[cur] : null;
+    g.direction = "rtl"; g.textBaseline = "middle";
+    // lignes : claires pour les touches blanches, foncées pour les noires
+    for (let m = S.k0; m <= S.k1; m++) {
+      const y = Y(m * 100) - row / 2;
+      g.fillStyle = isBlack(m) ? "#EADBBD" : "#FFFDF7"; g.fillRect(PL, y, w - PL, row);
+      g.fillStyle = mod(m, 12) === 0 ? "rgba(43,27,14,.5)" : "rgba(43,27,14,.14)"; g.fillRect(PL, y + row - 1, w - PL, 1);
+    }
+    const st = pspan <= 6 ? 1 : pspan <= 12 ? 2 : 5;
+    for (let s = Math.ceil(v0 / st) * st; s < v1; s += st) { g.fillStyle = "rgba(43,27,14,.13)"; g.fillRect(X(s), 0, 1, h - 22); }
+    g.strokeStyle = "rgba(190,135,0,.85)"; g.lineWidth = 1; g.setLineDash([5, 4]);
+    for (let c = S.k0 * 100 + 50; c < S.k1 * 100; c += 100) if (S.lines.includes(mod(c, 1200))) { g.beginPath(); g.moveTo(PL, Y(c)); g.lineTo(w, Y(c)); g.stroke(); }
+    g.setLineDash([]);
+    // barres
+    g.save(); g.beginPath(); g.rect(PL, 0, w - PL, h - 22); g.clip();
+    const vis = [];
+    for (let i = Math.max(0, noteAt(v0)); i < S.notes.length && S.notes[i][0] < v1; i++) if (S.notes[i][1] > v0) vis.push(S.notes[i]);
+    const bh = row * .8, taken = vis.map(([a, b, c]) => [X(a), Y(c) - bh / 2, Math.max(4, X(b) - X(a) - 1), bh]);
+    vis.forEach((o, i) => {
+      const [x, y, ww] = taken[i];
+      const q = isQt(o[2]);   // un quart de ton reste jaune même pendant qu'il sonne : seul son contour rougit
+      g.fillStyle = q ? "#F7C948" : o === on ? "#E63946" : "#F4A261"; g.strokeStyle = q && o === on ? "#E63946" : "#2B1B0E"; g.lineWidth = o === on ? (q ? 4 : 2) : 1;
+      g.beginPath(); if (g.roundRect) g.roundRect(x, y, ww, bh, Math.min(4, ww / 2)); else g.rect(x, y, ww, bh); g.fill(); g.stroke();
+    });
+    // nom de chaque note : dans la barre si elle est assez longue, sinon juste au-dessus ou au-dessous, au premier endroit libre
+    g.textAlign = "center"; g.lineJoin = "round";
+    const hit = (p, q) => p[0] < q[0] + q[2] && q[0] < p[0] + p[2] && p[1] < q[1] + q[3] && q[1] < p[1] + p[3];
+    const put = (s, x, y, f, red, halo) => { g.font = `800 ${f}px Cairo, sans-serif`; if (halo) { g.lineWidth = 3; g.strokeStyle = "#FFFDF7"; g.strokeText(s, x, y); } g.fillStyle = red; g.fillText(s, x, y); };
+    vis.map((o, i) => [o, taken[i], i]).sort((p, q) => q[1][2] - p[1][2]).forEach(([o, [x, y, ww], i]) => {
+      const s = nameOf(o[2]), big = Math.min(15, row * .72); g.font = `800 ${big}px Cairo, sans-serif`;
+      const tw = g.measureText(s).width, x0 = Math.max(x, PL), mid = y + bh / 2;
+      if (x + ww - x0 >= tw + 6) { put(s, (x0 + x + ww) / 2, mid + 1, big, o === on && !isQt(o[2]) ? "#fff" : "#2B1B0E"); return; }
+      const cx = x + ww / 2, up = -bh / 2 - 7, dn = bh / 2 + 8; let best = null;
+      place: for (const f of [13, 11]) {
+        const fw = tw * f / big;
+        for (const dy of [up, dn, up - 13, dn + 13, up - 26, dn + 26, up - 39, dn + 39]) for (const dx of [0, fw * .45, -fw * .45]) {
+          const b = [cx + dx - fw / 2, mid + dy - 6, fw, 12];
+          if (b[1] < 0 || b[1] + 12 > h - 22) continue;
+          if (!best) best = [b, f, dx, dy];
+          if (!taken.some((q, k) => k !== i && hit(b, q))) { best = [b, f, dx, dy]; break place; }
+        }
+      }
+      const [b, f, dx, dy] = best; taken.push(b);
+      if (Math.abs(dy) > bh / 2 + 9) { g.strokeStyle = "rgba(43,27,14,.55)"; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, mid + Math.sign(dy) * bh / 2); g.lineTo(cx + dx, mid + dy - Math.sign(dy) * 6); g.stroke(); }
+      put(s, cx + dx, mid + dy, f, o === on ? "#B71C2C" : "#2B1B0E", true);
+    });
+    if (t >= v0 && t <= v1) { g.fillStyle = "#E63946"; g.fillRect(X(t) - 1, 0, 2, h); }
+    g.restore();
+    // clavier à gauche ; la touche à jouer s'allume, les deux voisines pour un quart de ton
+    g.textAlign = "right";
+    for (let m = S.k0; m <= S.k1; m++) {
+      const y = Y(m * 100) - row / 2, k = isBlack(m), d = on ? Math.abs(on[2] / 100 - m) : 9, lit = d < .6;
+      g.fillStyle = "#FFFDF7"; g.fillRect(0, y, PL, row);
+      if (k) { g.fillStyle = "#2B1B0E"; g.fillRect(0, y, PL - 18, row); }
+      if (lit) { g.fillStyle = d > .1 ? "#F7C948" : "#E63946"; g.fillRect(0, y, k ? PL - 18 : PL, row); }
+      g.fillStyle = "#2B1B0E"; g.fillRect(k ? PL - 18 : 0, k ? y + row / 2 : y + row - 1, k ? 18 : PL, 1);
+      g.font = `${k ? 700 : 800} ${k ? 11 : 13}px Cairo, sans-serif`; g.fillStyle = lit ? (d > .1 ? "#2B1B0E" : "#fff") : k ? "#FFF8EC" : "#2B1B0E";
+      g.fillText(nameOf(m * 100), k ? PL - 24 : PL - 6, y + row / 2 + 1);
+      if (mod(m, 12) === 0) { g.direction = "ltr"; g.textAlign = "left"; g.font = "700 11px Barlow, sans-serif"; g.fillText(String(m / 12 - 1), 6, y + row / 2 + 1); g.direction = "rtl"; g.textAlign = "right"; }
+    }
+    g.fillStyle = "#2B1B0E"; g.fillRect(PL - 1, 0, 2, h - 22);
+    g.direction = "ltr"; g.fillStyle = "#5C4630"; g.font = "700 11px Barlow, sans-serif"; g.textAlign = "center";
+    for (let s = Math.ceil(v0 / st) * st; s < v1; s += st) if (X(s) > PL + 10) g.fillText(fmt(s), X(s), h - 10);
+  }
+
   // glisser pour se déplacer, toucher pour aller à un instant
-  let drag = null;
-  cv.addEventListener("pointerdown", (e) => { if (!open) return; drag = { x: e.clientX, v: open.view, moved: false }; cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener("pointermove", (e) => {
-    if (!drag || !open) return;
-    const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) drag.moved = true;
-    if (drag.moved) { open.follow = false; open.view = Math.max(0, Math.min(maxView(), drag.v - dx / (cv.clientWidth - L) * span)); draw(); }
-  });
-  cv.addEventListener("pointerup", (e) => {
-    if (!drag || !open) return; const d = drag; drag = null;
-    if (!d.moved) { const x = e.clientX - cv.getBoundingClientRect().left; if (x > L) seek(open.view + (x - L) / (cv.clientWidth - L) * span); }
-  });
-  cv.addEventListener("pointercancel", () => { drag = null; });
+  function gestures(c, left, sp, from) {
+    let drag = null;
+    c.addEventListener("pointerdown", (e) => { if (!open) return; drag = { x: e.clientX, v: from(), moved: false }; c.setPointerCapture(e.pointerId); });
+    c.addEventListener("pointermove", (e) => {
+      if (!drag || !open) return;
+      const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) drag.moved = true;
+      if (drag.moved) { open.follow = false; open.view = Math.max(0, Math.min(maxView(), drag.v - dx / (c.clientWidth - left) * sp())); draw(); }
+    });
+    c.addEventListener("pointerup", (e) => {
+      if (!drag || !open) return; const d = drag; drag = null;
+      if (!d.moved) { const x = e.clientX - c.getBoundingClientRect().left; if (x > left) seek(from() + (x - left) / (c.clientWidth - left) * sp()); }
+    });
+    c.addEventListener("pointercancel", () => { drag = null; });
+  }
+  gestures(cv, L, () => span, () => open.view);
+  gestures(pv, PL, () => pspan, () => (open.follow ? Math.max(0, time() - pspan * .3) : open.view));
   ov.addEventListener("click", (e) => { if (!open) return; const r = ov.getBoundingClientRect(); open.follow = true; seek((e.clientX - r.left) / r.width * open.dur); });
   const zoom = (k) => { span = Math.max(3, Math.min(30, span * k)); draw(); };
+  const pzoom = (k) => { pspan = Math.max(2, Math.min(15, pspan * k)); draw(); };
+  $("st-pin").addEventListener("click", () => pzoom(1 / 1.4));
+  $("st-pout").addEventListener("click", () => pzoom(1.4));
   $("st-in").addEventListener("click", () => zoom(1 / 1.5));
   $("st-outz").addEventListener("click", () => zoom(1.5));
   window.addEventListener("resize", draw);

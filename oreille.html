@@ -151,6 +151,13 @@
   <canvas dir="ltr" class="lab-roll st-roll" id="st-roll" role="img" aria-label="نغمات المغنّي مع الزمن: الزمن من اليسار إلى اليمين، والنغمات الأعلى في الأعلى"></canvas>
   <canvas dir="ltr" class="lab-ov st-ov" id="st-ov" role="img" aria-label="الأغنية كلها. المس للانتقال إلى لحظة."></canvas>
   <p class="lab-legend"><i class="lg-note"></i> نغمة <i class="st-lg-qt"></i> ربع تون <i class="st-lg-now"></i> النغمة الحالية <i class="st-lg-f0"></i> طبقة الصوت الدقيقة</p>
+  <div class="st-pr-head">
+    <h3 class="st-h" id="st-pr-t">🎹 الصوت على مفاتيح البيانو <small>(انظر إلى الخط الأحمر واعزف المفتاح المضيء)</small></h3>
+    <button type="button" class="btn btn-link mini" id="st-voice2" aria-pressed="false">▶ الصوت وحده</button>
+    <span class="st-zoom"><button type="button" class="btn btn-link mini" id="st-pin" aria-label="تكبير لوحة البيانو">＋</button><button type="button" class="btn btn-link mini" id="st-pout" aria-label="تصغير لوحة البيانو">－</button></span>
+  </div>
+  <canvas dir="ltr" class="lab-roll st-roll st-piano" id="st-piano" role="img" aria-label="نغمات المغنّي على مفاتيح البيانو: كل سطر مفتاح، وكل شريط نغمة مكتوب اسمها، والزمن من اليسار إلى اليمين"></canvas>
+  <p class="lab-legend"><i class="lg-note"></i> نغمة على مفتاحها <i class="st-lg-qt"></i> ربع تون: بين مفتاحين، لا يعزفه البيانو العادي <i class="st-lg-now"></i> النغمة الحالية</p>
   <h3 class="st-h">النغمات بالتتابع <small>(من اليسار إلى اليمين)</small></h3>
   <div class="st-seq" id="st-seq" dir="ltr"></div>
   <p class="st-sum" id="st-sum"></p>

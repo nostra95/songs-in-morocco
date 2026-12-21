@@ -1201,6 +1201,9 @@ svg.pchord { cursor: pointer; }
 .st-roll { height: 360px; cursor: grab; touch-action: pan-y; }
 .st-roll:active { cursor: grabbing; }
 .st-ov { height: 56px; margin-top: 8px; }
+.st-pr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 22px 0 8px; }
+.st-pr-head .st-h { margin: 0; }
+.st-pr-head [aria-pressed="true"] { background: var(--gold); }
 .lab-legend .st-lg-qt { background: #F7C948; }
 .lab-legend .st-lg-now { background: #E63946; }
 .lab-legend .st-lg-f0 { height: 3px; background: #1565A8; }

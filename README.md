@@ -93,6 +93,7 @@ Dans `oreille.html`, onglet « المختبر » (`stems.js`, calcul sur le serv
 
 - **Séparation** : la chanson choisie dans le Labo (fichier ou son capté d'un onglet YouTube) est envoyée au serveur, qui sépare la voix de la musique. Un bouton joue la voix seule, l'autre la musique seule, au même endroit de la chanson. Deux qualités : rapide (Spleeter, environ 3 min par chanson) et précise (MDX-Net, environ 30 min, voix plus propre). Les chansons traitées restent dans une liste jusqu'à leur suppression.
 - **Notes du chanteur** : graphe hauteur / temps (صول، فا، مي، ري…), quarts de ton en jaune, hauteur exacte en bleu, note en cours avec son écart en cents, et la suite des notes à toucher.
+- **Piano roll** : sous le graphe, la même voix sur des touches de piano, qui défile avec la lecture. Chaque barre porte le nom de sa note ; la touche à jouer s'allume. Un quart de ton reste jaune, à cheval sur deux touches.
 - **Détection** (`deploy/stems/notes.py`) : YIN toutes les 10 ms sur la voix isolée, accordage mesuré sur la musique, notes sur la grille de 24 quarts de ton. Contrôle sur 20 chants annotés à la main (vocadito) : hauteur juste à 50 cents près 98 % du temps, erreur médiane 5,5 cents. Les 3orab très rapides et les chœurs restent difficiles.
 - 10 minutes et 90 Mo au plus par chanson ; même code d'accès que la page Voix. Ne marche pas sur GitHub Pages (il faut le serveur).
 
