@@ -1,6 +1,7 @@
 """Mélodie chantée → notes, au quart de ton (numpy seul).
 
-  1. f0      YIN toutes les 10 ms sur la voix isolée ; Viterbi sur les candidats (pas de saut d'octave)
+  1. f0      YIN toutes les 10 ms sur la voix isolée ; Viterbi sur les candidats (pas de saut d'octave) ;
+             quand la voix est forte, un chœur ou une voix soufflée (moins périodiques) comptent aussi comme du chant
   2. la      accordage du morceau, mesuré sur la musique (et non supposé à 440 Hz)
   3. notes   Viterbi sur la grille de 24 quarts de ton : une note tient malgré le vibrato, change si la voix change
 Hauteurs en cents, La4 = 6900, accordage du morceau retiré (même convention que detect-core.js).
@@ -12,6 +13,10 @@ HOP = 160            # 10 ms
 FPS = SR / HOP
 FMIN, FMAX = 65.0, 1100.0
 WIN = 800            # 50 ms : assez court pour suivre les ornements
+UNV = .30            # coût de « pas de chant » quand la voix est faible
+UNV_LOUD = .55       # … et quand elle est forte (de -30 dB à -10 dB sous le chant fort, on passe de l'un à l'autre)
+LOUD_FROM, LOUD_SPAN = 30.0, 20.0
+WEAK_MED, WEAK_MIN, WEAK_JUMP = 7, 10, 30.0   # trames faibles : lissage 70 ms, 100 ms au moins, sauts < 30 cents
 
 
 def _frames(y, size):
@@ -69,7 +74,11 @@ def _track(F, D, rms):
     gate = max(ref * .035, 1e-4)      # sous -29 dB du chant fort : reste de séparation, pas du chant
     L = np.log2(np.where(np.isfinite(F), F, 1.0))
     cost = np.where(np.isfinite(D), D, 9.0)
-    unv = np.where(rms < gate, -5.0, .30)
+    # « pas de chant » coûte plus cher quand la voix est forte : un chœur à plusieurs voix, une voix soufflée
+    # ou chantée sur un reste de musique est moins périodique (creux YIN 0,3 à 0,6) mais reste du chant
+    db = 20 * np.log10(np.maximum(rms, 1e-9) / max(ref, 1e-9))
+    loud = np.clip((db + LOUD_FROM) / LOUD_SPAN, 0, 1)
+    unv = np.where(rms < gate, -5.0, UNV + (UNV_LOUD - UNV) * loud)
     C = np.zeros((n, k + 1))
     back = np.zeros((n, k + 1), np.int16)
     prev = np.zeros(k + 1)
@@ -87,14 +96,16 @@ def _track(F, D, rms):
         prev -= prev.min()
         C[i] = prev
     out = np.full(n, np.nan)
+    weak = np.zeros(n, bool)
     if not n:
-        return out, rms
+        return out, rms, weak
     j = int(C[-1].argmin())
     for i in range(n - 1, -1, -1):
         if j < k and np.isfinite(F[i, j]):
             out[i] = F[i, j]
+            weak[i] = cost[i, j] > UNV   # gardée seulement parce que la voix est forte
         j = int(back[i, j])
-    return out, rms
+    return out, rms, weak
 
 
 def runs(mask):
@@ -103,15 +114,39 @@ def runs(mask):
     return list(zip(np.where(d == 1)[0], np.where(d == -1)[0]))
 
 
-def clean(c):
-    """Enlève les éclats de moins de 40 ms et lisse sur 3 trames."""
+def _med(s, w):
+    """Médiane glissante sur w trames (impair), bords compris."""
+    h = w // 2
+    p = np.pad(s, h, mode="edge")
+    return np.median(np.lib.stride_tricks.sliding_window_view(p, w), 1)
+
+
+def clean(c, weak=None):
+    """Enlève les éclats de moins de 40 ms et lisse sur 3 trames.
+    Trames faibles (chœur, voix soufflée) : lissées sur WEAK_MED trames, gardées seulement si la hauteur
+    y est stable et dure au moins WEAK_MIN trames : sinon c'est un reste de musique ou du bruit."""
     c = c.copy()
+    if weak is None:
+        weak = np.zeros(len(c), bool)
     for a, b in runs(np.isfinite(c)):
         if b - a < 4:
             c[a:b] = np.nan
         elif b - a >= 3:
             s = c[a:b].copy()
             c[a + 1:b - 1] = np.median(np.stack([s[:-2], s[1:-1], s[2:]]), 0)
+    for a, b in runs(np.isfinite(c) & weak):
+        s = c[a:b]
+        if b - a >= WEAK_MED:
+            s = _med(s, WEAK_MED)
+        jump = np.median(np.abs(np.diff(s))) if b - a > 2 else 0
+        alone = (a == 0 or not np.isfinite(c[a - 1])) and (b == len(c) or not np.isfinite(c[b]))
+        if (alone and b - a < WEAK_MIN) or jump > WEAK_JUMP:
+            c[a:b] = np.nan
+        else:
+            c[a:b] = s
+    for a, b in runs(np.isfinite(c)):
+        if b - a < 4:
+            c[a:b] = np.nan
     return c
 
 
@@ -215,9 +250,9 @@ def notes(c, rms=None):
 
 
 def analyze(voice, music):
-    f, rms = pitch(voice)
+    f, rms, weak = pitch(voice)
     raw = 1200 * np.log2(np.where(np.isfinite(f), f, np.nan) / 440.0) + 6900
-    raw = clean(raw)
+    raw = clean(raw, weak)
     t = tuning(music, raw - 6900)
     c = raw - t
     return {
