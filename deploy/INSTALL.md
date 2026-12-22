@@ -1,6 +1,7 @@
 # Installer le site sur anashome (Ubuntu + Docker) avec un tunnel Cloudflare
 
-Le site est statique : nginx le sert sur `127.0.0.1:8790`, et cloudflared le rend accessible en **https**
+Le site est statique : nginx le sert sur le port `8790` (toutes les interfaces : le serveur, le réseau local
+et Tailscale), et cloudflared le rend accessible en **https**
 (obligatoire pour le micro). Les enregistrements de la page Voix restent dans le navigateur de chaque appareil :
 rien n'est stocké sur le serveur.
 
@@ -43,7 +44,11 @@ Le site est alors sur `https://songs.ton-domaine`, même après un redémarrage.
 docker ps --filter name=songs
 curl -sI http://127.0.0.1:8790 | head -1        # doit afficher HTTP/1.1 200 OK
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8790/.git/config   # doit afficher 404
+curl -sI http://$(tailscale ip -4):8790 | head -1   # via Tailscale : doit aussi afficher 200 OK
 ```
+
+Depuis un autre appareil du réseau Tailscale, le site s'ouvre sur `http://<IP Tailscale du serveur>:8790`
+(adresse donnée par `tailscale ip -4`).
 
 ## 4. Mettre à jour après une modification sur GitHub
 
@@ -62,8 +67,10 @@ docker compose --profile quick --profile fixe down
 
 ## Notes
 
-- Le port `8790` n'est ouvert que sur le serveur lui-même (`127.0.0.1`). S'il est déjà pris, change `8790`
-  dans `docker-compose.yml` (la partie avant `:80`).
+- Le port `8790` est ouvert sur toutes les interfaces du serveur : le serveur lui-même, le réseau local et
+  Tailscale (Docker publie le port sans passer par ufw). Pour le réserver de nouveau au serveur seul, remplace
+  `"8790:80"` par `"127.0.0.1:8790:80"` dans `docker-compose.yml`. S'il est déjà pris, change `8790`
+  (la partie avant `:80`).
 - Le tunnel rapide donne une adresse publique : n'importe qui ayant le lien peut ouvrir le site. Il n'y a
   rien de privé dessus (tes enregistrements restent dans ton navigateur), mais ne publie pas le lien si tu
   ne veux pas qu'il circule.

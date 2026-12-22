@@ -6,7 +6,7 @@ services:
     container_name: songs-web
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8790:80"          # accessible seulement depuis le serveur (et via le tunnel)
+      - "8790:80"                    # toutes les interfaces : serveur, réseau local, Tailscale, et le tunnel
     volumes:
       - ../:/usr/share/nginx/html:ro # le dossier Git : un « git pull » met le site à jour
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro

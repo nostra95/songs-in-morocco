@@ -112,4 +112,4 @@ Site statique, aucun build : GitHub Pages sert directement `index.html`.
 
 ## Héberger le site sur son propre serveur
 
-Voir [`deploy/INSTALL.md`](deploy/INSTALL.md) : nginx en Docker sur `127.0.0.1:8790` et un tunnel Cloudflare (rapide ou adresse fixe) pour l'accès en https.
+Voir [`deploy/INSTALL.md`](deploy/INSTALL.md) : nginx en Docker sur le port `8790` (serveur, réseau local et Tailscale) et un tunnel Cloudflare (rapide ou adresse fixe) pour l'accès en https.
