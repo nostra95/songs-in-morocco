@@ -58,19 +58,29 @@
   $("lab-yt-go").addEventListener("click", () => {
     const id = ytId($("lab-yt-url").value);
     if (!id) { $("lab-yt-msg").textContent = "رابط يوتيوب غير معروف. الصق عنوان الفيديو (youtube.com/watch?v=… أو youtu.be/…)."; return; }
-    $("lab-yt-msg").textContent = "";
+    $("lab-yt-msg").textContent = window.isSecureContext ? "" : insecureMsg();
     $("lab-yt-frame").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="فيديو يوتيوب" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
     $("lab-yt-cap").hidden = false;
     $("lab-yt-cap").dataset.id = id;
   });
   let rec = null;
+  // Le micro et la capture d'onglet n'existent qu'en https (ou sur localhost) : sur http://IP:8790 le navigateur les cache
+  const SECURE_TS = "https://anashome.tail8ccbbf.ts.net:8443";
+  function insecureMsg() {
+    const ts = /^(100\.109\.83\.90|anashome(\.tail8ccbbf\.ts\.net)?)$/.test(location.hostname);
+    return "الصفحة مفتوحة بعنوان http غير آمن، والمتصفّح يمنع فيه التقاط الصوت والميكروفون. افتح الموقع بعنوان https"
+      + (ts ? ": " + SECURE_TS + location.pathname : " (رابط النفق أو عنوان Tailscale الآمن).");
+  }
   async function startCapture(kind) {
     if (rec) return;
     await audio();
     let stream;
     try {
+      if (!window.isSecureContext || !navigator.mediaDevices) throw new Error(insecureMsg());
       if (kind === "tab") {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) throw new Error("هذا المتصفّح لا يستطيع التقاط صوت تبويب (استعمل Chrome أو Edge على الحاسوب، أو الميكروفون)");
+        if (!navigator.mediaDevices.getDisplayMedia) throw new Error(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+          ? "الهاتف لا يسمح بالتقاط صوت تبويب. استعمل زر الميكروفون، أو سجّل الشاشة أثناء الفيديو ثم اختر التسجيل في «ملف»."
+          : "هذا المتصفّح لا يستطيع التقاط صوت تبويب (استعمل Chrome أو Edge على الحاسوب، أو الميكروفون)");
         stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, preferCurrentTab: true, selfBrowserSurface: "include", systemAudio: "include" });
         if (!stream.getAudioTracks().length) { stream.getTracks().forEach((t) => t.stop()); throw new Error("لم تتمّ مشاركة أيّ صوت: في نافذة المشاركة، اختر هذا التبويب وفعّل «مشاركة صوت التبويب أيضاً»"); }
       } else {

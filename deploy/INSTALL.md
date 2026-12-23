@@ -50,6 +50,15 @@ curl -sI http://$(tailscale ip -4):8790 | head -1   # via Tailscale : doit aussi
 Depuis un autre appareil du réseau Tailscale, le site s'ouvre sur `http://<IP Tailscale du serveur>:8790`
 (adresse donnée par `tailscale ip -4`).
 
+En http, le navigateur bloque le micro et la capture du son d'un onglet (Labo, Voix). Pour avoir le site en
+**https sur Tailscale** (certificat valide, réservé aux appareils du tailnet), une seule fois sur le serveur :
+
+```bash
+sudo tailscale serve --bg --https=8443 http://127.0.0.1:8790
+```
+
+Le site s'ouvre alors sur `https://anashome.tail8ccbbf.ts.net:8443` (le port 443 sert déjà une autre appli).
+
 ## 4. Mettre à jour après une modification sur GitHub
 
 ```bash
