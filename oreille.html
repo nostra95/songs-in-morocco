@@ -15,7 +15,7 @@
 <div class="sea" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="topbar">
   <a class="brand" href="./" dir="ltr"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/><path d="M17 4 L20 17 L17 30 L14 17Z" fill="#E63946" stroke="#2B1B0E" stroke-width="1.5"/><path d="M4 17 L17 14 L30 17 L17 20Z" fill="#F7C948" stroke="#2B1B0E" stroke-width="1.5"/><circle cx="17" cy="17" r="2.5" fill="#2B1B0E"/></svg><b>Songs in Morocco</b></a>
-  <nav class="nav" aria-label="الصفحات"><a href="./">دفتر الأغاني</a><a href="detect.html">تحليل أغنية</a><a href="maqam.html">المقامات</a><a href="voix.html">الصوت</a><a href="oreille.html" aria-current="page">الأذن</a></nav>
+  <nav class="nav" aria-label="الصفحات"><a href="./">دفتر الأغاني</a><a href="detect.html">تحليل أغنية</a><a href="maqam.html">المقامات</a><a href="voix.html">الصوت</a><a href="oreille.html" aria-current="page">الأذن</a><a href="cours.html">دروس فادي</a></nav>
   <label class="switch"><input type="checkbox" id="notation"> دو ري مي</label>
 </header>
 
@@ -161,6 +161,12 @@
   <h3 class="st-h">النغمات بالتتابع <small>(من اليسار إلى اليمين)</small></h3>
   <div class="st-seq" id="st-seq" dir="ltr"></div>
   <p class="st-sum" id="st-sum"></p>
+  <div class="actions st-export">
+    <button type="button" class="btn btn-solid" id="st-mid">⬇ ملف MIDI</button>
+    <button type="button" class="btn btn-link" id="st-txt">⬇ النغمات (ملف نصّي)</button>
+    <button type="button" class="btn btn-link" id="st-copy">نسخ النغمات</button>
+  </div>
+  <p class="hint" id="st-exp-msg" aria-live="polite">ملف MIDI يُفتح في GarageBand أو FL Studio أو MuseScore أو أيّ برنامج موسيقى: كل نغمة غنّاها المغنّي في مكانها من الزمن، وربع التون مكتوب بانحناء النغمة (pitch bend) فيُسمع كما غُنّي.</p>
   <p class="hint">المس الرسم لتنتقل إلى لحظة، واسحبه لتتصفّحه، والمس نغمة في الشريط لتسمعها. الكشف آلي: قد يخطئ في العُرَب السريعة جداً، أو حين يغنّي عدّة أشخاص معاً.</p>
 </section>
 

@@ -159,6 +159,51 @@
     $("st-out").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  // ---------- Export : fichier MIDI et liste des notes ----------
+  // notes = [début s, fin s, cents depuis le do -1 (MIDI 0)] ; quart de ton = pitch bend +50 cents (plage ±2 demi-tons)
+  function midiBlob(notes) {
+    const TPQ = 480, TPS = TPQ * 2; // 120 BPM : 960 ticks par seconde
+    const vlq = (n) => { const b = [n & 127]; while ((n >>= 7)) b.unshift((n & 127) | 128); return b; };
+    const ev = [];
+    const add = (t, bytes) => ev.push({ t: Math.max(0, Math.round(t * TPS)), bytes, o: ev.length });
+    add(0, [0xB0, 101, 0]); add(0, [0xB0, 100, 0]); add(0, [0xB0, 6, 2]); add(0, [0xB0, 38, 0]); // plage du pitch bend : ±2
+    add(0, [0xC0, 52]); // chœur « aahs » : une voix tenue
+    let bend = 8192, prevEnd = 0;
+    for (const [a0, b, c] of notes) {
+      const a = Math.max(a0, prevEnd), q = Math.round(c / 50) * 50, key = Math.floor(q / 100), pb = 8192 + Math.round((q - key * 100) / 200 * 8192);
+      if (key < 0 || key > 127 || b - a < .02) continue;
+      if (pb !== bend) { add(a, [0xE0, pb & 127, pb >> 7]); bend = pb; }
+      add(a, [0x90, key, 96]); add(b, [0x80, key, 0]); prevEnd = b;
+    }
+    ev.sort((x, y) => x.t - y.t || (x.bytes[0] === 0x80 ? -1 : y.bytes[0] === 0x80 ? 1 : x.o - y.o));
+    const name = Array.from(new TextEncoder().encode("Voix"));
+    const trk = [0, 0xFF, 0x03, name.length, ...name, 0, 0xFF, 0x51, 3, 0x07, 0xA1, 0x20];
+    let last = 0;
+    for (const e of ev) { trk.push(...vlq(e.t - last), ...e.bytes); last = e.t; }
+    trk.push(0, 0xFF, 0x2F, 0);
+    const u32 = (n) => [n >>> 24, (n >> 16) & 255, (n >> 8) & 255, n & 255];
+    const bytes = [0x4D, 0x54, 0x68, 0x64, ...u32(6), 0, 0, 0, 1, TPQ >> 8, TPQ & 255, 0x4D, 0x54, 0x72, 0x6B, ...u32(trk.length), ...trk];
+    return new Blob([new Uint8Array(bytes)], { type: "audio/midi" });
+  }
+  const label = (c) => nameOf(c) + octOf(c);
+  function notesText(o) {
+    return `نغمات المغنّي: ${o.name || "أغنية"}\nلا = ${o.n.a4} هرتز · ½♭ = ربع تون\n\nالوقت\tالنغمة\tالمدّة\n`
+      + o.notes.map(([a, b, c]) => `${fmt(a)}.${String(Math.floor((a % 1) * 10))}\t${label(c)}\t${(b - a).toFixed(2)} ث`).join("\n") + "\n";
+  }
+  function save(blob, ext) {
+    const a = document.createElement("a"), base = String(open.name || "chanson").replace(/[\\/:*?"<>|]+/g, " ").trim() || "chanson";
+    a.href = URL.createObjectURL(blob); a.download = base + " - voix." + ext;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  $("st-mid").addEventListener("click", () => { if (open && open.notes.length) save(midiBlob(open.notes), "mid"); });
+  $("st-txt").addEventListener("click", () => { if (open && open.notes.length) save(new Blob(["\ufeff" + notesText(open)], { type: "text/plain;charset=utf-8" }), "txt"); });
+  $("st-copy").addEventListener("click", async () => {
+    if (!open || !open.notes.length) return;
+    try { await navigator.clipboard.writeText(open.notes.map(([, , c]) => label(c)).join(" ")); $("st-exp-msg").textContent = "نُسخت النغمات: الصقها حيث تريد."; }
+    catch (e) { $("st-exp-msg").textContent = "تعذّر النسخ: استعمل زر الملف النصّي."; }
+  });
+
   // ---------- Lecture : voix seule / musique seule ----------
   const time = () => (track ? el[track].currentTime : open ? open.t : 0);
   function buttons() {

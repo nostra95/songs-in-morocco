@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دروس فادي – Songs in Morocco By Anas</title>
+<meta name="description" content="دروس الغناء مع الأستاذ فادي: المقامات بأجناسها وأبعادها مع سماع السلّم، أغاني كل مقام، ملاحظات على الصوت، التمارين، الواجبات واختبار.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;600;700;800&family=Bangers&family=Barlow:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.cours-page .panel,.cours-page .voice-nav{position:relative;z-index:2}
+.cours-page p,.cours-page li{line-height:1.75}
+.k-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}
+.k-tabs .chip{flex:0 0 auto;font-family:Cairo,sans-serif;font-size:16px}
+.k-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:8px}
+.k-head h3{margin:0;font:400 34px/1.1 Lalezar,Bangers,sans-serif;color:var(--red)}
+.k-head p{margin:0;font-weight:700;color:var(--ink-2)}
+.k-head .btn{margin-top:0}
+.k-board{margin-top:14px;border-radius:18px;background:var(--sky-1);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:10px 26px 4px}
+.k-scale{direction:ltr;position:relative;height:190px}
+.k-rail{position:absolute;left:0;right:0;top:118px;height:4px;background:#ffffff40;border-radius:4px}
+.k-jins{position:absolute;height:34px;top:20px;border:3px solid;border-bottom:0;border-radius:10px 10px 0 0;font:700 13px/28px Cairo,sans-serif;text-align:center;white-space:nowrap}
+.k-jins.a{border-color:var(--gold);color:var(--gold)}.k-jins.b{border-color:#A8DAF5;color:#A8DAF5;top:0}
+.k-note{position:absolute;top:96px;transform:translateX(-50%);width:50px;height:50px;border-radius:50%;padding:0;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:800 14px/1.05 Cairo,sans-serif;display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.k-note small{display:block;font-size:11px}
+.k-note.on{background:var(--gold);transform:translateX(-50%) scale(1.25)}
+.k-step{position:absolute;top:154px;transform:translateX(-50%);font:700 16px Oswald,sans-serif;color:var(--gold)}
+.k-step.qt{color:#A8DAF5}
+.k-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.k-card{background:var(--paper-2);border:3px solid var(--ink);border-radius:18px;box-shadow:3px 3px 0 var(--ink);padding:16px 18px;scroll-margin-top:80px}
+.k-card header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.k-card h3{margin:0;font:400 30px/1.1 Lalezar,Bangers,sans-serif;color:var(--red)}
+.k-card .k-sub{color:var(--ink-2);font-weight:700;font-size:14px}
+.k-card header .btn{margin-top:0;font-size:16px;min-height:42px;padding:6px 12px}
+.k-card ul.k-facts{margin:8px 0 12px;padding:0 20px 0 0;font-size:15px}
+.k-songs{list-style:none;margin:0;padding:0;border-top:2px dashed var(--line)}
+.k-songs li{border-bottom:2px dashed var(--line)}
+.k-songs label,.k-ex label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.k-songs input,.k-ex input{width:20px;height:20px;margin-top:6px;accent-color:var(--red);flex:none}
+.k-songs input:checked+span{opacity:.5;text-decoration:line-through}
+.k-who{display:block;color:var(--ink-2);font-size:13px;font-weight:600}
+.k-tag{display:inline-block;font:700 12px Cairo,sans-serif;border-radius:999px;border:2px solid var(--ink);padding:0 8px;margin-inline-start:6px;vertical-align:2px}
+.k-tag.s{background:var(--gold)}.k-tag.u{background:#fff;color:var(--ink-2)}
+.k-three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:10px}
+.k-box{background:var(--paper-2);border:3px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink);padding:12px 14px}
+.k-box b{display:block;font:400 24px/1.1 Lalezar,Bangers,sans-serif}
+.k-box p{margin:4px 0 0;font-size:15px}
+.k-box .k-n{font:400 40px/1 Bangers,sans-serif;color:var(--red)}
+.k-quote{margin:4px 0 12px;font:400 clamp(28px,5vw,40px)/1.2 Lalezar,Bangers,sans-serif;color:var(--red)}
+.k-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.k-tools span{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.k-range{direction:ltr;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:6px 0 8px}
+.k-range div{text-align:center;padding:14px 0 6px;border-radius:10px;border:2px solid var(--ink);font:700 14px Oswald,sans-serif;background:var(--paper-2)}
+.k-range .ok{background:#CDEFD2}.k-range .mid{background:#FFF1C9}.k-range .bad{background:#FFD9D6}
+.k-key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;font-weight:700;color:var(--ink-2);margin-bottom:12px}
+.k-key i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid var(--ink);vertical-align:-2px;margin-inline-end:6px}
+.k-ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
+.k-ex label{background:var(--paper-2);border:2px solid var(--ink);border-radius:14px;padding:10px 12px}
+.k-ex b{display:block}
+.k-ex .d{display:block;color:var(--ink-2);font-size:14px}
+.k-ex input:checked~span{opacity:.5}
+.k-timer{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:16px;padding:12px 16px;border-radius:16px;background:var(--gold);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.k-timer .t{font:400 52px/1 Bangers,sans-serif;color:var(--red-dark);direction:ltr;letter-spacing:2px}
+.k-timer .btn{margin-top:0}
+.k-timer p{margin:0;font-weight:800;flex:1 1 200px}
+.k-hw ul{margin:6px 0 0;padding:0 20px 0 0;font-size:15px}
+.k-q{background:var(--paper-2);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.k-q p{margin:0 0 8px;font-weight:800}
+.k-opts{display:flex;flex-wrap:wrap;gap:8px}
+.k-opts .chip{font-family:Cairo,sans-serif;font-size:15px}
+.k-opts .chip.right{background:#CDEFD2}.k-opts .chip.wrong{background:#FFD9D6;text-decoration:line-through}
+.k-score{font:400 34px Bangers,sans-serif;color:var(--red)}
+@media(max-width:600px){.k-board{padding-inline:18px}.k-note{width:38px;height:38px;font-size:12px}.k-note small{font-size:10px}.k-step{font-size:13px}.k-jins{font-size:11px}.k-range div{font-size:11px}}
+</style>
+</head>
+<body class="voice-page ar cours-page">
+<div class="sky" aria-hidden="true"><span class="sun"></span><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+<div class="sea" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="topbar">
+  <a class="brand" href="./" dir="ltr"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#F3E1BC" stroke="#2B1B0E" stroke-width="3"/><path d="M17 4 L20 17 L17 30 L14 17Z" fill="#E63946" stroke="#2B1B0E" stroke-width="1.5"/><path d="M4 17 L17 14 L30 17 L17 20Z" fill="#F7C948" stroke="#2B1B0E" stroke-width="1.5"/><circle cx="17" cy="17" r="2.5" fill="#2B1B0E"/></svg><b>Songs in Morocco</b></a>
+  <nav class="nav" aria-label="الصفحات"><a href="./">دفتر الأغاني</a><a href="detect.html">تحليل أغنية</a><a href="maqam.html">المقامات</a><a href="voix.html">الصوت</a><a href="oreille.html">الأذن</a><a href="cours.html" aria-current="page">دروس فادي</a></nav>
+</header>
+
+<section class="hero hero-sm">
+  <p class="kicker">دفتر الدروس مع الأستاذ فادي</p>
+  <h1 class="glow">الدروس</h1>
+  <p class="sub">المقامات، الأغاني، صوتي والتمارين</p>
+</section>
+
+<nav class="out-nav paper voice-nav" aria-label="الأقسام">
+  <a class="chip" href="#mostakchif">اسمع المقامات</a>
+  <a class="chip" href="#mabadi2">المبادئ</a>
+  <a class="chip" href="#maqamat">المقامات والأغاني</a>
+  <a class="chip" href="#sawti">ملاحظات على صوتي</a>
+  <a class="chip" href="#tamarin">التمارين</a>
+  <a class="chip" href="#wajibat">الواجبات</a>
+  <a class="chip" href="#ikhtibar">اختبر نفسك</a>
+</nav>
+
+<section class="panel paper v-block" id="mostakchif" aria-labelledby="t1">
+  <h2 class="step-title" id="t1"><span>1</span>اسمع سلّم كل مقام</h2>
+  <div class="k-tabs" id="tabs" role="group" aria-label="اختيار المقام"></div>
+  <div class="k-head">
+    <div><h3 id="sName"></h3><p id="sMood"></p></div>
+    <div class="actions"><button class="btn btn-solid" id="bUp">▶ صعوداً ونزولاً</button><button class="btn btn-link" id="bStop">■ إيقاف</button></div>
+  </div>
+  <div class="k-board"><div class="k-scale" id="scale"></div></div>
+  <p class="hint">اضغط على أي نوتة لتسمعها. المسافة بين الدوائر تساوي البعد الحقيقي، والأبعاد <b style="color:#1565A8">الزرقاء</b> هي أرباع الصوت (¾) التي تميّز الموسيقى الشرقية. الأصوات تقريبية للتمرين فقط.</p>
+</section>
+
+<section class="panel paper v-block" id="mabadi2" aria-labelledby="t2">
+  <h2 class="step-title" id="t2"><span>2</span>ثلاثة مبادئ يقوم عليها الدرس</h2>
+  <p class="k-quote">«التعبير هو الإحساس»</p>
+  <div class="k-three">
+    <div class="k-box"><span class="k-n">1</span><b>افهم صوتك ولا تقلّد</b><p>اسمع كثيراً: مواويل، تقاسيم، موشحات. أخرج الإحساس من الداخل.</p></div>
+    <div class="k-box"><span class="k-n">2</span><b>هذّب صوتك</b><p>بلا شدّ ودائماً مرتاح. لا رتابة: وازن بين القوة والتخفيف، واشتغل على <b style="display:inline;font:inherit;font-weight:800">تلوين</b> الصوت كما يفعل عبد الوهاب.</p></div>
+    <div class="k-box"><span class="k-n">3</span><b>افهم المقامات</b><p>الأجناس والأبعاد وروح كل مقام، وموشحان من كل مقام (مشرقي وأندلسي)، ثم الطبوع المغربية والتونسية والعراقية.</p></div>
+  </div>
+  <div class="k-tools"><span>تطبيق النوتات</span><span>Dum Tac للإيقاعات</span><span>Vocal Pitch لرؤية طبقتك</span><span>ChatGPT لنصوص تمرين الكلام</span></div>
+</section>
+
+<section class="panel paper v-block" id="maqamat" aria-labelledby="t3">
+  <div class="row-between">
+    <h2 class="step-title" id="t3"><span>3</span>المقامات والأغاني</h2>
+    <div class="today"><span id="pTxt">0 / 0</span> أغنية محفوظة<div class="bar"><i id="pBar"></i></div></div>
+  </div>
+  <p class="hint">ضع علامة على كل أغنية تحفظها (تُحفظ في هذا المتصفّح). <span class="k-tag s">مهم</span> أكّد عليها الأستاذ، <span class="k-tag u">؟</span> عنوان غير واضح في الدفتر.</p>
+  <div class="k-cards" id="cards"></div>
+  <h3 class="sub-title">الإيقاعات</h3>
+  <div class="k-three">
+    <div class="k-box"><b>نواخت</b><p>«قلت لما غاب عني»</p></div>
+    <div class="k-box"><b>فالس <span class="k-tag u">؟</span></b><p>«هام قلبي»</p></div>
+    <div class="k-box"><b>دور هندي</b><p>«غاب عن عيني»</p></div>
+  </div>
+</section>
+
+<section class="panel paper v-block" id="sawti" aria-labelledby="t4">
+  <h2 class="step-title" id="t4"><span>4</span>ملاحظات الأستاذ على صوتي</h2>
+  <div class="k-range" aria-label="مساحة الصوت"><div class="mid">Do4</div><div class="mid">Re4</div><div class="ok">Mi4</div><div class="ok">Fa4</div><div class="ok">Sol4</div><div class="ok">La4</div><div class="bad">Si4</div><div class="bad">Do5</div><div class="mid">Re5</div></div>
+  <div class="k-key"><span><i style="background:#CDEFD2"></i>منطقة الراحة الآن: مي ← لا</span><span><i style="background:#FFF1C9"></i>تحتاج عملاً</span><span><i style="background:#FFD9D6"></i>الاختناق عند Si4 / Do5</span></div>
+  <div class="k-three">
+    <div class="k-box"><b>الانتقال وإصابة النوتة</b><p>أهم ملاحظة: انتقل بين دو … دو وأصب كل نوتة بدقة.</p></div>
+    <div class="k-box"><b>الشدّ</b><p>خاصة في الصبا. الحل: دندنة صاعدة ومساج للعضلات قبل الغناء.</p></div>
+    <div class="k-box"><b>الطبقات العالية</b><p>اختناق عند Si4 و Do5: تمرين الإسعاف. ابقَ في نفس المستوى ولا تجرح صوتك.</p></div>
+    <div class="k-box"><b>في السيكا</b><p>المشكل يبدأ من صول عند الصعود.</p></div>
+    <div class="k-box"><b>الطبقات والانتقال</b><p>اشتغل على الطبقة الواطئة وعلى الانتقال بين الواطئ والمتوسط والعالي.</p></div>
+    <div class="k-box"><b>الروح الشرقية</b><p>لكنة صحيحة في الرست بالحجاب الحاجز، بلا رتابة، بتوازن وتلوين.</p></div>
+  </div>
+</section>
+
+<section class="panel paper v-block" id="tamarin" aria-labelledby="t5">
+  <div class="row-between">
+    <h2 class="step-title" id="t5"><span>5</span>تمارين الفوكاليز</h2>
+    <div class="today"><span id="eTxt">0 / 0</span> تمّت اليوم<div class="bar"><i id="eBar"></i></div></div>
+  </div>
+  <div id="exg"></div>
+  <div class="k-timer">
+    <p>مؤقّت الصبا: ٥ دقائق صعوداً ونزولاً بـ «هو ها هي»</p>
+    <span class="t" id="tm">05:00</span>
+    <button class="btn btn-solid" id="tGo">ابدأ</button><button class="btn btn-link" id="tRe">إعادة</button><button class="btn btn-link" id="eNew">يوم جديد</button>
+  </div>
+</section>
+
+<section class="panel paper v-block" id="wajibat" aria-labelledby="t6">
+  <h2 class="step-title" id="t6"><span>6</span>الواجبات</h2>
+  <div class="plan k-hw">
+    <div class="plan-c"><span class="lbl">16 / 05 / 2026</span><b>الواجب الأول</b><ul><li>يا شادي الألحان (رست)</li><li>ملا الكاسات (رست)</li><li>قلت لما غاب عني</li></ul></div>
+    <div class="plan-c hot"><span class="lbl">المرة القادمة</span><b>الواجب الثاني</b><ul><li>قلت لما غاب عني (بصوت صباح فخري)</li><li>يمر عجبا</li><li>دنيا على غيابك + اكتب حياتي يا عين</li></ul></div>
+    <div class="plan-c"><span class="lbl">دائماً</span><b>كل أسبوع</b><ul><li>موشحان من كل مقام</li><li>اسمع مواويل وتقاسيم</li><li>اسمع عبد الوهاب كيف يلوّن صوته</li></ul></div>
+  </div>
+</section>
+
+<section class="panel paper v-block" id="ikhtibar" aria-labelledby="t7">
+  <div class="row-between">
+    <h2 class="step-title" id="t7"><span>7</span>اختبر نفسك</h2>
+    <div><span class="k-score" id="qs">0 / 0</span> <button class="btn btn-link" id="qr" style="margin-top:0">أعد الاختبار</button></div>
+  </div>
+  <div id="qz"></div>
+</section>
+
+<footer class="foot paper">
+  <p><strong>كلمات غير مؤكدة، اسأل عنها الأستاذ:</strong> «تلوين» (كانت تُقرأ «تلبين»)، اسم «التمرين الطويل»، العناوين المعلّمة بـ ؟، والجنس الثاني للصبا وللبيات (في الدفتر «كرد»).</p>
+  <p>علامات الأغاني والتمارين تبقى في متصفّحك على هذا الجهاز فقط.</p>
+</footer>
+
+<script>
+{
+const M=[
+{id:'rast',n:'الرست',mood:'سيد المقامات، الأساس. يشبه الماجور الغربي بروح شرقية',f:261.63,
+ notes:['دو','ري','مي','فا','صول','لا','سي','دو'],acc:['','','½♭','','','','½♭',''],
+ c:[0,200,350,500,700,900,1050,1200],j:[[0,3,'رست على دو','a'],[4,7,'رست على صول (نزولاً: نهاوند)','b']],
+ facts:['مي وسي مُشرّقتان (نصف بيمول).','عند النزول يصير الجنس الثاني نهاوند على صول (سي♭).','رست + عجم = ماهور · رست + حجاز = سوزناك · رست + نهاوند = يكاه (؟) · رست + بيات = نيروز.','صورة اليد: كل درجة من سلّم الرست يبدأ منها مقام: دو = رست، ري = بيات، مي = سيكا.'],
+ s:[['يا شادي الألحان','موشح',1],['ملا الكاسات','موشح، صباح فخري',1],['أحن شوقا','موشح، صباح فخري'],['يا مال الشام','قدود، قال الأستاذ: ركّز عليها',1],['على الله تعود','وديع الصافي، مع موال «أوف أوف»'],['مالك يا حلوة مالك'],['يا طيرة طيري'],['غنيلي شوي شوي'],['يا دارة دوري فينا'],['كتبت اسمك يا بلادي'],['الحب كله','أم كلثوم'],['ما أنا إلا بشر'],['هاو سيدي أحمد'],['الله غالب الطالب ونار'],['سولت عليك العود والناي','',0,1],['زهرة الأطلس','',0,1],['الله على راحة','',0,1],['سيد العصاري','',0,1]]},
+{id:'bayat',n:'البيات',mood:'على ري، دافئ وشعبي',f:293.66,
+ notes:['ري','مي','فا','صول','لا','سي','دو','ري'],acc:['','½♭','','','','♭','',''],
+ c:[0,150,300,500,700,800,1000,1200],j:[[0,3,'بيات على ري','a'],[3,7,'نهاوند على صول','b']],
+ facts:['الجنس الثاني نهاوند، وفي الدفتر بجانبه «كرد (مي) / عجم (دو)» (؟).','«قلت لما غاب عني» (عمر البطش، بصوت صباح فخري): بيات جنسه الثاني نهاوند، وهذا ما يعطيها الحنية. ركّز كيف يؤدي وأحسّ الإيقاع.'],
+ s:[['أغار من قلبي','عبد الوهاب، مهمة جداً: احفظها كاملة وابدأ بها',1],['قلت لما غاب عني','عمر البطش، صباح فخري',1],['على العين موليتين'],['ابعتلي جواب'],['سألوني الناس'],['حبيتك تنسيت النوم'],['هذه الليلة / محتار'],['فايت… حلو ولا مر'],['الشودي','بيات + حجاز',0,1]]},
+{id:'huzam',n:'السيكا والهزام',mood:'سيكا + حجاز = هزام. الهزام يبدأ من مي، وراحة الأرواح من سي',f:320.24,
+ notes:['مي','فا','صول','لا','سي','دو','ري','مي'],acc:['½♭','','','♭','','','','½♭'],
+ c:[0,150,350,450,750,850,1050,1200],j:[[0,2,'سيكا','a'],[2,5,'حجاز على صول','b']],
+ facts:['بالهزام وراحة الأرواح تدخل السيكا «أسرع وأسهل».','أوقاتي بتحلو على سيكا مي: «أغنية مهمة عندما نصل إلى السيكا».'],
+ s:[['أوقاتي بتحلو','سيد مكاوي',1],['طول عمري بخاف من الحب'],['يا عيني على الصبر','وديع الصافي'],['اشتقنا كتير يا حبايب'],['موال جاروا الحبايب'],['يا غصن نقا','موشح'],['أيها الساقي','موشح، صباح فخري'],['الورد جميل','أم كلثوم']]},
+{id:'saba',n:'الصبا',mood:'على ري، حزين وعميق. يأتي كثيراً وسط أغاني الرست',f:293.66,
+ notes:['ري','مي','فا','صول','لا','سي','دو','ري'],acc:['','½♭','','♭','','♭','',''],
+ c:[0,150,300,400,700,800,1000,1200],j:[[0,3,'صبا على ري','a'],[3,7,'الجنس الثاني: «كرد» في الدفتر (؟)','b']],
+ facts:['التشريق في مي. يشبه البيات.','صبا زمزم: بلا تشريق، تصير مي = مي♭.','صبا على مي: بتشريق في فا#، وعليها يُعلَّم الأذان.'],
+ s:[['دنيا على غيابك دنيا','جورج وسوف: الجزء الثاني يذهب إلى العجم ثم الهزام ويعود إلى الصبا',1],['اكتب حياتي يا عين','',1],['نغمة النسيان','ميادة الحناوي'],['هو صحيح الهوى غلاب','أم كلثوم'],['الأماكن كلها مشتاقة'],['سكابة يا دموع العين'],['ضحكوا علينا أهل البيت'],['مشتاق ليك يا نور عيوني','ضمن يا مال الشام']]},
+{id:'nahawand',n:'النهاوند',mood:'على دو، رومانسي ورائق',f:261.63,
+ notes:['دو','ري','مي','فا','صول','لا','سي','دو'],acc:['','','♭','','','♭','♭',''],
+ c:[0,200,300,500,700,800,1000,1200],j:[[0,3,'نهاوند على دو','a'],[4,7,'كرد على صول','b']],
+ facts:['نوعان: نهاوند + كرد على صول (الغماز صول)، أو نهاوند + حجاز (سي طبيعية).','الدرجتان ٣ و٥ هما الحسّاستان.'],
+ s:[['خمرة الحب','صباح فخري',1],['أنا في سكوتي','صباح فخري'],['ألف ليلة وليلة','أم كلثوم'],['طلوا حبابنا طلوا'],['موال «ولو»','وديع الصافي'],['من غير ليه','عبد الوهاب'],['متفوتنيش أنا وحدي','سيد مكاوي'],['عز الحبايب','صابر الرباعي'],['موعود','عبد الحليم',0,1],['ألقاك بعد يومين','',0,1]]},
+{id:'kurd',n:'الكرد',mood:'سهل، حزين وعاطفي. فيه يكون الفم مجموعاً قليلاً',f:293.66,
+ notes:['ري','مي','فا','صول','لا','سي','دو','ري'],acc:['','♭','','','','♭','',''],
+ c:[0,100,300,500,700,800,1000,1200],j:[[0,3,'كرد على ري','a'],[4,7,'كرد / نهاوند على لا','b']],
+ facts:['«آه يا حلو» (آدم): كرد على مي ونهاوند على لا. جرّبها كرد على ري.','حجاز كار كرد: موشح «يمر عجبا» (واجب المرة القادمة).'],
+ s:[['يمر عجبا','موشح، حجاز كار كرد',1],['آه يا حلو','آدم'],['توبة','عبد الحليم'],['أمل حياتي','أم كلثوم'],['أنت عمري «رجعوني عينيك»','',0,1],['فقدتك يا أعز الناس'],['والله ما بنسى','',0,1],['يا طيب القلب وينك','',0,1]]},
+{id:'hijaz',n:'الحجاز',mood:'على ري، فيه البعد الكبير (١½) الذي يعطيه طابعه',f:293.66,
+ notes:['ري','مي','فا','صول','لا','سي','دو','ري'],acc:['','♭','#','','','♭','',''],
+ c:[0,100,400,500,700,800,1000,1200],j:[[0,3,'حجاز على ري','a'],[3,7,'نهاوند على صول (أو كرد)','b']],
+ facts:['حجاز بجنسين حجاز: حجاز ري + حجاز لا.','«قدك المياس»: حجاز وجنسها الثاني رست.','«مضناك»: اسمعها من عبد الوهاب (مستوى مرتفع).'],
+ s:[['مضناك','عبد الوهاب',1],['موال مولاي'],['فوق النخل'],['أنا في انتظارك'],['الحلوة دي'],['قدك المياس'],['اللؤلؤ المنضود'],['مريم مريمتي'],['على بابي واقف قمرين'],['حبيبي يا نور العين'],['هيمتني تيمتني'],['لما بدا يتثنى'],['يا طير الطاير','',0,1]]},
+{id:'ajam',n:'العجم',mood:'على سي♭، فيه الفم يتفتّح وفيه الفرح',f:233.08,
+ notes:['سي','دو','ري','مي','فا','صول','لا','سي'],acc:['♭','','','♭','','','','♭'],
+ c:[0,200,400,500,700,900,1100,1200],j:[[0,3,'عجم على سي♭','a'],[4,7,'عجم على فا','b']],
+ facts:['الجزء الثاني من «دنيا على غيابك» يذهب إلى العجم.'],
+ s:[['موال «راح حلفك بالغصن يا عصفور»','وديع الصافي']]}
+];
+const steps=c=>c.slice(1).map((x,i)=>x-c[i]);
+const frac=d=>({100:'½',150:'¾',200:'1',300:'1½'})[d]||String(d/200);
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('cours-'+k)||'null');localStorage.setItem('cours-'+k,JSON.stringify(v))}catch(e){return null}};
+const $=id=>document.getElementById(id);
+
+let ac=null,timers=[];
+const tone=(f,t0,dur)=>{const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),g2=ac.createGain();o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;
+ g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.28,t0+.04);g.gain.exponentialRampToValueAtTime(.001,t0+dur);g2.gain.value=.25;
+ o2.connect(g2).connect(g);o.connect(g).connect(ac.destination);o.start(t0);o2.start(t0);o.stop(t0+dur+.05);o2.stop(t0+dur+.05)};
+const ensure=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return true}catch(e){return false}};
+const stop=()=>{timers.forEach(clearTimeout);timers=[];document.querySelectorAll('.k-note.on').forEach(n=>n.classList.remove('on'))};
+
+let cur=M[0];
+const tabs=$('tabs');
+tabs.innerHTML=M.map(m=>`<button class="chip" data-id="${m.id}" aria-pressed="false">${m.n}</button>`).join('');
+const draw=()=>{const pos=x=>x/1200*100,st=steps(cur.c);
+ $('sName').textContent='مقام '+cur.n;$('sMood').textContent=cur.mood;
+ $('scale').innerHTML='<div class="k-rail"></div>'+
+  cur.j.map(([a,b,t,k])=>`<div class="k-jins ${k}" style="left:${pos(cur.c[a])}%;width:${pos(cur.c[b]-cur.c[a])}%">${t}</div>`).join('')+
+  cur.notes.map((n,i)=>`<button class="k-note" data-i="${i}" style="left:${pos(cur.c[i])}%" aria-label="${n} ${cur.acc[i]}">${n}<small>${cur.acc[i]||'&nbsp;'}</small></button>`).join('')+
+  st.map((d,i)=>`<div class="k-step ${d%100?'qt':''}" style="left:${pos(cur.c[i]+d/2)}%">${frac(d)}</div>`).join('');
+ tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===cur.id))};
+const freq=i=>cur.f*2**(cur.c[i]/1200);
+const flash=(i,ms)=>{const n=document.querySelector(`.k-note[data-i="${i}"]`);if(!n)return;n.classList.add('on');timers.push(setTimeout(()=>n.classList.remove('on'),ms))};
+const pick=id=>{stop();cur=M.find(m=>m.id===id)||M[0];draw();LS('maqam',cur.id)};
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)});
+$('scale').addEventListener('click',e=>{const b=e.target.closest('.k-note');if(!b||!ensure())return;const i=+b.dataset.i;tone(freq(i),ac.currentTime,.9);flash(i,500)});
+$('bUp').addEventListener('click',()=>{if(!ensure())return;stop();const seq=[0,1,2,3,4,5,6,7,6,5,4,3,2,1,0],d=.42,t0=ac.currentTime+.05;
+ seq.forEach((i,k)=>{tone(freq(i),t0+k*d,k===seq.length-1?1.4:.6);timers.push(setTimeout(()=>flash(i,d*1000-40),k*d*1000+50))})});
+$('bStop').addEventListener('click',()=>{stop();if(ac){ac.close();ac=null}});
+
+const done=LS('songs')||{};
+$('cards').innerHTML=M.map(m=>`<article class="k-card" id="c-${m.id}">
+ <header><div><h3>${m.n}</h3><div class="k-sub">${m.mood}</div></div><button class="btn btn-link" data-show="${m.id}">▶ السلّم</button></header>
+ <ul class="k-facts">${m.facts.map(f=>`<li>${f}</li>`).join('')}</ul>
+ <ul class="k-songs">${m.s.map(([t,w,imp,q],k)=>{const id=m.id+'-'+k;return `<li><label><input type="checkbox" id="s-${id}" data-k="${id}" ${done[id]?'checked':''}><span>${t}${imp?'<span class="k-tag s">مهم</span>':''}${q?'<span class="k-tag u">؟</span>':''}${w?`<span class="k-who">${w}</span>`:''}</span></label></li>`}).join('')}</ul>
+</article>`).join('');
+const songProg=()=>{const a=[...document.querySelectorAll('.k-songs input')],n=a.filter(x=>x.checked).length;$('pBar').style.width=(n/a.length*100)+'%';$('pTxt').textContent=`${n} / ${a.length}`};
+$('cards').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;done[k]=e.target.checked;LS('songs',done);songProg()});
+$('cards').addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;pick(b.dataset.show);$('mostakchif').scrollIntoView();$('bUp').click()});
+songProg();
+
+const EX=[
+['التنفس والتسخين',[['تمرين التنفس ×٣','آهاها / أوهوهو / أووهوو / إي هي / يي هي يي'],['دو ري مي فا صول لا سي دو ×٣ بلا انقطاع','لتثبيت الهواء والهدوء'],['Ballon و RRRR و «برو برا بري»','RRRR واطئ وعالٍ مثل بكاء الطفل؛ برو برا بري للحجاب الحاجز'],['مساج للعضلات','ثم الغناء بلا شدّ']]],
+['الثبات والمرونة',[['نوتة ثابتة بالفيبراتو والعكس','دو–ري–دو: ثقيل ثم سريع'],['الصوت يعلو وينخفض والنغمة ثابتة','تحكّم في الحجم'],['نفس النوتة بحروف مختلفة','أو / إي / آه'],['ماو ماو / ناي ناي / راي راي','تمرين المرونة: «دِرهم دائماً»'],['تمرين الثلاثة','للانتقال بين النوتات']]],
+['الطبقات',[['الصعود للطبقة العالية','قلّد طفلاً يبكي أو سيارة الإسعاف'],['صوت الرأس على صول','ها–ي / برر. صول ٤: أغلق الفم وانفخ الحنك'],['من العالي إلى المتوسط على الكرد',''],['تمرين الكلام (مهم)','اقرأ نصاً بصوت واطئ ثم متوسط ثم عالٍ، دقيقتان لكل واحد، والنوتة ثابتة']]],
+['المقامات',[['الرست صعوداً ونزولاً بأربع نوتات','دو ري مي فا ← ري مي فا صول ← … ← صول لا سي دو، ثم صول فا مي ري دو'],['خمس نوتات من دو صعوداً ونزولاً','في العجم والكرد والنهاوند والحجاز، والرجوع دائماً إلى دو: «هذا هو التمرين»'],['تمرين الأصابع','غنِّ الرست واحسب ٨ نوتات بأصابعك'],['لتعرف المقام','اجلس ودندن المقام'],['الصبا ٥ دقائق','صعوداً ونزولاً بـ «هو ها هي»، استعمل المؤقّت أسفله'],['الليونة','امسك أي مقام وتقلّب فيه: «دناي دناي دادادای»'],['اليد مع الدرجة','أعد الفوكاليز في الرست والعجم والكرد والنهاوند على العالي'],['لا لا صول فا صول فا مي ري دو','بسرعة بطيئة']]]];
+let exd=LS('ex')||{};
+$('exg').innerHTML=EX.map(([g,l],gi)=>`<h3 class="sub-title">${g}</h3><div class="k-ex">${l.map(([t,d],i)=>{const id=gi+'-'+i;return `<label><input type="checkbox" id="e-${id}" data-e="${id}" ${exd[id]?'checked':''}><span><b>${t}</b>${d?`<span class="d">${d}</span>`:''}</span></label>`}).join('')}</div>`).join('');
+const exProg=()=>{const a=[...document.querySelectorAll('#exg input')],n=a.filter(x=>x.checked).length;$('eBar').style.width=(n/a.length*100)+'%';$('eTxt').textContent=`${n} / ${a.length}`};
+$('exg').addEventListener('change',e=>{const k=e.target.dataset.e;if(!k)return;exd[k]=e.target.checked;LS('ex',exd);exProg()});
+$('eNew').addEventListener('click',()=>{exd={};LS('ex',exd);document.querySelectorAll('#exg input').forEach(x=>x.checked=false);exProg()});
+exProg();
+
+let left=300,iv=null;
+const show=()=>{$('tm').textContent=String(left/60|0).padStart(2,'0')+':'+String(left%60).padStart(2,'0')};
+$('tGo').addEventListener('click',()=>{if(iv){clearInterval(iv);iv=null;$('tGo').textContent='استمر';return}
+ $('tGo').textContent='توقّف';iv=setInterval(()=>{left--;show();if(left<=0){clearInterval(iv);iv=null;left=0;$('tGo').textContent='ابدأ';$('tm').textContent='👏';if(ensure()){tone(587.33,ac.currentTime,1);tone(880,ac.currentTime+.3,1.2)}}},1000)});
+$('tRe').addEventListener('click',()=>{clearInterval(iv);iv=null;left=300;show();$('tGo').textContent='ابدأ'});
+
+const Q=[
+['ما هي أبعاد مقام الرست؟',['1 ¾ ¾ 1 1 ¾ ¾','1 ½ 1 1 ½ 1 1','½ 1½ ½ 1 ½ 1 1'],0],
+['أي مقام فيه بعد كبير (١½) بعد نصف بعد مباشرة في جنسه الأول؟',['البيات','الحجاز','العجم'],1],
+['رست + حجاز = ؟',['ماهور','نيروز','سوزناك'],2],
+['سيكا + حجاز = ؟',['هزام','صبا','كرد'],0],
+['«قلت لما غاب عني» بيات، فما جنسها الثاني الذي يعطيها الحنية؟',['عجم','نهاوند','حجاز'],1],
+['«يمر عجبا» من أي مقام؟',['حجاز كار كرد','رست','سيكا'],0],
+['ما هما الدرجتان الحساستان في النهاوند؟',['٢ و٦','٣ و٥','٤ و٧'],1],
+['ما الذي يميّز صبا زمزم؟',['فيها فا#','بلا تشريق: مي♭','تبدأ من سي'],1],
+['ما هي منطقة الراحة في صوتي الآن؟',['مي ← لا','دو ← فا','سي ← ري'],0],
+['أي أغنية قال الأستاذ إنها «مهمة» لتبدأ بها البيات؟',['أغار من قلبي','الورد جميل','مضناك'],0],
+['من أين يبدأ مقام راحة الأرواح؟',['من مي','من سي','من دو'],1]];
+let ans={};
+const qDraw=()=>{$('qz').innerHTML=Q.map(([q,o,r],i)=>`<div class="k-q"><p>${i+1}. ${q}</p><div class="k-opts">${o.map((t,k)=>{let c='';if(i in ans){if(k===r)c='right';else if(k===ans[i])c='wrong'}return `<button class="chip ${c}" data-q="${i}" data-k="${k}" ${i in ans?'disabled':''}>${t}</button>`}).join('')}</div></div>`).join('');
+ const n=Object.keys(ans).length,g=Object.entries(ans).filter(([i,k])=>Q[i][2]===k).length;$('qs').textContent=`${g} / ${Q.length}`+(n===Q.length?(g===Q.length?' ممتاز!':''):'')};
+$('qz').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;ans[b.dataset.q]=+b.dataset.k;qDraw()});
+$('qr').addEventListener('click',()=>{ans={};qDraw()});
+qDraw();
+
+const saved=LS('maqam');if(saved&&M.some(m=>m.id===saved))cur=M.find(m=>m.id===saved);
+draw();
+}
+</script>
+</body>
+</html>
